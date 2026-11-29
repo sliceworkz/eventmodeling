@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-11-29T10:26:27+01:00",
+  "runAt": "2026-11-29T10:38:07+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "63bc1f6f89b924caf9a5d11da3f642f3fecec9e6",
+  "commit": "0f80392818328cfc6d56e437c16918417fe26a38",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46247390108",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46248354017",
   "dryRun": false,
   "projectVersion": "0.12.0-SNAPSHOT",
   "policy": {
@@ -298,7 +298,7 @@
       "ecosystem": "maven",
       "name": "awaitility.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "4.3.0",
+      "current": "4.4.0",
       "kind": "property",
       "artifacts": [
         "org.awaitility:awaitility"
@@ -413,56 +413,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "awaitility.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "4.3.0",
-      "kind": "property",
-      "artifacts": [
-        "org.awaitility:awaitility"
-      ],
-      "own": false,
-      "group": null,
-      "level": "minor",
-      "target": "4.4.0",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-11-27",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/develop/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "4e2ccd64cd2f13f4f6bb2ce0f7d6a7337dacd609",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 290,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "awaitility.version",
-          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-          "level": "minor",
-          "from": "4.3.0",
-          "to": "4.4.0",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-11-29T09:31:38Z"
-    }
-  ],
+  "updates": [],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-11-29T09:32:02+00:00",
+  "pullRequestsReadAt": "2026-11-29T09:39:23+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -471,7 +425,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-11-29T06:20:13Z",
-    "sbomOrigin": "ci-artifact (run 46135849437)",
+    "sbomOrigin": "ci-artifact (run 46247840885)",
     "sboms": [
       "library",
       "test-kit"

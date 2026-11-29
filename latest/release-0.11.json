@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-11-29T09:38:37+01:00",
+  "runAt": "2026-11-29T10:08:36+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.11",
-  "commit": "4ef13ff8f196aaa39c022b840ce81e538116b0f1",
+  "commit": "151b817a79be0ba1e452f847413c719d6af6d3e0",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46243551376",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46245897436",
   "dryRun": false,
   "projectVersion": "0.11.1-SNAPSHOT",
   "policy": {
@@ -59,25 +59,28 @@
   "release": {
     "lastTag": "v0.11.0",
     "tagDate": "2026-11-26T21:16:00Z",
-    "dependencyUpdates": [],
+    "dependencyUpdates": [
+      {
+        "commit": "151b817a79be0ba1e452f847413c719d6af6d3e0",
+        "subject": "Minor dependency updates (#289)"
+      }
+    ],
     "otherChanges": 0,
     "ci": {
-      "commit": "4ef13ff8f196aaa39c022b840ce81e538116b0f1",
+      "commit": "151b817a79be0ba1e452f847413c719d6af6d3e0",
       "state": "green"
     },
     "readiness": {
-      "verdict": "nothing",
+      "verdict": "ready",
       "lastTag": "v0.11.0",
-      "commit": "4ef13ff8f196aaa39c022b840ce81e538116b0f1",
+      "commit": "151b817a79be0ba1e452f847413c719d6af6d3e0",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 0,
+      "dependencyUpdates": 1,
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
-      "notes": [
-        "pipeline PR #289 waits for review: its updates are not in this release"
-      ],
+      "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
@@ -90,7 +93,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-11-29T08:45:03+00:00"
+      "at": "2026-11-29T09:10:31+00:00"
     }
   },
   "releaseScan": {
@@ -358,7 +361,7 @@
       "ecosystem": "maven",
       "name": "awaitility.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "4.3.0",
+      "current": "4.4.0",
       "kind": "property",
       "artifacts": [
         "org.awaitility:awaitility"
@@ -473,67 +476,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "awaitility.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "4.3.0",
-      "kind": "property",
-      "artifacts": [
-        "org.awaitility:awaitility"
-      ],
-      "own": false,
-      "group": null,
-      "level": "minor",
-      "target": "4.4.0",
-      "action": "pr",
-      "batch": "minor",
-      "published": "2026-11-27",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "minor",
-      "branch": "deps/release/0.11/minor",
-      "action": "pr",
-      "level": "minor",
-      "transitive": false,
-      "commit": "d7623ee315765a7c4cb4eb5b98d5491e342ecd92",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 289,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "awaitility.version",
-          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-          "level": "minor",
-          "from": "4.3.0",
-          "to": "4.4.0",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "assignees": [
-        "vanrogu"
-      ]
-    }
-  ],
-  "pullRequests": [
-    {
-      "number": 289,
-      "url": "https://github.com/sliceworkz/eventmodeling/pull/289",
-      "head": "deps/release/0.11/minor",
-      "title": "Minor dependency updates on release/0.11",
-      "ci": "green",
-      "autoMerge": false
-    }
-  ],
-  "pullRequestsReadAt": "2026-11-29T08:45:02+00:00",
+  "updates": [],
+  "batches": [],
+  "pullRequests": [],
+  "pullRequestsReadAt": "2026-11-29T09:10:31+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -542,7 +488,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-11-29T06:20:13Z",
-    "sbomOrigin": "ci-artifact (run 45896947237)",
+    "sbomOrigin": "ci-artifact (run 46245441352)",
     "sboms": [
       "library",
       "test-kit"

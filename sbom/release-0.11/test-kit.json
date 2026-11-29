@@ -4,7 +4,7 @@
   "serialNumber" : "urn:uuid:871b6f23-81e4-34b6-b20c-f53ecfc13b61",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-11-26T21:17:14Z",
+    "timestamp" : "2026-11-29T09:03:48Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -106,35 +106,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "e535fbce2b5f695e433dad2531be1587"
+          "content" : "ee95e16b0269a55fc8aa79700404324d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "af8ec80f88716fe6fb18b2979a8bd32eeb64863a"
+          "content" : "4adca3b2c7c5b11a735981e158af2b170d670097"
         },
         {
           "alg" : "SHA-256",
-          "content" : "67f2a218911b11b348c85a65d2a21b415138b6f9cab85ee4b4bdc4c50e15d69b"
+          "content" : "d3a3077eb50fa70da255acb0213398459664c424c41bcf03bb1de2a3934867f9"
         },
         {
           "alg" : "SHA-512",
-          "content" : "44725826022a509fc8bf95c30fc81e6c4c9779fa2a16185936051aabf6a9cf2a65536e75cd79e7f7403dd42b979091be4d26728123c62552263588e3d9b88b9a"
+          "content" : "fbf44b0931fcc87f7c029fa97901452ca882dad7bec9ed42ea1fc47ee35a1a5de8f7e48ba6ec1c78e16bba5e516f605be78fe9152df590e3c37182cd8305e373"
         },
         {
           "alg" : "SHA-384",
-          "content" : "146e2339332bd74c84ec3bec733c0fab429511249a83ca371a867e70c75a1a5850e02de969a15a9a5692615757adf70a"
+          "content" : "7202206c57cff9b839269d75008857351f47fa47234e0f1263032856b85575a9709cf81c483b98469567b81320814598"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "bbb2efeb72bf001e63e9f8c256ccfeea40ecf971abc8a250b8ce1e0054fa1e6b1ef29b5310e7d507bca39552c8675cfd"
+          "content" : "517ced7faad1cbbaed4885331409e4814dd250006002b4cfa6882e4ff24c0b00897f63bf089e605cbffce9777bc8cc20"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "8a22409278988a4383ca35ef69845c32f65ad8999bfd233cc5375aaefdb2a954"
+          "content" : "83c9e301ff7ce4710f655831d5b17d12fe26fff85c8cb3c4d284eade5ebafe4a"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "80508996a7cc4326c2a9ee7a2673692d7b4bf073608410be4512b5e86865a1102f57d7cc37cf3a60c67db46797f031fa317fe25ef9c9a0ba9eb7796ca4671c88"
+          "content" : "f9963239b94af1e0b57d1f136ce3196971a194db895d4d77c5d78e81c0bfc4b3b817de92c25245aae29529c2687bedcd2c41e22d9ce84248302b483f5593a5c1"
         }
       ],
       "licenses" : [
@@ -297,35 +297,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "380431e2990de8ced228696f3d787e2c"
+          "content" : "30a856691b703de1385075615e458239"
         },
         {
           "alg" : "SHA-1",
-          "content" : "2bb6f6c138b78ad234daf4567091ea3f11b2850a"
+          "content" : "62c866ff65a0c5a0bbc7bdccb00e4b449302b4bf"
         },
         {
           "alg" : "SHA-256",
-          "content" : "f29a378c63719fd824e403898a748b327de0af5c5771d707741cda0fb48f65d5"
+          "content" : "f3ea10070f3528da4bdd12058d73be9106a785eb7c1008f60577c81adbd19324"
         },
         {
           "alg" : "SHA-512",
-          "content" : "03c979b66e83a8a9e8b4ecc21d26620b7c0b70d15e8a7bae2173e7a616b2cd8e97a086e7fc284f7aaf0150e9e525f46772b6a4cf21849fb2574b5e070e63c1ca"
+          "content" : "c6583fa2658505ea6d94974d31931424aa57b116602a5457eb5e540ddec783c4c866253b8ad944c0a7f222c25b2843e9da2d6fddd186fcf611fa7e5bca5d78c8"
         },
         {
           "alg" : "SHA-384",
-          "content" : "a53b0d5ebd1e6fe584b62b69c951dceb0cbc626708b59cdb168c44a4a74fa5a4a67d6936b5ff27dd7add001a9be75fa8"
+          "content" : "2645278125bea231cd808250dbff8f49014d7fab9d1714e724b17dd84af147b11cfb776c45782d1cfaf65d8334125328"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "b2b534f3cbe368a9196df1c68a5f6f0df4cfbb6079ec2269850317f332e0a99f4beecc4a2fd3b5182aa016861d2f95e0"
+          "content" : "90626ab14555a3b43aaabe4d4d9c14b18a46c5d388f54622621746eba2c7d78ad98b434323ad78ba23e0d933b09ce8ac"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "d31dd01b10ddf3b20d9b7bddc8173d2971f6ad84f75e4db9945b9077cc4fd1b7"
+          "content" : "576a7f471c53f84a8ddce28e71b8f08d0272bc4a44fb9b29f0e77ae18553b1de"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "9752af461f24a29b047baaac67b68e07cc4070833508cab50c377270ebd7f236ab4f119dc0d0afc039938332667687de1a666a873f660888671ba7d55904cce0"
+          "content" : "b6d89851d2db2c22f53434282259549dcd91817a195216b566023750151256337cd079d2f8f341e53a16f28a15d91fc9eb3b16237729629776c45c8082bea76a"
         }
       ],
       "licenses" : [

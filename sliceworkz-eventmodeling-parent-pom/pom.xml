@@ -52,7 +52,7 @@
 		<h2.version>2.5.252</h2.version>
 		<hikaricp.version>7.1.0</hikaricp.version>
 		<archunit.version>1.5.1</archunit.version>
-		<awaitility.version>4.3.0</awaitility.version>
+		<awaitility.version>4.4.0</awaitility.version>
 		<uuid-creator.version>6.1.1</uuid-creator.version>
 
 		<maven.maven-surefire-plugin.version>3.6.1</maven.maven-surefire-plugin.version>

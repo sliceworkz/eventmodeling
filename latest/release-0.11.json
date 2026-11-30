@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-11-29T10:08:36+01:00",
+  "runAt": "2026-11-30T10:45:40+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.11",
   "commit": "151b817a79be0ba1e452f847413c719d6af6d3e0",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46245897436",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46393528219",
   "dryRun": false,
   "projectVersion": "0.11.1-SNAPSHOT",
   "policy": {
@@ -93,7 +93,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-11-29T09:10:31+00:00"
+      "at": "2026-11-30T09:47:11+00:00"
     }
   },
   "releaseScan": {
@@ -198,7 +198,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "1.10.0"
+      "newest": "1.10.1"
     },
     {
       "ecosystem": "maven",
@@ -476,10 +476,28 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "maven.flatten-plugin.version",
+      "where": "pom.xml",
+      "current": "1.10.0",
+      "kind": "property",
+      "artifacts": [
+        "org.codehaus.mojo:flatten-maven-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "level": "patch",
+      "target": "1.10.1",
+      "outcome": "held-back",
+      "eligibleFrom": "2026-11-30T21:09:58+00:00",
+      "reason": "cooldown"
+    }
+  ],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-11-29T09:10:31+00:00",
+  "pullRequestsReadAt": "2026-11-30T09:47:10+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -487,7 +505,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-11-29T06:20:13Z",
+    "dbBuilt": "2026-11-30T06:29:54Z",
     "sbomOrigin": "ci-artifact (run 46245441352)",
     "sboms": [
       "library",

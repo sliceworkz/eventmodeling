@@ -477,6 +477,79 @@ public class LeaderElectionTest extends AbstractMockDomainTest {
 		}
 	}
 
+	/**
+	 * A storage that answers every lease request well within the ttl, but a little slower than the
+	 * round's budget allows when the requests are waited on one after the other — a database in another
+	 * region — must not cost a single leadership. Waited on in turn, the second lease's request was
+	 * issued after the first had used most of the budget, so its answer was read a round late and dated
+	 * two heartbeats back; the deadline of {@code ttl - heartbeat} then read it as unconfirmed, demoting
+	 * the processor and re-electing it at once, every other round. Fails on the {@code RENEWAL_FAILED}
+	 * releases without the requests issued together and a late answer read before the deadline is judged.
+	 */
+	@Test
+	public void testLeasesAnsweredWithinTheirTtlButSlowerThanTheBudgetSplitStayHeld ( ) {
+		// the round's budget is half a heartbeat, 100 ms: one request fits, two in turn do not
+		SlowLeaseStorage slow = new SlowLeaseStorage(eventStorage(), Duration.ofMillis(60));
+		RecordingAutomation automation = new RecordingAutomation("node-a");
+		List<Object> kernelEvents = new CopyOnWriteArrayList<>();
+
+		BoundedContextBuilder<Mock> builder = newInstanceBuilder("node-a", 0).eventStorage(slow)
+				.listener(event -> kernelEvents.add(event.data()));
+		builder.readmodel(automation.todoList()).eventuallyConsistent();
+		builder.automation(automation);
+		builder.readmodel(new SharedApplyLog()).eventuallyConsistent();
+		Mock nodeA = startInstance(builder);
+		await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+			assertTrue(leaderFlagOf(nodeA), "the only instance must lead its automation");
+			assertTrue(sharedProjectorLeads(nodeA), "the only instance must lead its shared read model's projector");
+		});
+
+		// fifteen heartbeats: the flaw demoted a lease every other round, so seven times over
+		await().pollDelay(Duration.ofSeconds(3)).atMost(Duration.ofSeconds(4)).until(() -> true);
+
+		List<Object> renewalsFailed = kernelEvents.stream()
+				.filter(e -> e instanceof BoundedContextEvent.LeadershipReleased released
+						&& released.reason() == BoundedContextEvent.LeadershipReleaseReason.RENEWAL_FAILED)
+				.toList();
+		assertEquals(List.of(), renewalsFailed, "a storage answering every request within the ttl must not cost a leadership");
+		assertTrue(leaderFlagOf(nodeA) && sharedProjectorLeads(nodeA), "both leaderships must still be held");
+	}
+
+	/**
+	 * A delegating storage whose {@code requestLease} takes a fixed while to answer, as a database in
+	 * another region does; everything else answers at once.
+	 */
+	static class SlowLeaseStorage extends LeaselessStorage {
+
+		private final Duration delay;
+
+		SlowLeaseStorage ( org.sliceworkz.eventstore.spi.EventStorage delegate, Duration delay ) {
+			super(delegate);
+			this.delay = delay;
+		}
+
+		@Override
+		public LeaseResponse requestLease ( LeaseRequest request ) {
+			try {
+				Thread.sleep(delay);
+			} catch ( InterruptedException e ) {
+				Thread.currentThread().interrupt();
+				throw new IllegalStateException(e);
+			}
+			return delegate.requestLease(request);
+		}
+
+		@Override
+		public void releaseLease ( String leaseName, String owner ) {
+			delegate.releaseLease(leaseName, owner);
+		}
+
+		@Override
+		public List<org.sliceworkz.eventstore.events.Lease> getLeases ( ) {
+			return delegate.getLeases();
+		}
+	}
+
 	private static boolean sharedProjectorLeads ( Mock context ) {
 		return context.processors().stream()
 				.filter(processor -> SharedApplyLog.class.getSimpleName().equals(processor.name()))

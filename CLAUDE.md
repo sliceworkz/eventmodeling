@@ -1828,11 +1828,21 @@ every lease each heartbeat and flips `ProcessorInstanceMode` (`LEADER`/`STANDBY`
     after lease 1 has timed out: N leases, N connection timeouts, and a demotion arbitrarily far past
     the takeover. It also keeps `terminate()` — which runs from a JVM shutdown hook — from waiting out a
     storage that has stopped answering
+  - **A round issues every request first and waits for the answers after**, so the requests run at once
+    and each gets the whole budget. Waited on one after the other, the leases at the end of the list got
+    only what the ones before them left, which against a storage tens of milliseconds away (another
+    region) was nothing: their answers came a round late, dated two heartbeats back, and the deadline of
+    `ttl - heartbeat` demoted and re-elected them every other round (`RENEWAL_FAILED` then
+    `LeadershipAcquired` in the same second) although the storage answered every request
   - **A request that outlives its budget stays in flight rather than being re-issued**, so a stalled
     storage costs one outstanding call per lease rather than one per heartbeat. An answer is dated from
     when its request was *issued*, never from when it came back — the storage stamped the heartbeat
     somewhere in between and only the earlier bound is safe to call a confirmation — and one arriving
-    after the local deadline is dropped, since the lease it reports may since have expired and been taken
+    after the local deadline is dropped, since the lease it reports may since have expired and been taken.
+    A leader's answer that came in since the last round is read *before* its deadline is judged (it may
+    be the very confirmation asked for), and a fresh request goes out in that same round.
+    `LeaderElectionTest.testLeasesAnsweredWithinTheirTtlButSlowerThanTheBudgetSplitStayHeld` pins it
+    against a storage that answers every request a little slower than the budget allows one at a time
   - The alternative — leaving the bound to the storage, by asking a deployment to configure its pool's
     connection and socket timeouts below the ttl — loses because the ttl is this builder's setting and
     the timeouts are the application's, with nothing keeping the two in step, and because a read on a

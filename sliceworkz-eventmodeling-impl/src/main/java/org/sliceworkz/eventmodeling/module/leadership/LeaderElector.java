@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -116,6 +117,12 @@ import org.sliceworkz.eventstore.spi.EventStorage.LeaseResponse;
  *       judged only after the first has timed out: N leases, N connection timeouts, and a demotion
  *       arbitrarily far past the takeover. A round therefore stays a heartbeat apart from the next
  *       one whatever the storage does, which is the granularity the rule above already assumes.</li>
+ *   <li><b>A round issues every request first and waits for the answers after</b>, so the requests
+ *       run at once and each gets the whole budget. Waited on one after the other, the leases at the
+ *       end of the list got only what the ones before them left, and against a storage some tens of
+ *       milliseconds away that was nothing: their answers came a round late, their last confirmation
+ *       was dated two heartbeats back, and the deadline demoted and re-elected them every other round
+ *       although the storage answered every request.</li>
  *   <li><b>A request that outlives its budget stays in flight and is picked up by a later round</b>,
  *       and no second request is issued for that lease meanwhile — so a stalled storage costs one
  *       outstanding call per lease, exactly as the unbounded loop did, rather than one per heartbeat.
@@ -123,7 +130,9 @@ import org.sliceworkz.eventstore.spi.EventStorage.LeaseResponse;
  *       the storage stamped the heartbeat somewhere in between, and only the earlier of the two is
  *       safe to call the last confirmation. An answer that arrives after the local deadline has
  *       passed proves nothing — the lease it reports may since have expired and been taken — and is
- *       dropped rather than acted on.</li>
+ *       dropped rather than acted on. A leader's answer that has come in since the last round is read
+ *       <em>before</em> its deadline is judged, since it may be exactly the confirmation the deadline
+ *       asks for, and a fresh request goes out in the same round.</li>
  * </ul>
  * The alternative — leaving the bound to the storage, by asking deployments to configure the pool's
  * connection and socket timeouts below the ttl — loses because the ttl is this builder's setting and
@@ -320,8 +329,22 @@ public class LeaderElector implements Runnable {
 			return;
 		}
 		long budgetEndsAtMs = System.currentTimeMillis() + roundBudgetMs();
+		// First pass: judge every deadline and put every lease's request in flight, waiting on none of
+		// them, so all of a round's requests run at once. Second pass: wait for the answers, together
+		// within the round's budget. Waiting on each before issuing the next would hand the leases at
+		// the end of the list only what the ones before them left of the budget, and against a storage
+		// a few tens of milliseconds away that is nothing: their every request would be answered a
+		// round late, which dates their last confirmation two heartbeats back, which the deadline of
+		// ttl - heartbeat then reads as unconfirmed -- a demotion and an immediate re-election every
+		// other round, for a storage that answers every single request.
+		List<LeaseState> awaiting = new ArrayList<>(leases.size());
 		for ( LeaseState state : leases ) {
 			try {
+				if ( applyAnswerAlreadyIn(state, budgetEndsAtMs) ) {
+					// the answer stepped this leader down or reported the lease lost: done for this round
+					continue;
+				}
+
 				// The safety rule, judged BEFORE this lease's storage call rather than after it failed:
 				// a leadership nothing has re-confirmed within the local deadline is given up here,
 				// whether the storage is answering with an error, slowly, or not at all.
@@ -385,7 +408,20 @@ public class LeaderElector implements Runnable {
 					continue;
 				}
 
-				LeaseResponse response = requestLease(state, budgetEndsAtMs);
+				issueIfIdle(state);
+				awaiting.add(state);
+
+			} catch ( UnsupportedOperationException noLeases ) {
+				fallBackToAlwaysLeader();
+				return;
+			} catch ( RuntimeException e ) {
+				failed(state, e);
+			}
+		}
+
+		for ( LeaseState state : awaiting ) {
+			try {
+				LeaseResponse response = awaitAnswer(state, budgetEndsAtMs);
 				noteAnswered(response != null);
 				if ( response == null ) {
 					// the storage has not answered within this round's budget, so this round confirms
@@ -395,53 +431,89 @@ public class LeaderElector implements Runnable {
 					demoteIfUnconfirmed(state, "the storage has not answered the lease request yet");
 					continue;
 				}
-				switch ( response.status() ) {
-					case LEADER -> {
-						state.lastConfirmedMs = state.requestedAtMs;
-						if ( !state.leader ) {
-							if ( System.currentTimeMillis() < promoteFromMs ) {
-								// the startup hold-back: keep the lease, tell the processor nothing yet,
-								// so a heavier contender starting about now takes it over before anything ran
-								state.heldBack = true;
-							} else {
-								promote(state, response.fencingToken());
-							}
-						}
-					}
-					case LEADER_STEP_DOWN_REQUESTED -> {
-						state.lastConfirmedMs = state.requestedAtMs;
-						if ( state.leader ) {
-							LOGGER.info("a higher-priority contender is waiting for '{}', stepping down", state.leaseName());
-							demote(state, LeadershipReleaseReason.STEPPED_DOWN);
-							state.releaseNextRound = true;
-						} else {
-							// asked to step down from a lease we never told the processor about (held
-							// back at startup, or won and asked for in between rounds): nothing ran on
-							// it, so it is released at once
-							state.heldBack = false;
-							releaseLease(state, budgetEndsAtMs);
-						}
-					}
-					case STANDBY -> {
-						state.heldBack = false;
-						if ( state.leader ) {
-							// somebody else holds it, so ours lapsed without us noticing in time
-							demote(state, LeadershipReleaseReason.LOST);
-						}
-					}
-				}
+				apply(state, response, budgetEndsAtMs);
 
 			} catch ( UnsupportedOperationException noLeases ) {
 				fallBackToAlwaysLeader();
 				return;
 			} catch ( RuntimeException e ) {
-				noteAnswered(false);
-				// A failed round confirms nothing either, and the deadline is judged the same way it is
-				// for one that never answered.
-				if ( !demoteIfUnconfirmed(state, e.getMessage()) ) {
-					LOGGER.warn("lease request for '{}' failed, retrying on the next heartbeat: {}", state.leaseName(), e.getMessage());
+				failed(state, e);
+			}
+		}
+	}
+
+	/**
+	 * Applies the answer to a leader's renewal that came back after the budget of the round that issued
+	 * it, before that leader's deadline is judged: the answer is dated from when its request was issued,
+	 * so it may well prove the leadership, and judging the deadline first would demote a leader the
+	 * storage has in fact confirmed. Reading it also frees the lease for a fresh request this very round,
+	 * so a lease whose answers keep arriving late is still renewed every heartbeat, not every other one.
+	 * Only a leader's answer is read here: a contender's waits for the second pass, as it always did.
+	 *
+	 * @return whether the answer ended this round for the lease: it stepped the leader down or reported
+	 *         the lease lost, and nothing else is to be done with it until the next round
+	 */
+	private boolean applyAnswerAlreadyIn ( LeaseState state, long budgetEndsAtMs ) {
+		if ( !state.leader || state.inFlight == null || !state.inFlight.isDone() ) {
+			return false;
+		}
+		LeaseResponse response = awaitAnswer(state, budgetEndsAtMs);
+		noteAnswered(response != null);
+		if ( response == null ) {
+			// answered too late to prove anything: the deadline, judged next, decides
+			return false;
+		}
+		apply(state, response, budgetEndsAtMs);
+		return !state.leader;
+	}
+
+	/** What one lease's answer does to its leadership. */
+	private void apply ( LeaseState state, LeaseResponse response, long budgetEndsAtMs ) {
+		switch ( response.status() ) {
+			case LEADER -> {
+				state.lastConfirmedMs = state.requestedAtMs;
+				if ( !state.leader ) {
+					if ( System.currentTimeMillis() < promoteFromMs ) {
+						// the startup hold-back: keep the lease, tell the processor nothing yet,
+						// so a heavier contender starting about now takes it over before anything ran
+						state.heldBack = true;
+					} else {
+						promote(state, response.fencingToken());
+					}
 				}
 			}
+			case LEADER_STEP_DOWN_REQUESTED -> {
+				state.lastConfirmedMs = state.requestedAtMs;
+				if ( state.leader ) {
+					LOGGER.info("a higher-priority contender is waiting for '{}', stepping down", state.leaseName());
+					demote(state, LeadershipReleaseReason.STEPPED_DOWN);
+					state.releaseNextRound = true;
+				} else {
+					// asked to step down from a lease we never told the processor about (held
+					// back at startup, or won and asked for in between rounds): nothing ran on
+					// it, so it is released at once
+					state.heldBack = false;
+					releaseLease(state, budgetEndsAtMs);
+				}
+			}
+			case STANDBY -> {
+				state.heldBack = false;
+				if ( state.leader ) {
+					// somebody else holds it, so ours lapsed without us noticing in time
+					demote(state, LeadershipReleaseReason.LOST);
+				}
+			}
+		}
+	}
+
+	/**
+	 * A lease call that failed confirms nothing either, and the deadline is judged the same way it is
+	 * for one that never answered.
+	 */
+	private void failed ( LeaseState state, RuntimeException e ) {
+		noteAnswered(false);
+		if ( !demoteIfUnconfirmed(state, e.getMessage()) ) {
+			LOGGER.warn("lease request for '{}' failed, retrying on the next heartbeat: {}", state.leaseName(), e.getMessage());
 		}
 	}
 
@@ -502,19 +574,26 @@ public class LeaderElector implements Runnable {
 	}
 
 	/**
-	 * Requests (or renews) this lease, waiting no longer than what is left of the round's budget.
-	 * Answers {@code null} when the storage has not answered within it — the request stays in flight
-	 * and a later round waits on it again, so a stalled storage costs one outstanding call per lease
-	 * rather than one per heartbeat. An answer that arrives after the local deadline has passed is
-	 * dropped: the lease it reports may since have expired and been taken by a challenger, and acting
-	 * on it would be the takeover overlap this elector exists to prevent.
+	 * Requests (or renews) this lease without waiting for the answer, unless a request for it is still
+	 * in flight: a stalled storage then costs one outstanding call per lease rather than one per
+	 * heartbeat.
 	 */
-	private LeaseResponse requestLease ( LeaseState state, long budgetEndsAtMs ) {
+	private void issueIfIdle ( LeaseState state ) {
 		if ( state.inFlight == null ) {
 			LeaseRequest request = new LeaseRequest(state.leaseName(), owner, priorityOf(state), ttl);
 			state.requestedAtMs = System.currentTimeMillis();
 			state.inFlight = call(() -> eventStorage.requestLease(request));
 		}
+	}
+
+	/**
+	 * Waits for the answer to this lease's request no longer than what is left of the round's budget.
+	 * Answers {@code null} when the storage has not answered within it — the request stays in flight
+	 * and a later round waits on it again. An answer that arrives after the local deadline has passed is
+	 * dropped: the lease it reports may since have expired and been taken by a challenger, and acting
+	 * on it would be the takeover overlap this elector exists to prevent.
+	 */
+	private LeaseResponse awaitAnswer ( LeaseState state, long budgetEndsAtMs ) {
 		try {
 			LeaseResponse response = state.inFlight.get(remaining(budgetEndsAtMs), TimeUnit.MILLISECONDS);
 			state.inFlight = null;

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-01T19:05:47+01:00",
+  "runAt": "2026-12-01T19:51:23+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "16d76b5a2b623a298623e774474265252247546b",
+  "commit": "3189b2219070ff60192919bcd35c8306269a7ce5",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46710653184",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46719511077",
   "dryRun": false,
   "projectVersion": "0.12.0-SNAPSHOT",
   "policy": {
@@ -128,7 +128,7 @@
       "ecosystem": "maven",
       "name": "maven.flatten-plugin.version",
       "where": "pom.xml",
-      "current": "1.10.0",
+      "current": "1.10.1",
       "kind": "property",
       "artifacts": [
         "org.codehaus.mojo:flatten-maven-plugin"
@@ -413,64 +413,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "maven.flatten-plugin.version",
-      "where": "pom.xml",
-      "current": "1.10.0",
-      "kind": "property",
-      "artifacts": [
-        "org.codehaus.mojo:flatten-maven-plugin"
-      ],
-      "own": false,
-      "group": null,
-      "level": "patch",
-      "target": "1.10.1",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-11-29",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/develop/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "0775df3176458a3f75568da6b034c28776ae4ed8",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 295,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "maven.flatten-plugin.version",
-          "where": "pom.xml",
-          "level": "patch",
-          "from": "1.10.0",
-          "to": "1.10.1",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": []
-    }
-  ],
-  "pullRequests": [
-    {
-      "number": 295,
-      "url": "https://github.com/sliceworkz/eventmodeling/pull/295",
-      "head": "deps/develop/auto",
-      "title": "Dependency updates on develop",
-      "ci": "red",
-      "autoMerge": true
-    }
-  ],
-  "pullRequestsReadAt": "2026-12-01T18:11:10+00:00",
+  "updates": [],
+  "batches": [],
+  "pullRequests": [],
+  "pullRequestsReadAt": "2026-12-01T18:53:01+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -479,7 +425,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-01T06:28:10Z",
-    "sbomOrigin": "ci-artifact (run 46669115562)",
+    "sbomOrigin": "ci-artifact (run 46718421512)",
     "sboms": [
       "library",
       "test-kit"

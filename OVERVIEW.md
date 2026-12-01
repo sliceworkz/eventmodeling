@@ -6,7 +6,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-11-30T11:35:54+01:00 | `0f80392818` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 46247840885) |
 | [`release/0.11`](#release011) | 2026-12-01T18:24:03+01:00 | `e4dcafc1c1` | 0 | 0 | 0 | 0 | 0 | - | 0 | **2 since v0.11.0**, not ready | not scanned |
-| [`release/0.10`](#release010) | 2026-12-01T18:17:05+01:00 | `df6fcdd9ae` | 0 | 0 | 0 | 0 | 0 | v0.10.0: none critical/high | 0 | **4 since v0.10.0**, can be released | ci-artifact (run 46245456402) |
+| [`release/0.10`](#release010) | 2026-12-01T18:29:30+01:00 | `1826b99fb8` | 0 | 0 | 0 | 0 | 0 | v0.10.0: none critical/high | 0 | **5 since v0.10.0**, can be released | ci-artifact (run 46702531707) |
 
 ## develop
 
@@ -27,9 +27,9 @@ Not scanned in the last run: see its job summary.
 
 ## release/0.10
 
-**4 dependency update(s) merged since v0.10.0 (2026-11-20), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
+**5 dependency update(s) merged since v0.10.0 (2026-11-20), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Can be released: 4 dependency updates since v0.10.0.**
+**Can be released: 5 dependency updates since v0.10.0.**
 
 Release it with [Release 2 · Tag](https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml) (*Run workflow*, branch `release/0.10`), or:
 

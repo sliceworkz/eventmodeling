@@ -5,7 +5,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 | Branch | Last run | Head | Critical | High | Medium | Low | Blocking | Released version | Open PRs | Unreleased updates | SBOMs |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-11-30T11:35:54+01:00 | `0f80392818` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 46247840885) |
-| [`release/0.11`](#release011) | 2026-12-01T18:17:05+01:00 | `151b817a79` | 0 | 0 | 0 | 0 | 0 | v0.11.0: none critical/high | 1 | **1 since v0.11.0**, not ready | ci-artifact (run 46245441352) |
+| [`release/0.11`](#release011) | 2026-12-01T18:24:03+01:00 | `e4dcafc1c1` | 0 | 0 | 0 | 0 | 0 | - | 0 | **2 since v0.11.0**, not ready | not scanned |
 | [`release/0.10`](#release010) | 2026-12-01T18:17:05+01:00 | `df6fcdd9ae` | 0 | 0 | 0 | 0 | 0 | v0.10.0: none critical/high | 0 | **4 since v0.10.0**, can be released | ci-artifact (run 46245456402) |
 
 ## develop
@@ -14,19 +14,16 @@ No critical or high findings on the branch head.
 
 ## release/0.11
 
-**1 dependency update(s) merged since v0.11.0 (2026-11-26), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
+**2 dependency update(s) merged since v0.11.0 (2026-11-26), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Not ready to release: 1 thing to settle first.**
+**Not ready to release: 2 things to settle first.**
 
-- not ready: pipeline PR #293 is about to merge: release after it, so its updates are in
+- not ready: the branch head (e4dcafc1c1) was not scanned for vulnerabilities in the last run
+- not ready: CI is red on e4dcafc1c1
 
 Automatic release: off (`release.automatic: never` in the policy).
 
-No critical or high findings in the released v0.11.0 (scanned from the SBOMs attached to it).
-
-No critical or high findings on the branch head.
-
-Pipeline PRs open: [#293](https://github.com/sliceworkz/eventmodeling/pull/293) (auto-merge, CI green)
+Not scanned in the last run: see its job summary.
 
 ## release/0.10
 

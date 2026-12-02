@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-01T18:24:03+01:00",
+  "runAt": "2026-12-02T23:39:17+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.11",
   "commit": "e4dcafc1c1a5dce7419cc7d7f42ffcba93b45df4",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46702615609",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/46987061608",
   "dryRun": false,
   "projectVersion": "0.11.1-SNAPSHOT",
   "policy": {
@@ -84,7 +84,6 @@
       "otherChanges": 0,
       "fixes": [],
       "reasons": [
-        "the branch head (e4dcafc1c1) was not scanned for vulnerabilities in the last run",
         "CI is red on e4dcafc1c1"
       ],
       "notes": [],
@@ -100,10 +99,34 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-01T17:25:07+00:00"
+      "at": "2026-12-02T22:41:18+00:00"
     }
   },
-  "releaseScan": null,
+  "releaseScan": {
+    "tag": "v0.11.0",
+    "tagDate": "2026-11-26T21:16:00Z",
+    "origin": "attached to the release",
+    "assets": [
+      "sliceworkz-eventmodeling-0.11.0.cdx.json",
+      "sliceworkz-eventmodeling-testing-0.11.0.cdx.json"
+    ],
+    "reason": null,
+    "sboms": [
+      "sliceworkz-eventmodeling-0.11.0",
+      "sliceworkz-eventmodeling-testing-0.11.0"
+    ],
+    "notScanned": [],
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "negligible": 0,
+      "unknown": 0,
+      "blocking": 0
+    }
+  },
   "inventory": [
     {
       "ecosystem": "maven",
@@ -462,12 +485,31 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-01T17:25:06+00:00",
+  "pullRequestsReadAt": "2026-12-02T22:41:17+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
   "declined": [],
   "notes": [],
-  "vulnerabilities": null,
+  "vulnerabilities": {
+    "grype": "v0.121.0",
+    "dbBuilt": "2026-12-02T06:27:14Z",
+    "sbomOrigin": "saved by the previous run (branch head unchanged)",
+    "sboms": [
+      "library",
+      "test-kit"
+    ],
+    "notScanned": [],
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "negligible": 0,
+      "unknown": 0,
+      "blocking": 0
+    }
+  },
   "errors": []
 }

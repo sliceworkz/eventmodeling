@@ -1,0 +1,1337 @@
+{
+  "schema": 1,
+  "runAt": "2026-12-04T12:48:16+01:00",
+  "timezone": "Europe/Brussels",
+  "repository": "sliceworkz/eventmodeling",
+  "branch": "release/0.12",
+  "commit": "3189b2219070ff60192919bcd35c8306269a7ce5",
+  "tooling": "v1",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47328415807",
+  "dryRun": false,
+  "projectVersion": "0.12.0-SNAPSHOT",
+  "policy": {
+    "pattern": "release/*",
+    "schedule": "10 1 * * *",
+    "ownLibraries": "include",
+    "patch": {
+      "action": "merge",
+      "cooldownDays": 1
+    },
+    "minor": {
+      "action": "merge-each",
+      "cooldownDays": 1
+    },
+    "major": {
+      "action": "mention",
+      "cooldownDays": 1
+    },
+    "transitive": {
+      "action": "merge",
+      "cooldownDays": 1
+    },
+    "own": {
+      "action": "merge",
+      "cooldownDays": 0
+    },
+    "release": {
+      "automatic": "never",
+      "minimumIntervalDays": 0
+    },
+    "filter": "default+0",
+    "ecosystems": [
+      "maven"
+    ],
+    "ownLibraryCooldownDays": 0,
+    "jdk": {
+      "ltsOnly": true,
+      "scanImages": true
+    },
+    "containerImages": {
+      "scanImages": true,
+      "images": []
+    },
+    "hold": [],
+    "groups": [],
+    "assignees": [
+      "vanrogu"
+    ]
+  },
+  "release": {
+    "lastTag": "v0.1.1",
+    "tagDate": "2025-11-20T22:37:02Z",
+    "dependencyUpdates": [
+      {
+        "commit": "3189b2219070ff60192919bcd35c8306269a7ce5",
+        "subject": "Dependency updates (#295)"
+      },
+      {
+        "commit": "0f80392818328cfc6d56e437c16918417fe26a38",
+        "subject": "Dependency updates (#290)"
+      },
+      {
+        "commit": "31cffbc75705fc303e4d54bdd8c4177c250d8313",
+        "subject": "Follow our own libraries' develop: sliceworkz.eventstore.version 0.16.0-SNAPSHOT (#285)"
+      },
+      {
+        "commit": "0533e8365e454e184132213e37dc605fb6d885c3",
+        "subject": "bump version to 0.12.0-SNAPSHOT"
+      },
+      {
+        "commit": "63a8c432a2e1c2945bd185805c60b199b7c9d3ba",
+        "subject": "Dependency updates (#283)"
+      },
+      {
+        "commit": "8eb6fb9d25c198ee3e905889019fa4ec54c32b33",
+        "subject": "Dependency updates (#280)"
+      },
+      {
+        "commit": "073d7995778f41d62c8442d37b31a56649e4a43a",
+        "subject": "Follow our own libraries' develop: sliceworkz.eventstore.version 0.15.0-SNAPSHOT (#270)"
+      },
+      {
+        "commit": "0400de7b2904a4ed6b99e0b11cf4677d67bf7d57",
+        "subject": "bump version to 0.11.0-SNAPSHOT"
+      },
+      {
+        "commit": "f6a6187f9fe74342bc50ee31b6c3c4df20f14623",
+        "subject": "Dependency updates (#266)"
+      },
+      {
+        "commit": "b1f42380b86f5019ee5f8e603e8f320d9472cf18",
+        "subject": "Dependency updates (#261)"
+      },
+      {
+        "commit": "e4fdd25f0e66762ce9e78d392e25119ae263bdbe",
+        "subject": "bump version to 0.10.0-SNAPSHOT"
+      },
+      {
+        "commit": "88f3f084c3e0e18d096c4a2f0fb4a0708d8dcea2",
+        "subject": "Dependency updates (#248)"
+      },
+      {
+        "commit": "6dc951e8e7e94e66886aa94ee0992a8292054299",
+        "subject": "Dependency updates (#244)"
+      },
+      {
+        "commit": "836627250e227d78366bfece08c5dc204bb576b6",
+        "subject": "Dependency updates 2026-11-08 (minor/patch)"
+      },
+      {
+        "commit": "631e8d2aadac299f01fa995f4c1301efadca5620",
+        "subject": "Dependency updates 2026-11-07 (minor/patch)"
+      },
+      {
+        "commit": "50c3258447dd784ecbf515ab9cd81af913feb884",
+        "subject": "Dependency updates 2026-11-02 (minor/patch)"
+      }
+    ],
+    "otherChanges": 371,
+    "ci": {
+      "commit": "3189b2219070ff60192919bcd35c8306269a7ce5",
+      "state": "red"
+    },
+    "readiness": {
+      "verdict": "not-ready",
+      "lastTag": "v0.1.1",
+      "commit": "3189b2219070ff60192919bcd35c8306269a7ce5",
+      "headMoved": false,
+      "ci": "red",
+      "dependencyUpdates": 16,
+      "otherChanges": 371,
+      "fixes": [
+        {
+          "id": "GHSA-rmj7-2vxq-3g9f",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-j3rv-43j4-c7qm",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-p6pp-m3f8-5c89",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-q4xh-88c3-wmh7",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-7hhh-6rmp-j9qf",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-cxp5-3px4-pw24",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-wv8q-qhhj-9h54",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+          "severity": "High"
+        },
+        {
+          "id": "GHSA-r7wm-3cxj-wff9",
+          "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+          "severity": "High"
+        }
+      ],
+      "reasons": [
+        "CI is red on 3189b22190"
+      ],
+      "notes": [
+        "371 other changes since v0.1.1, not dependency updates: review them before tagging"
+      ],
+      "workflow": {
+        "name": "Release 2 \u00b7 Tag",
+        "file": "create-release-tag-and-bump.yaml",
+        "url": "https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml",
+        "command": "gh workflow run create-release-tag-and-bump.yaml --ref release/0.12 -R sliceworkz/eventmodeling"
+      }
+    },
+    "automatic": {
+      "setting": "never",
+      "minimumIntervalDays": 0,
+      "decision": "off",
+      "reason": null,
+      "at": "2026-12-04T11:50:15+00:00"
+    }
+  },
+  "releaseScan": {
+    "tag": "v0.1.1",
+    "tagDate": "2025-11-20T22:37:02Z",
+    "origin": "built from the tag",
+    "assets": [
+      "eventmodeling-0.1.1-maven.cdx.json"
+    ],
+    "reason": null,
+    "sboms": [
+      "eventmodeling-0.1.1-maven"
+    ],
+    "notScanned": [],
+    "findings": [
+      {
+        "id": "GHSA-rmj7-2vxq-3g9f",
+        "aliases": [
+          "CVE-2026-54513"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 8.1,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.4"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-j3rv-43j4-c7qm",
+        "aliases": [
+          "CVE-2026-54512"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 8.1,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.4"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-p6pp-m3f8-5c89",
+        "aliases": [
+          "CVE-2026-89407"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 7.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.7"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-q4xh-88c3-wmh7",
+        "aliases": [
+          "CVE-2026-68497"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 7.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.6"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-7hhh-6rmp-j9qf",
+        "aliases": [
+          "CVE-2026-89425"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 7.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.7"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-cxp5-3px4-pw24",
+        "aliases": [
+          "CVE-2026-91777"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 7.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.7"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-wv8q-qhhj-9h54",
+        "aliases": [
+          "CVE-2026-91776"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 7.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.7"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-gx83-3vf8-gh7j",
+        "aliases": [
+          "CVE-2026-83557"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 5.6,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.6"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-r7wm-3cxj-wff9",
+        "aliases": [
+          "CVE-2026-68494"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+        "severity": "High",
+        "cvss": 8.7,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.4"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": true,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-wjgm-6hv5-3cvf",
+        "aliases": [
+          "CVE-2026-19032"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 5.3,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.6"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-72hv-8253-57qq",
+        "aliases": [
+          "CVE-2026-18401"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 6.9,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.1"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1",
+            "com.fasterxml.jackson.core:jackson-core@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-5gvw-p9qm-jgwh",
+        "aliases": [
+          "CVE-2026-59889"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 6.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.5"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-5jmj-h7xm-6q6v",
+        "aliases": [
+          "CVE-2026-54515"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 5.3,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.5"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-3pjw-73gf-8qr5",
+        "aliases": [
+          "CVE-2026-59888"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 6.5,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.4"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-hgj6-7826-r7m5",
+        "aliases": [
+          "CVE-2026-54514"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 5.3,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.4"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      },
+      {
+        "id": "GHSA-vvgp-rfg2-7rr6",
+        "aliases": [
+          "CVE-2026-77310"
+        ],
+        "package": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.20.1?type=jar",
+        "severity": "Medium",
+        "cvss": 5.3,
+        "fixState": "fixed",
+        "fixedIn": [
+          "2.21.5"
+        ],
+        "sbom": "eventmodeling-0.1.1-maven",
+        "vex": "none",
+        "blocking": false,
+        "introducedBy": [
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-api@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-impl@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-api@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-testing@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-tests-inmem@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ],
+          [
+            "org.sliceworkz:sliceworkz-eventmodeling-examples@0.1.1",
+            "org.sliceworkz:sliceworkz-eventstore-infra-inmem@0.3.3",
+            "com.fasterxml.jackson.core:jackson-databind@2.20.1"
+          ]
+        ],
+        "since": "2026-12-04T12:48:16+01:00"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 8,
+      "medium": 8,
+      "low": 0,
+      "negligible": 0,
+      "unknown": 0,
+      "blocking": 8
+    }
+  },
+  "inventory": [
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-versions-plugin.version",
+      "where": "pom.xml",
+      "current": "2.25.3",
+      "kind": "property",
+      "artifacts": [
+        "org.codehaus.mojo:versions-maven-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "2.25.3"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-enforcer-plugin.version",
+      "where": "pom.xml",
+      "current": "3.7.0",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-enforcer-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.7.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-central-publishing-plugin.version",
+      "where": "pom.xml",
+      "current": "0.12.0",
+      "kind": "property",
+      "artifacts": [
+        "org.sonatype.central:central-publishing-maven-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "0.12.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.mycila-license-plugin.version",
+      "where": "pom.xml",
+      "current": "5.1.2",
+      "kind": "property",
+      "artifacts": [
+        "com.mycila:license-maven-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "5.1.2"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.cyclonedx-plugin.version",
+      "where": "pom.xml",
+      "current": "2.9.3",
+      "kind": "property",
+      "artifacts": [
+        "org.cyclonedx:cyclonedx-maven-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "2.9.3"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.flatten-plugin.version",
+      "where": "pom.xml",
+      "current": "1.10.1",
+      "kind": "property",
+      "artifacts": [
+        "org.codehaus.mojo:flatten-maven-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "1.10.1"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-pgp-plugin.version",
+      "where": "pom.xml",
+      "current": "3.2.8",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-gpg-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.2.8"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "sliceworkz.eventstore.version",
+      "where": "pom.xml",
+      "current": "0.16.0-SNAPSHOT",
+      "kind": "property",
+      "artifacts": [
+        "org.sliceworkz:sliceworkz-eventstore-bom"
+      ],
+      "own": true,
+      "group": null,
+      "newest": "0.16.0-SNAPSHOT"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "jackson.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.3.0",
+      "kind": "property",
+      "artifacts": [
+        "tools.jackson.core:jackson-databind"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.3.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "jackson-annotations.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "2.23",
+      "kind": "property",
+      "artifacts": [
+        "com.fasterxml.jackson.core:jackson-annotations"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "2.23"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "slf4j.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "2.0.20",
+      "kind": "property",
+      "artifacts": [
+        "org.slf4j:slf4j-api",
+        "org.slf4j:slf4j-simple"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "2.0.20"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "junit-jupiter.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "6.1.3",
+      "kind": "property",
+      "artifacts": [
+        "org.junit.jupiter:junit-jupiter-api"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "6.1.3"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "postgresql.jdbc.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "42.7.15",
+      "kind": "property",
+      "artifacts": [
+        "org.postgresql:postgresql"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "42.7.15"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "testcontainers.postgresql.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "2.0.5",
+      "kind": "property",
+      "artifacts": [
+        "org.testcontainers:testcontainers-postgresql"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "2.0.5"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "uuid-creator.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "6.1.1",
+      "kind": "property",
+      "artifacts": [
+        "com.github.f4b6a3:uuid-creator"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "6.1.1"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "h2.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "2.5.252",
+      "kind": "property",
+      "artifacts": [
+        "com.h2database:h2"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "2.5.252"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "hikaricp.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "7.1.0",
+      "kind": "property",
+      "artifacts": [
+        "com.zaxxer:HikariCP"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "7.1.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "archunit.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "1.5.1",
+      "kind": "property",
+      "artifacts": [
+        "com.tngtech.archunit:archunit-junit5"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "1.5.1"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "awaitility.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "4.4.0",
+      "kind": "property",
+      "artifacts": [
+        "org.awaitility:awaitility"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "4.4.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-surefire-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.6.1",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-surefire-plugin",
+        "org.apache.maven.plugins:maven-failsafe-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.6.1"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-assembly-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.8.0",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-assembly-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.8.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-compiler-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.16.0",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-compiler-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.16.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-jar-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.5.1",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-jar-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.5.1"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-source-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.4.0",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-source-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.4.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-javadoc-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.12.0",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-javadoc-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.12.0"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "logback.version",
+      "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
+      "current": "1.6.8",
+      "kind": "property",
+      "artifacts": [
+        "ch.qos.logback:logback-classic"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "1.6.8"
+    },
+    {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-shade-plugin",
+      "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
+      "current": "3.6.2",
+      "kind": "inline",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-shade-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "newest": "3.6.2"
+    }
+  ],
+  "updates": [],
+  "batches": [],
+  "pullRequests": [],
+  "pullRequestsReadAt": "2026-12-04T11:50:14+00:00",
+  "images": [],
+  "closedPullRequests": [],
+  "deletedBranches": [],
+  "declined": [],
+  "notes": [],
+  "vulnerabilities": {
+    "grype": "v0.121.0",
+    "dbBuilt": "2026-12-04T06:21:49Z",
+    "sbomOrigin": "ci-artifact (run 46718421512)",
+    "sboms": [
+      "library",
+      "test-kit"
+    ],
+    "notScanned": [],
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "negligible": 0,
+      "unknown": 0,
+      "blocking": 0
+    }
+  },
+  "errors": []
+}

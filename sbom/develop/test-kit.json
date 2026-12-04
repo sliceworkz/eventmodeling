@@ -1,10 +1,10 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:871edda1-f39a-37d9-a7ba-a98b52273ecb",
+  "serialNumber" : "urn:uuid:757f8dc6-e51a-37ef-929b-042f1d75f0ac",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-12-01T18:46:30Z",
+    "timestamp" : "2026-12-04T11:43:36Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -58,10 +58,10 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-testing@0.12.0-SNAPSHOT?type=jar",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-testing@0.13.0-SNAPSHOT?type=jar",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-testing",
-      "version" : "0.12.0-SNAPSHOT",
+      "version" : "0.13.0-SNAPSHOT",
       "description" : "An opinionated Event Modeling framework in Java",
       "licenses" : [
         {
@@ -71,7 +71,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-testing@0.12.0-SNAPSHOT?type=jar",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-testing@0.13.0-SNAPSHOT?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -101,44 +101,44 @@
   "components" : [
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.12.0-SNAPSHOT?type=jar",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0-SNAPSHOT?type=jar",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-impl",
-      "version" : "0.12.0-SNAPSHOT",
+      "version" : "0.13.0-SNAPSHOT",
       "description" : "An opinionated Event Modeling framework in Java",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "856ef8e507fea2a674e58203ed2a77a4"
+          "content" : "e03bbabfb10e197dc0d19bd0f72ae029"
         },
         {
           "alg" : "SHA-1",
-          "content" : "3c393787d52e1a50ecf08d91ce0e577d447da70c"
+          "content" : "b0bd0aa949e7d98246a2efd1c0199d899d35ab2a"
         },
         {
           "alg" : "SHA-256",
-          "content" : "b5627ef926d203ab8ba91203d5a02d0cca92eb3628a9946cbc2df6c6a823ec27"
+          "content" : "c192289ed3730e6b568d0656d6bb47c00e9719aad64f4cc31e4c9d9b0b78bd62"
         },
         {
           "alg" : "SHA-512",
-          "content" : "bb81f3e0211da8cdc687fabc8da681fd604ed69e77f9d1e2cd74d9099ca7a38bc65da9354171a8f515e48d76d3a4e257cda3c9983afb23c4f4bb957f69f85037"
+          "content" : "af7158fd2859ea3bc75722d3993d042af9ee3f2c0f3781a96d18eba9cebbfd327e6e7c2853ec255ce3e7d2c2a9a11d975d4c2b5be19febd434c96ce3fec4b898"
         },
         {
           "alg" : "SHA-384",
-          "content" : "bc459953c844686155e1e47da0795d4ed771cca21cc7342c225146ec2236b6eb1e450b6bf4e0d4bbb0cbedb0d4ff26dd"
+          "content" : "c18f30f39253e5fc0d5eb1e732bcca5e1bc64cc46829060d835a97b4c43e74713ee4d273a96d352b51edc408288fa467"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "a138d4a58342c3382a276af3a26756be8ca3c576be445f4f5ef1e7ee14872db370ade542ea1c102ee6074b22b72ac701"
+          "content" : "921ad919d346c3e9030e0ff93e669d11ba37c790a2bf318106c9cc3b25ad6bb1287eb70d8d8156dbe049d645399ad9d1"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "e56f770084c2894bce7f296e2e014c3ef6907235a8a939865776a01e5365f8f7"
+          "content" : "93e907b56caaa79407512611c1606ecc58898fd7c7bacbe86b2e4ffc599c5f0c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "12bbce07e8bccafb153e45a18b64ff1ca4d957507fc6f2e11e30cd4a3fd94a4df577ba1c6db433a4e6702a0fec1bc542a539bd9ee4f2a69fe7870e1f44a0675e"
+          "content" : "85fbff8259f6405b94f2b1ac590a8c7fce4b81411b3327d2f524f3cd14482a1c794d2a54cd31e4f3e282d4a738dc287c64796e14042b012634c8cd7a2236b029"
         }
       ],
       "licenses" : [
@@ -149,7 +149,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.12.0-SNAPSHOT?type=jar",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0-SNAPSHOT?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -292,44 +292,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.12.0-SNAPSHOT?type=jar",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0-SNAPSHOT?type=jar",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-api",
-      "version" : "0.12.0-SNAPSHOT",
+      "version" : "0.13.0-SNAPSHOT",
       "description" : "An opinionated Event Modeling framework in Java",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "5ac1a39275977c9d3bb2cdeb4ba03683"
+          "content" : "3b1b703c5ce48ee291f1fbdd984fa9db"
         },
         {
           "alg" : "SHA-1",
-          "content" : "9e678a43ab0c8c2c1fb825e4cd54cda0e7425546"
+          "content" : "37fdfc3a053bc933e754d3badd079a6098fd881c"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2019f12d6416cbe9e43dc353b35f57d4cd5830f5b5f6580f9a4370dc2f0906a2"
+          "content" : "fdeb1b471aa094f1b2225250704dab7a610f1b6474a4931384f0c4f47f9b8d2a"
         },
         {
           "alg" : "SHA-512",
-          "content" : "9d1954de14b2ddca1efc4e28d9e574b50cc7697cdbe7a5fd0ae274e62873aba260c42639736e360353ab9cf803002baf33b967437975694f997814a5969a7bba"
+          "content" : "a913fcfed66d784b6970b949eac863d3476a21d87ca61faaadeef2833238a6199a620f4a21f1234f946c6f4970478d12fc36b7d0f8c8bbb75c0c93eaa00dd1b1"
         },
         {
           "alg" : "SHA-384",
-          "content" : "1a010517941f9e1f4ad3bb2e89240a60538f3fe7bac4c826f7caba27ae1815b6cf9d4a279196d519614d128da5d1a710"
+          "content" : "1f937fe10292e61e74d780c61f3d59ee194fb889c984eaebd9901922ff124ac0164a635bec0c168242a990ca609a469a"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "575f4cd36daaff0143d2271d8ac034df4914ab6a2920f8d674066ce14eb60ae3409dfedd4d0cd293b80c0c1778470d96"
+          "content" : "a6b717a3c3d115346e7f7db1e34e5e15c22fb8356d048e5096baa0442ce5af24c475fa3c5dd5a3a48c92fe51b96f06be"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "25a3e3d75c08ff58f81ef10ab5705c8b975620455fe772100f9ff33acb1755c3"
+          "content" : "243aa8f2553d13fd458f41dd3aec527ea0ece8d37ade3d9e9b3b0a69e736f4ed"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "c48037b664de9d8688ba8f4676122512da9ffe73488d4e8d72ac24b5339ac0872c64c6e3d637f708bd15c1e3162b56bafea843687c3650935502b484df859c6e"
+          "content" : "0de8cbd30f787506b6d00828de0c32463a335c029bfe5cfcd97ed354f1bb65189c67e1fdb669cf2a029d74419803e921edf17294233481ccaae58506d0093c16"
         }
       ],
       "licenses" : [
@@ -340,7 +340,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.12.0-SNAPSHOT?type=jar",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0-SNAPSHOT?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2826,9 +2826,9 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-testing@0.12.0-SNAPSHOT?type=jar",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-testing@0.13.0-SNAPSHOT?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.12.0-SNAPSHOT?type=jar",
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0-SNAPSHOT?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventstore-infra-inmem@0.16.0-SNAPSHOT?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventstore-testing@0.16.0-SNAPSHOT?type=jar",
         "pkg:maven/org.junit.jupiter/junit-jupiter-api@6.1.3?type=jar",
@@ -2841,11 +2841,11 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.12.0-SNAPSHOT?type=jar",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar",
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.12.0-SNAPSHOT?type=jar"
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0-SNAPSHOT?type=jar"
       ]
     },
     {
@@ -2859,7 +2859,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.12.0-SNAPSHOT?type=jar",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar"

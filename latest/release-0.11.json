@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-04T02:57:14+01:00",
+  "runAt": "2026-12-04T09:31:30+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.11",
   "commit": "e4dcafc1c1a5dce7419cc7d7f42ffcba93b45df4",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47247731561",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47298228985",
   "dryRun": false,
   "projectVersion": "0.11.1-SNAPSHOT",
   "policy": {
@@ -72,20 +72,18 @@
     "otherChanges": 0,
     "ci": {
       "commit": "e4dcafc1c1a5dce7419cc7d7f42ffcba93b45df4",
-      "state": "red"
+      "state": "green"
     },
     "readiness": {
-      "verdict": "not-ready",
+      "verdict": "ready",
       "lastTag": "v0.11.0",
       "commit": "e4dcafc1c1a5dce7419cc7d7f42ffcba93b45df4",
       "headMoved": false,
-      "ci": "red",
+      "ci": "green",
       "dependencyUpdates": 2,
       "otherChanges": 0,
       "fixes": [],
-      "reasons": [
-        "CI is red on e4dcafc1c1"
-      ],
+      "reasons": [],
       "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
@@ -99,7 +97,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-04T01:58:46+00:00"
+      "at": "2026-12-04T08:33:11+00:00"
     }
   },
   "releaseScan": {
@@ -485,7 +483,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-04T01:58:45+00:00",
+  "pullRequestsReadAt": "2026-12-04T08:33:10+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -493,8 +491,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-03T06:27:31Z",
-    "sbomOrigin": "saved by the previous run (branch head unchanged)",
+    "dbBuilt": "2026-12-04T06:21:49Z",
+    "sbomOrigin": "ci-artifact (run 46702546898)",
     "sboms": [
       "library",
       "test-kit"

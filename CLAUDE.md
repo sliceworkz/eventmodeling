@@ -1839,10 +1839,20 @@ every lease each heartbeat and flips `ProcessorInstanceMode` (`LEADER`/`STANDBY`
     when its request was *issued*, never from when it came back — the storage stamped the heartbeat
     somewhere in between and only the earlier bound is safe to call a confirmation — and one arriving
     after the local deadline is dropped, since the lease it reports may since have expired and been taken.
-    A leader's answer that came in since the last round is read *before* its deadline is judged (it may
-    be the very confirmation asked for), and a fresh request goes out in that same round.
+    An answer that came in since the last round is read *before* the deadline is judged (it may be the
+    very confirmation asked for), and a fresh request goes out in that same round — a contender's too,
+    so the round that promotes a lease on a late answer also renews it. Left to the round's second pass,
+    the winning answer promoted the processor with a confirmation a heartbeat old and no renewal went
+    out, so the next round judged a confirmation two heartbeats old and demoted the new leader, which
+    won the lease straight back: a spurious hand-over for every lease won against a storage slower
+    than the budget. Not for a processor that stopped itself or an instance standing out after a
+    yield, which do not contend that round. The heartbeat thread spaces its rounds from the start of
+    the last one *whoever ran it*, `start()`'s synchronous round included, or the first heartbeat round
+    comes a budget late and reads what `start()` left in flight dated a heartbeat and a half back.
     `LeaderElectionTest.testLeasesAnsweredWithinTheirTtlButSlowerThanTheBudgetSplitStayHeld` pins it
-    against a storage that answers every request a little slower than the budget allows one at a time
+    against a storage that answers every request a little slower than the budget allows one at a time,
+    and `testALeaseWonOnAnAnswerSlowerThanTheBudgetIsNotDemotedOnTheNextRound` against one slower than
+    the whole budget, for the leases it wins
   - The alternative — leaving the bound to the storage, by asking a deployment to configure its pool's
     connection and socket timeouts below the ttl — loses because the ttl is this builder's setting and
     the timeouts are the application's, with nothing keeping the two in step, and because a read on a

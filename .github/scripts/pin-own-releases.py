@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Pin our own -SNAPSHOT dependencies to their newest release, on a release branch just cut from develop.
 
-A property of the root pom named like sliceworkz.<name>.version whose value ends in -SNAPSHOT is set to the highest
-release of the artifacts that name it as their version, wherever in the reactor they do. The releases are read from
+A property of the root pom whose value ends in -SNAPSHOT and that is the version of one of our own artifacts
+(groupId org.sliceworkz or com.sliceworkz, or one below them, not built by this project itself), wherever in the reactor that artifact is
+named, is set to the highest release of that artifact. The releases are read from
 the repositories the root pom declares, plus Maven Central, with the credentials of settings.xml for a repository
 that has a <server> of the same id: so a library on Central (the eventstore) and one on the cloudrepo (plugins,
 dashboard) are looked up alike, and the script names no repository itself.
@@ -24,7 +25,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 CENTRAL = ("central", "https://repo.maven.apache.org/maven2")
-OWN_PROPERTY = re.compile(r"^sliceworkz\.[\w.-]+\.version$")
+OWN_GROUPS = ("org.sliceworkz", "com.sliceworkz")
 # what is not a release: the same qualifiers the pom's versions-maven-plugin ruleSet ignores
 NOT_A_RELEASE = re.compile(r"(?i)(-SNAPSHOT$|-M\d+$|-(alpha|beta)|-rc[-.]?\d+)")
 
@@ -42,25 +43,42 @@ def child_text(element, name):
     return found[0].text.strip() if found and found[0].text else None
 
 
-def own_snapshot_properties(root_pom):
+def is_ours(group):
+    return bool(group) and any(group == own or group.startswith(own + ".") for own in OWN_GROUPS)
+
+
+def snapshot_properties(root_pom):
     properties = next((p for p in root_pom.getroot() if local(p.tag) == "properties"), None)
     if properties is None:
         return {}
-    return {local(p.tag): (p.text or "").strip() for p in properties
-            if OWN_PROPERTY.match(local(p.tag)) and (p.text or "").strip().endswith("-SNAPSHOT")}
+    return {local(p.tag): (p.text or "").strip() for p in properties if (p.text or "").strip().endswith("-SNAPSHOT")}
 
 
-def artifacts_versioned_by(project_dir, prop):
-    """groupId:artifactId of every dependency (or plugin) in the reactor whose version is ${prop}."""
+def reactor_poms(project_dir):
+    return [ET.parse(pom) for pom in sorted(project_dir.rglob("pom.xml"))
+            if not any(part in ("target", "node_modules") for part in pom.relative_to(project_dir).parts)]
+
+
+def built_here(poms):
+    """groupId:artifactId of every module of this project: a property versioning one of those is not a library."""
+    built = set()
+    for pom in poms:
+        project = pom.getroot()
+        parent = next(iter(children(project, "parent")), None)
+        group = child_text(project, "groupId") or (child_text(parent, "groupId") if parent is not None else None)
+        built.add((group, child_text(project, "artifactId")))
+    return built
+
+
+def own_artifacts_versioned_by(poms, built, prop):
+    """groupId:artifactId of every dependency (or plugin) of ours, not built here, whose version is ${prop}."""
     found = []
-    for pom in sorted(project_dir.rglob("pom.xml")):
-        if any(part in ("target", "node_modules") for part in pom.parts):
-            continue
-        for element in ET.parse(pom).iter():
+    for pom in poms:
+        for element in pom.iter():
             if local(element.tag) in ("dependency", "plugin") and child_text(element, "version") == "${" + prop + "}":
-                group, artifact = child_text(element, "groupId"), child_text(element, "artifactId")
-                if group and artifact and (group, artifact) not in found:
-                    found.append((group, artifact))
+                key = (child_text(element, "groupId"), child_text(element, "artifactId"))
+                if is_ours(key[0]) and key[1] and key not in built and key not in found:
+                    found.append(key)
     return found
 
 
@@ -140,12 +158,16 @@ def main():
     root_pom = ET.parse(pom_path)
     repos, creds = repositories(root_pom), credentials(Path(args.settings))
 
+    poms = reactor_poms(project_dir)
+    built = built_here(poms)
     pins, missing = {}, []
-    for prop, current in own_snapshot_properties(root_pom).items():
-        artifacts = artifacts_versioned_by(project_dir, prop)
-        release = newest_release(repos, creds, artifacts) if artifacts else None
+    for prop, current in snapshot_properties(root_pom).items():
+        artifacts = own_artifacts_versioned_by(poms, built, prop)
+        if not artifacts:
+            continue
+        release = newest_release(repos, creds, artifacts)
         if release is None:
-            missing.append(f"{prop} ({current}): no release of {', '.join(':'.join(a) for a in artifacts) or 'any artifact'}"
+            missing.append(f"{prop} ({current}): no release of {', '.join(':'.join(a) for a in artifacts)}"
                            f" in {', '.join(r[0] for r in repos)}")
         else:
             pins[prop] = (current, release)

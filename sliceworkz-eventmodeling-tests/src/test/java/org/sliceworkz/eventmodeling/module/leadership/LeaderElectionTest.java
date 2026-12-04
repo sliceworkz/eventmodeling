@@ -516,6 +516,49 @@ public class LeaderElectionTest extends AbstractMockDomainTest {
 	}
 
 	/**
+	 * A lease <em>won</em> against a storage slower than the round's budget is kept too. Every request
+	 * here outlives the budget, so the answer that wins a lease is read a round late and dated a
+	 * heartbeat back; the round that promotes the processor on it has to renew it as well, or the next
+	 * round judges a confirmation two heartbeats old against the deadline of {@code ttl - heartbeat}
+	 * and demotes the new leader, which wins the lease straight back — the spurious hand-over that made
+	 * {@code BalancedLeaderElectionTest} fail now and then on Postgres. Fails on the
+	 * {@code RENEWAL_FAILED} releases without a contender's late answer read before the deadline is
+	 * judged.
+	 */
+	@Test
+	public void testALeaseWonOnAnAnswerSlowerThanTheBudgetIsNotDemotedOnTheNextRound ( ) {
+		// the round's budget is half a heartbeat, 100 ms: no request is answered within it, every one
+		// is answered well before the next round, a heartbeat after it was issued
+		SlowLeaseStorage slow = new SlowLeaseStorage(eventStorage(), Duration.ofMillis(130));
+		RecordingAutomation automation = new RecordingAutomation("node-a");
+		List<Object> kernelEvents = new CopyOnWriteArrayList<>();
+
+		BoundedContextBuilder<Mock> builder = newInstanceBuilder("node-a", 0).eventStorage(slow)
+				.listener(event -> kernelEvents.add(event.data()));
+		builder.readmodel(automation.todoList()).eventuallyConsistent();
+		builder.automation(automation);
+		builder.readmodel(new SharedApplyLog()).eventuallyConsistent();
+		Mock nodeA = startInstance(builder);
+		await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+			assertTrue(leaderFlagOf(nodeA), "the only instance must win its automation's lease");
+			assertTrue(sharedProjectorLeads(nodeA), "the only instance must win its shared read model's lease");
+		});
+
+		// fifteen heartbeats: the flaw demoted a newly won lease on the round after it was won, every
+		// other round, so seven times over
+		await().pollDelay(Duration.ofSeconds(3)).atMost(Duration.ofSeconds(4)).until(() -> true);
+
+		List<Object> renewalsFailed = kernelEvents.stream()
+				.filter(e -> e instanceof BoundedContextEvent.LeadershipReleased released
+						&& released.reason() == BoundedContextEvent.LeadershipReleaseReason.RENEWAL_FAILED)
+				.toList();
+		assertEquals(List.of(), renewalsFailed, "a lease won on a late answer must be renewed, not demoted on the next round");
+		assertEquals(2, kernelEvents.stream().filter(e -> e instanceof BoundedContextEvent.LeadershipAcquired).count(),
+				"each lease must be won once and then held");
+		assertTrue(leaderFlagOf(nodeA) && sharedProjectorLeads(nodeA), "both leaderships must still be held");
+	}
+
+	/**
 	 * A delegating storage whose {@code requestLease} takes a fixed while to answer, as a database in
 	 * another region does; everything else answers at once.
 	 */

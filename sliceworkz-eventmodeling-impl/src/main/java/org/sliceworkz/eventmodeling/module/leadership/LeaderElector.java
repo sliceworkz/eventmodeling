@@ -130,9 +130,12 @@ import org.sliceworkz.eventstore.spi.EventStorage.LeaseResponse;
  *       the storage stamped the heartbeat somewhere in between, and only the earlier of the two is
  *       safe to call the last confirmation. An answer that arrives after the local deadline has
  *       passed proves nothing — the lease it reports may since have expired and been taken — and is
- *       dropped rather than acted on. A leader's answer that has come in since the last round is read
- *       <em>before</em> its deadline is judged, since it may be exactly the confirmation the deadline
- *       asks for, and a fresh request goes out in the same round.</li>
+ *       dropped rather than acted on. An answer that has come in since the last round is read
+ *       <em>before</em> the deadline is judged, since it may be exactly the confirmation the deadline
+ *       asks for, and a fresh request goes out in the same round. That holds for a lease this instance
+ *       is only contending for too: its winning answer, read a round late, is dated a heartbeat back,
+ *       and without a fresh request in the round that promotes it the next round would judge a
+ *       confirmation two heartbeats old and demote the new leader at once.</li>
  * </ul>
  * The alternative — leaving the bound to the storage, by asking deployments to configure the pool's
  * connection and socket timeouts below the ttl — loses because the ttl is this builder's setting and
@@ -188,6 +191,13 @@ public class LeaderElector implements Runnable {
 	 * between; {@code 0} while the storage answers. Read by {@link #leadership()} from another thread.
 	 */
 	private volatile long unansweredSinceMs;
+
+	/**
+	 * When the latest election round started, from the heartbeat thread or from {@link #start()}; the
+	 * next heartbeat round is due one heartbeat after it. Volatile: written under the election's lock,
+	 * read by the heartbeat thread before it takes that lock.
+	 */
+	private volatile long lastRoundStartedAtMs;
 
 	private static final class LeaseState {
 		final Electable electable;
@@ -298,18 +308,19 @@ public class LeaderElector implements Runnable {
 	@Override
 	public void run ( ) {
 		LOGGER.debug("leader elector of '{}' running, {} lease(s), heartbeat {}, ttl {}", boundedContext, leases.size(), heartbeatInterval, ttl);
-		// rounds are kept a heartbeat apart measured from the START of the previous one, so a round
-		// that spent its budget waiting on a slow storage does not push the next one — and with it
-		// every local deadline it judges — a further heartbeat out
-		long roundStartedAtMs = System.currentTimeMillis();
+		// rounds are kept a heartbeat apart measured from the START of the previous one, whoever ran it
+		// -- start()'s synchronous round included -- so a round that spent its budget waiting on a slow
+		// storage does not push the next one, and with it every local deadline it judges, further out.
+		// Counted from this thread's own start instead, the first heartbeat round would come a budget
+		// late: the answers start() left in flight would be read dated a heartbeat and a half back, and
+		// a lease they won would be demoted by the round that promotes it
 		while ( !terminating && !leasesUnsupported ) {
 			try {
-				sleeper.park(roundStartedAtMs + heartbeatInterval.toMillis() - System.currentTimeMillis(), () -> terminating);
+				sleeper.park(lastRoundStartedAtMs + heartbeatInterval.toMillis() - System.currentTimeMillis(), () -> terminating);
 			} catch ( InterruptedException e ) {
 				Thread.currentThread().interrupt();
 				break;
 			}
-			roundStartedAtMs = System.currentTimeMillis();
 			if ( !terminating && !paused ) {
 				synchronized ( this ) {
 					electOnce();
@@ -328,7 +339,8 @@ public class LeaderElector implements Runnable {
 		if ( leasesUnsupported ) {
 			return;
 		}
-		long budgetEndsAtMs = System.currentTimeMillis() + roundBudgetMs();
+		lastRoundStartedAtMs = System.currentTimeMillis();
+		long budgetEndsAtMs = lastRoundStartedAtMs + roundBudgetMs();
 		// First pass: judge every deadline and put every lease's request in flight, waiting on none of
 		// them, so all of a round's requests run at once. Second pass: wait for the answers, together
 		// within the round's budget. Waiting on each before issuing the next would hand the leases at
@@ -443,20 +455,33 @@ public class LeaderElector implements Runnable {
 	}
 
 	/**
-	 * Applies the answer to a leader's renewal that came back after the budget of the round that issued
-	 * it, before that leader's deadline is judged: the answer is dated from when its request was issued,
+	 * Applies the answer to a lease request that came back after the budget of the round that issued
+	 * it, before the lease's deadline is judged: the answer is dated from when its request was issued,
 	 * so it may well prove the leadership, and judging the deadline first would demote a leader the
 	 * storage has in fact confirmed. Reading it also frees the lease for a fresh request this very round,
 	 * so a lease whose answers keep arriving late is still renewed every heartbeat, not every other one.
-	 * Only a leader's answer is read here: a contender's waits for the second pass, as it always did.
+	 * <p>
+	 * A contender's answer is read here too, so the round that promotes it on a late answer also renews
+	 * it. Left to the second pass, as the alternative has it, the winning answer promotes the processor
+	 * with a confirmation already a heartbeat old and no request goes out for it that round; the next
+	 * round then judges a confirmation two heartbeats old against the deadline of {@code ttl - heartbeat}
+	 * and demotes the new leader, which wins the lease straight back — a spurious hand-over for every
+	 * lease won against a storage slower than the budget. Not for a processor that stopped itself or an
+	 * instance standing out after a yield: neither contends this round, and promoting one only to
+	 * release it would report a leadership nobody held.
 	 *
-	 * @return whether the answer ended this round for the lease: it stepped the leader down or reported
-	 *         the lease lost, and nothing else is to be done with it until the next round
+	 * @return whether the answer ended this round for the lease: it stepped a leader down, reported a
+	 *         leader's lease lost, or had a contender release a lease it was asked to step down from, and
+	 *         nothing else is to be done with it until the next round
 	 */
 	private boolean applyAnswerAlreadyIn ( LeaseState state, long budgetEndsAtMs ) {
-		if ( !state.leader || state.inFlight == null || !state.inFlight.isDone() ) {
+		if ( state.inFlight == null || !state.inFlight.isDone() ) {
 			return false;
 		}
+		if ( !state.leader && ( state.electable.processor().stoppedItself() || System.currentTimeMillis() < state.contendAgainAtMs ) ) {
+			return false;
+		}
+		boolean wasLeader = state.leader;
 		LeaseResponse response = awaitAnswer(state, budgetEndsAtMs);
 		noteAnswered(response != null);
 		if ( response == null ) {
@@ -464,7 +489,7 @@ public class LeaderElector implements Runnable {
 			return false;
 		}
 		apply(state, response, budgetEndsAtMs);
-		return !state.leader;
+		return wasLeader ? !state.leader : response.status() == EventStorage.LeaseStatus.LEADER_STEP_DOWN_REQUESTED;
 	}
 
 	/** What one lease's answer does to its leadership. */

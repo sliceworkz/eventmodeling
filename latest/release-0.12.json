@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-06T09:45:12+01:00",
+  "runAt": "2026-12-07T10:43:36+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.12",
   "commit": "ef4bba5dcf168814629d6937de035b538c606196",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47629456724",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47792825404",
   "dryRun": false,
   "projectVersion": "0.12.1-SNAPSHOT",
   "policy": {
@@ -75,7 +75,9 @@
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
-      "notes": [],
+      "notes": [
+        "pipeline PR #299 has red CI: its updates are not in this release"
+      ],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
@@ -88,7 +90,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-06T08:47:11+00:00"
+      "at": "2026-12-07T09:50:14+00:00"
     }
   },
   "releaseScan": {
@@ -485,14 +487,50 @@
       "group": null,
       "level": "minor",
       "target": "2.26.0",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-07T01:26:02+00:00",
-      "reason": "cooldown"
+      "action": "merge-each",
+      "batch": "minor-maven.maven-versions-plugin.version",
+      "published": "2026-12-06",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
-  "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-06T08:47:10+00:00",
+  "batches": [
+    {
+      "key": "minor-maven.maven-versions-plugin.version",
+      "branch": "deps/release/0.12/minor-maven.maven-versions-plugin.version",
+      "action": "merge-each",
+      "level": "minor",
+      "transitive": false,
+      "commit": "8cfb7f7ca7c31f63b42c3be2a914a4fcc5a8170e",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 299,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.maven-versions-plugin.version",
+          "where": "pom.xml",
+          "level": "minor",
+          "from": "2.25.3",
+          "to": "2.26.0",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": []
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 299,
+      "url": "https://github.com/sliceworkz/eventmodeling/pull/299",
+      "head": "deps/release/0.12/minor-maven.maven-versions-plugin.version",
+      "title": "Minor update on release/0.12: maven.maven-versions-plugin.version 2.25.3 -> 2.26.0",
+      "ci": "red",
+      "autoMerge": true
+    }
+  ],
+  "pullRequestsReadAt": "2026-12-07T09:50:13+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -500,7 +538,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-06T06:20:04Z",
+    "dbBuilt": "2026-12-07T06:29:24Z",
     "sbomOrigin": "ci-artifact (run 47329333183)",
     "sboms": [
       "library",

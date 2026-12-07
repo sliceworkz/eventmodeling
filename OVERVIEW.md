@@ -5,7 +5,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 | Branch | Last run | Head | Critical | High | Medium | Low | Blocking | Released version | Open PRs | Unreleased updates | SBOMs |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-12-07T11:45:04+01:00 | `be5459a5ff` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 47802104498) |
-| [`release/0.12`](#release012) | 2026-12-07T10:43:36+01:00 | `ef4bba5dcf` | 0 | 0 | 0 | 0 | 0 | v0.12.0: none critical/high | 1 | none since v0.12.0 | ci-artifact (run 47329333183) |
+| [`release/0.12`](#release012) | 2026-12-07T17:51:14+01:00 | `e30c85a638` | 0 | 0 | 0 | 0 | 0 | v0.12.0: none critical/high | 0 | **1 since v0.12.0**, can be released | ci-artifact (run 47870220058) |
 
 ## develop
 
@@ -13,16 +13,18 @@ No critical or high findings on the branch head.
 
 ## release/0.12
 
-No dependency updates since v0.12.0 (2026-12-04).
+**1 dependency update(s) merged since v0.12.0 (2026-12-04), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Nothing to release: no changes since v0.12.0.**
+**Can be released: 1 dependency update since v0.12.0.**
 
-- pipeline PR #299 has red CI: its updates are not in this release
+Release it with [Release 2 · Tag](https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml) (*Run workflow*, branch `release/0.12`), or:
+
+```bash
+gh workflow run create-release-tag-and-bump.yaml --ref release/0.12 -R sliceworkz/eventmodeling
+```
 
 Automatic release: off (`release.automatic: never` in the policy).
 
 No critical or high findings in the released v0.12.0 (scanned from the SBOMs attached to it).
 
 No critical or high findings on the branch head.
-
-Pipeline PRs open: [#299](https://github.com/sliceworkz/eventmodeling/pull/299) (auto-merge, CI red)

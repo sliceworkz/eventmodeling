@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-06T10:28:12+01:00",
+  "runAt": "2026-12-07T11:31:45+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
   "commit": "eaa266c9b441b4313aa19259a316f5a583c5ae15",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47633241604",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/47800976403",
   "dryRun": false,
   "projectVersion": "0.13.0-SNAPSHOT",
   "policy": {
@@ -427,14 +427,42 @@
       "group": null,
       "level": "minor",
       "target": "2.26.0",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-07T01:26:02+00:00",
-      "reason": "cooldown"
+      "action": "merge",
+      "batch": "auto",
+      "published": "2026-12-06",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
+  "batches": [
+    {
+      "key": "auto",
+      "branch": "deps/develop/auto",
+      "action": "merge",
+      "level": "merge",
+      "transitive": false,
+      "commit": "d470b2315bcec03f068f91605f11f7b772128c65",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 300,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.maven-versions-plugin.version",
+          "where": "pom.xml",
+          "level": "minor",
+          "from": "2.25.3",
+          "to": "2.26.0",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": [],
+      "mergedAt": "2026-12-07T10:38:04Z"
+    }
+  ],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-06T09:30:07+00:00",
+  "pullRequestsReadAt": "2026-12-07T10:38:27+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -442,7 +470,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-06T06:20:04Z",
+    "dbBuilt": "2026-12-07T06:29:24Z",
     "sbomOrigin": "ci-artifact (run 47399637438)",
     "sboms": [
       "library",

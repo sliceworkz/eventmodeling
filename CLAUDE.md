@@ -2911,7 +2911,7 @@ payments.erase("customer", "alice-42", ErasureReason.of("GDPR art.17 request #47
   dispatchers see a `Shreddable` as an ordinary payload value. There is nothing to configure per slice.
 - **The key store stays yours**, exactly like the storage: `terminate()` closes the store the context
   built and nothing else.
-- **Where the ciphertext is kept is the storage's setting** (`PersonalDataPlacement`, `EMBEDDED` by
+- **Where the ciphertext is kept is the storage's setting** (`ShreddableValuePlacement`, `EMBEDDED` by
   default or `DETACHED`: beside the event, deleted on erasure, see the eventstore's `shredding.md`), and
   the context announces it: `BoundedContextStarting.personalData` is a `PersonalDataSettings(shredding,
   placement)` — whether the context's store seals values at all (a codec given to the context or carried

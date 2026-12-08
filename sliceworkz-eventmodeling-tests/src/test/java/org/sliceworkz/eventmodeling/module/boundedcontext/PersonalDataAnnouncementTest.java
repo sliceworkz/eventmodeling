@@ -42,7 +42,7 @@ import org.sliceworkz.eventstore.infra.inmem.shredding.InMemoryShreddingKeyStore
 import org.sliceworkz.eventstore.query.EventFilter;
 import org.sliceworkz.eventstore.spi.EventStorage;
 import org.sliceworkz.eventstore.spi.EventStorage.EventToStore;
-import org.sliceworkz.eventstore.spi.EventStorage.PersonalDataPlacement;
+import org.sliceworkz.eventstore.spi.EventStorage.ShreddableValuePlacement;
 import org.sliceworkz.eventstore.stream.AppendCriteria;
 import org.sliceworkz.eventstore.stream.EventStream;
 import org.sliceworkz.eventstore.stream.EventStreamId;
@@ -71,7 +71,7 @@ public class PersonalDataAnnouncementTest extends AbstractMockDomainTest {
 	void aContextOnADetachingStorageWithAKeyStoreAnnouncesIt ( ) {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder()
 				.shredding(new InMemoryShreddingKeyStore())
-				.personalDataPlacement(PersonalDataPlacement.DETACHED));
+				.shreddableValuePlacement(ShreddableValuePlacement.DETACHED));
 		assertEquals(new PersonalDataSettings(true, "DETACHED"), announced(builder(storage)));
 	}
 

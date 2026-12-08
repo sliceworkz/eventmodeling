@@ -1413,7 +1413,7 @@ public sealed interface BoundedContextEvent {
 	/**
 	 * How a bounded context writes personal data, as announced on {@link BoundedContextStarting}.
 	 * <p>
-	 * {@code placement} is the storage's {@code PersonalDataPlacement} by name — {@code EMBEDDED} (the
+	 * {@code placement} is the storage's {@code ShreddableValuePlacement} by name — {@code EMBEDDED} (the
 	 * ciphertext inside the event's payload) or {@code DETACHED} (beside the event, deleted on erasure) — a
 	 * string so a reader that predates a new value still reads the event. It is how <em>new</em> values are
 	 * written: a store switched from one to the other holds both, and reads both.

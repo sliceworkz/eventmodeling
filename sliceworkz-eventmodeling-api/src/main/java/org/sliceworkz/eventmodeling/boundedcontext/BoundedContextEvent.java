@@ -102,8 +102,8 @@ public sealed interface BoundedContextEvent {
 	 * slices that asked for it while being configured — the inventory of what this deployment depends on,
 	 * announced before any call is made. {@code null} on an event written before contexts announced it.
 	 * <p>
-	 * {@code personalData} is how this instance writes personal data: whether its store seals
-	 * {@code Shreddable} values at all, and where it keeps their ciphertext. It is what a reader learns of
+	 * {@code shreddableValues} is how this instance writes {@code Shreddable} values: whether its store
+	 * seals them at all, and where it keeps their ciphertext. It is what a reader learns of
 	 * the setting from the deployment itself, rather than from a storage it built over the same database
 	 * with settings of its own. {@code null} on an event written before contexts announced it.
 	 * <p>
@@ -121,7 +121,7 @@ public sealed interface BoundedContextEvent {
 			Set<Aspect> aspects,
 			List<BusinessRule> businessRules,
 			List<PortBinding> ports,
-			PersonalDataSettings personalData ) implements BoundedContextEvent {
+			ShreddableValueSettings shreddableValues ) implements BoundedContextEvent {
 
 		public BoundedContextStarting {
 			// null is kept, and means "written before a deployment announced its aspects" - which is not
@@ -1411,7 +1411,9 @@ public sealed interface BoundedContextEvent {
 	}
 
 	/**
-	 * How a bounded context writes personal data, as announced on {@link BoundedContextStarting}.
+	 * How a bounded context writes {@code Shreddable} values, as announced on {@link BoundedContextStarting},
+	 * named after the eventstore's {@code ShreddableValuePlacement}: it governs those values only, and
+	 * personal data kept in a plain field, a tag or a subject id stays in the event whatever it says.
 	 * <p>
 	 * {@code placement} is the storage's {@code ShreddableValuePlacement} by name — {@code EMBEDDED} (the
 	 * ciphertext inside the event's payload) or {@code DETACHED} (beside the event, deleted on erasure) — a
@@ -1419,11 +1421,11 @@ public sealed interface BoundedContextEvent {
 	 * written: a store switched from one to the other holds both, and reads both.
 	 *
 	 * @param shredding whether the context's store seals {@code Shreddable} values; without it the context
-	 *        cannot write personal data at all, and {@code placement} decides nothing
+	 *        cannot write a {@code Shreddable} value at all, and {@code placement} decides nothing
 	 * @param placement where the ciphertext of a sealed value is written
 	 */
 	@JsonIgnoreProperties(ignoreUnknown = true)
-	record PersonalDataSettings ( boolean shredding, String placement ) { }
+	record ShreddableValueSettings ( boolean shredding, String placement ) { }
 
 	/**
 	 * A serialization-friendly description of an exception raised during command execution.

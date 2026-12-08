@@ -1528,7 +1528,7 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 						featuresSpecification.mustDeployProjections(),
 						eventStore,
 						domainEventStream, inboundEventStream, outboundEventStream, eventEmitter, dcb, aggregateModule, rmm, inboundRmm, outboundRmm, am, im, om, pm, policyModule, leaderElector, managementModule, instance, observer, adapterRegistry, portReporter, summarizingPorts, List.copyOf(businessRules.values()), healthReporter,
-						new BoundedContextEvent.PersonalDataSettings(
+						new BoundedContextEvent.ShreddableValueSettings(
 								shreddingCodec != null || eventStorage.shreddingCodec().isPresent(),
 								eventStorage.shreddableValuePlacement().name()));
 

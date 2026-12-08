@@ -30,7 +30,7 @@ import org.sliceworkz.eventmodeling.boundedcontext.BoundedContext;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextBuilder;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent.BoundedContextStarting;
-import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent.PersonalDataSettings;
+import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent.ShreddableValueSettings;
 import org.sliceworkz.eventmodeling.events.InstanceFactory;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.AbstractMockDomainTest;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.Mock;
@@ -48,13 +48,13 @@ import org.sliceworkz.eventstore.stream.EventStream;
 import org.sliceworkz.eventstore.stream.EventStreamId;
 
 /**
- * A bounded context announces how it writes personal data on {@link BoundedContextStarting}: whether its
+ * A bounded context announces how it writes {@code Shreddable} values on {@link BoundedContextStarting}: whether its
  * store seals {@code Shreddable} values, and where it keeps their ciphertext. A reader such as the
  * dashboard learns the setting from the deployment itself rather than from a storage of its own.
  */
-public class PersonalDataAnnouncementTest extends AbstractMockDomainTest {
+public class ShreddableValueAnnouncementTest extends AbstractMockDomainTest {
 
-	private static final String CONTEXT_NAME = "PersonalDataAnnouncementTestBoundedContext";
+	private static final String CONTEXT_NAME = "ShreddableValueAnnouncementTestBoundedContext";
 
 	private final List<BoundedContextEvent> received = Collections.synchronizedList(new ArrayList<>());
 	private final List<EventStorage> storages = new ArrayList<>();
@@ -72,19 +72,19 @@ public class PersonalDataAnnouncementTest extends AbstractMockDomainTest {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder()
 				.shredding(new InMemoryShreddingKeyStore())
 				.shreddableValuePlacement(ShreddableValuePlacement.DETACHED));
-		assertEquals(new PersonalDataSettings(true, "DETACHED"), announced(builder(storage)));
+		assertEquals(new ShreddableValueSettings(true, "DETACHED"), announced(builder(storage)));
 	}
 
 	@Test
 	void aKeyStoreGivenToTheContextCountsAsMuchAsOneTheStorageCarries ( ) {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder());
-		assertEquals(new PersonalDataSettings(true, "EMBEDDED"), announced(builder(storage).shredding(new InMemoryShreddingKeyStore())));
+		assertEquals(new ShreddableValueSettings(true, "EMBEDDED"), announced(builder(storage).shredding(new InMemoryShreddingKeyStore())));
 	}
 
 	@Test
 	void aContextWithoutShreddingSaysItWritesNoProtectedValues ( ) {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder());
-		assertEquals(new PersonalDataSettings(false, "EMBEDDED"), announced(builder(storage)));
+		assertEquals(new ShreddableValueSettings(false, "EMBEDDED"), announced(builder(storage)));
 	}
 
 	@Test
@@ -95,13 +95,13 @@ public class PersonalDataAnnouncementTest extends AbstractMockDomainTest {
 						"{\"boundedContext\":\"orders\",\"logical\":\"orders\",\"physical\":\"orders-1\",\"process\":\"p1\"}", Tags.none(), null),
 				new EventToStore(streamId, EventType.of(BoundedContextStarting.class),
 						"{\"boundedContext\":\"orders\",\"logical\":\"orders\",\"physical\":\"orders-1\",\"process\":\"p2\","
-								+ "\"personalData\":{\"shredding\":true,\"placement\":\"DETACHED\",\"aPropertyFromANewerWriter\":1}}", Tags.none(), null)));
+								+ "\"shreddableValues\":{\"shredding\":true,\"placement\":\"DETACHED\",\"aPropertyFromANewerWriter\":1}}", Tags.none(), null)));
 
 		EventStream<BoundedContextEvent> stream = EventStore.on(eventStorage()).build().getEventStream(streamId, BoundedContextEvent.class);
 		List<BoundedContextEvent> read = stream.query(EventFilter.matchAll()).stream().map(e -> e.data()).toList();
 
-		assertNull(((BoundedContextStarting) read.get(0)).personalData(), "unknown, not 'no personal data'");
-		assertEquals(new PersonalDataSettings(true, "DETACHED"), ((BoundedContextStarting) read.get(1)).personalData());
+		assertNull(((BoundedContextStarting) read.get(0)).shreddableValues(), "unknown, not 'no Shreddable values'");
+		assertEquals(new ShreddableValueSettings(true, "DETACHED"), ((BoundedContextStarting) read.get(1)).shreddableValues());
 	}
 
 	private EventStorage storage ( InMemoryEventStorage.Builder builder ) {
@@ -118,10 +118,10 @@ public class PersonalDataAnnouncementTest extends AbstractMockDomainTest {
 				.listener(event -> received.add(event.data()));
 	}
 
-	private PersonalDataSettings announced ( BoundedContextBuilder<Mock> builder ) {
+	private ShreddableValueSettings announced ( BoundedContextBuilder<Mock> builder ) {
 		buildBoundedContext(builder);
 		return received.stream().filter(BoundedContextStarting.class::isInstance).map(BoundedContextStarting.class::cast)
-				.findFirst().orElseThrow().personalData();
+				.findFirst().orElseThrow().shreddableValues();
 	}
 
 }

@@ -169,8 +169,8 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	private long startGeneration;
 	private final HealthReporter healthReporter;
 	private final Thread shutdownHook;
-	/** How this context writes personal data, announced on {@code BoundedContextStarting}. */
-	private final BoundedContextEvent.PersonalDataSettings personalData;
+	/** How this context writes Shreddable values, announced on {@code BoundedContextStarting}. */
+	private final BoundedContextEvent.ShreddableValueSettings shreddableValues;
 
 	private BoundedContextObserver observer;
 
@@ -214,9 +214,9 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			boolean summarizingPorts,
 			List<BusinessRule> businessRules,
 			HealthReporter healthReporter,
-			BoundedContextEvent.PersonalDataSettings personalData ) {
+			BoundedContextEvent.ShreddableValueSettings shreddableValues ) {
 		this.name = name;
-		this.personalData = personalData;
+		this.shreddableValues = shreddableValues;
 		this.instance = instance;
 		this.observer = observer;
 		this.deployedFeatureSlices = deployedFeatureSlices;
@@ -355,7 +355,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		long startedAt = Elapsed.start();
 		try {
 			eventEmitter.emit(new BoundedContextStarting(name, instance.logical(), instance.physical(), instance.process(),
-					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), personalData));
+					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), shreddableValues));
 			if (summarizingPorts) {
 				portReporter.start();
 			}

@@ -102,6 +102,11 @@ public sealed interface BoundedContextEvent {
 	 * slices that asked for it while being configured — the inventory of what this deployment depends on,
 	 * announced before any call is made. {@code null} on an event written before contexts announced it.
 	 * <p>
+	 * {@code shreddableValues} is how this instance writes {@code Shreddable} values: whether its store
+	 * seals them at all, and where it keeps their ciphertext. It is what a reader learns of
+	 * the setting from the deployment itself, rather than from a storage it built over the same database
+	 * with settings of its own. {@code null} on an event written before contexts announced it.
+	 * <p>
 	 * The context is not usable yet at this point. What happens between this event and the
 	 * {@link BoundedContextStarted} that follows it is the startup work — most notably projecting the
 	 * ephemeral read models, which {@code start()} waits for.
@@ -115,7 +120,8 @@ public sealed interface BoundedContextEvent {
 			Set<FeatureSlice> disabledFeatures,
 			Set<Aspect> aspects,
 			List<BusinessRule> businessRules,
-			List<PortBinding> ports ) implements BoundedContextEvent {
+			List<PortBinding> ports,
+			ShreddableValueSettings shreddableValues ) implements BoundedContextEvent {
 
 		public BoundedContextStarting {
 			// null is kept, and means "written before a deployment announced its aspects" - which is not
@@ -129,13 +135,19 @@ public sealed interface BoundedContextEvent {
 
 		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
 				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects,
+				List<BusinessRule> businessRules, List<PortBinding> ports ) {
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, ports, null);
+		}
+
+		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
+				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects,
 				List<BusinessRule> businessRules ) {
-			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, null);
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, null, null);
 		}
 
 		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
 				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects ) {
-			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, null, null);
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, null, null, null);
 		}
 	}
 
@@ -1397,6 +1409,23 @@ public sealed interface BoundedContextEvent {
 			slices = slices == null ? Set.of() : Set.copyOf(slices);
 		}
 	}
+
+	/**
+	 * How a bounded context writes {@code Shreddable} values, as announced on {@link BoundedContextStarting},
+	 * named after the eventstore's {@code ShreddableValuePlacement}: it governs those values only, and
+	 * personal data kept in a plain field, a tag or a subject id stays in the event whatever it says.
+	 * <p>
+	 * {@code placement} is the storage's {@code ShreddableValuePlacement} by name — {@code EMBEDDED} (the
+	 * ciphertext inside the event's payload) or {@code DETACHED} (beside the event, deleted on erasure) — a
+	 * string so a reader that predates a new value still reads the event. It is how <em>new</em> values are
+	 * written: a store switched from one to the other holds both, and reads both.
+	 *
+	 * @param shredding whether the context's store seals {@code Shreddable} values; without it the context
+	 *        cannot write a {@code Shreddable} value at all, and {@code placement} decides nothing
+	 * @param placement where the ciphertext of a sealed value is written
+	 */
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	record ShreddableValueSettings ( boolean shredding, String placement ) { }
 
 	/**
 	 * A serialization-friendly description of an exception raised during command execution.

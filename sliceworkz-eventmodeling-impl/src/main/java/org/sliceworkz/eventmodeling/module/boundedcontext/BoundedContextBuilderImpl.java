@@ -1527,7 +1527,10 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 						featuresSpecification.mustDeployAutomations(),
 						featuresSpecification.mustDeployProjections(),
 						eventStore,
-						domainEventStream, inboundEventStream, outboundEventStream, eventEmitter, dcb, aggregateModule, rmm, inboundRmm, outboundRmm, am, im, om, pm, policyModule, leaderElector, managementModule, instance, observer, adapterRegistry, portReporter, summarizingPorts, List.copyOf(businessRules.values()), healthReporter);
+						domainEventStream, inboundEventStream, outboundEventStream, eventEmitter, dcb, aggregateModule, rmm, inboundRmm, outboundRmm, am, im, om, pm, policyModule, leaderElector, managementModule, instance, observer, adapterRegistry, portReporter, summarizingPorts, List.copyOf(businessRules.values()), healthReporter,
+						new BoundedContextEvent.ShreddableValueSettings(
+								shreddingCodec != null || eventStorage.shreddingCodec().isPresent(),
+								eventStorage.shreddableValuePlacement().name()));
 
 		// From here the context owns the modules, and it is the only thing that can release them
 		// completely: its constructor registered a JVM shutdown hook holding it, which only its own

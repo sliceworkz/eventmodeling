@@ -2911,6 +2911,14 @@ payments.erase("customer", "alice-42", ErasureReason.of("GDPR art.17 request #47
   dispatchers see a `Shreddable` as an ordinary payload value. There is nothing to configure per slice.
 - **The key store stays yours**, exactly like the storage: `terminate()` closes the store the context
   built and nothing else.
+- **Where the ciphertext is kept is the storage's setting** (`PersonalDataPlacement`, `EMBEDDED` by
+  default or `DETACHED`: beside the event, deleted on erasure, see the eventstore's `shredding.md`), and
+  the context announces it: `BoundedContextStarting.personalData` is a `PersonalDataSettings(shredding,
+  placement)` — whether the context's store seals values at all (a codec given to the context or carried
+  by the storage), and the placement by name. A reader such as the dashboard learns the setting from the
+  deployment itself, never from a storage it built over the same database with settings of its own,
+  which is the alternative and loses because nothing keeps the two in step. `null` on an event stored
+  before it existed. `PersonalDataAnnouncementTest` pins it
 
 **Read models are not erased, and this is the part that needs a decision per application.** A read model
 holds its own copy of whatever a projection wrote into it, and projections hold bookmarks, so nothing

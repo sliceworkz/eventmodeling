@@ -169,6 +169,8 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	private long startGeneration;
 	private final HealthReporter healthReporter;
 	private final Thread shutdownHook;
+	/** How this context writes personal data, announced on {@code BoundedContextStarting}. */
+	private final BoundedContextEvent.PersonalDataSettings personalData;
 
 	private BoundedContextObserver observer;
 
@@ -211,8 +213,10 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			PortReporter portReporter,
 			boolean summarizingPorts,
 			List<BusinessRule> businessRules,
-			HealthReporter healthReporter ) {
+			HealthReporter healthReporter,
+			BoundedContextEvent.PersonalDataSettings personalData ) {
 		this.name = name;
+		this.personalData = personalData;
 		this.instance = instance;
 		this.observer = observer;
 		this.deployedFeatureSlices = deployedFeatureSlices;
@@ -351,7 +355,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		long startedAt = Elapsed.start();
 		try {
 			eventEmitter.emit(new BoundedContextStarting(name, instance.logical(), instance.physical(), instance.process(),
-					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe()));
+					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), personalData));
 			if (summarizingPorts) {
 				portReporter.start();
 			}

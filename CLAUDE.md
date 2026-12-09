@@ -2462,6 +2462,14 @@ is containment, so the extra tag changes no existing query and no DCB boundary.
   refreshed, termination removing it with no beat in flight putting it back, `stop()` beating on, no
   heartbeat at a zero interval, and the overdue rule
 
+**The application's version is announced, when the application says it.** `BoundedContextBuilder.applicationVersion(v)`
+(stripped; null or blank refused) puts the version of the application a context runs in on
+`BoundedContextStarting.applicationVersion`, so a reader of the monitoring stream such as the dashboard can tell which
+build each instance runs. A payload field and not a tag: it is said once per start and read only off that event, where a
+tag would be stored on every event for a question nobody queries by. The framework does not guess it — a context's
+classes sit in a jar of their own, whose version need not be the application's — so a context given none announces
+`null`, as does an event stored before the field existed. `ApplicationVersionAnnouncementTest` pins it
+
 **BoundedContextListener — observability that cannot fail the work it observes:**
 - Register one on the builder (`.listener(...)`) to receive every `BoundedContextEvent` the kernel
   produces. `StreamAppendingBoundedContextListener` appends them to a stream, which means the listener

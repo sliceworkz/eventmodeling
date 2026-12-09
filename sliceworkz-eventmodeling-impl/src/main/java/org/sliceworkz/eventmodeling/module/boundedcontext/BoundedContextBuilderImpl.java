@@ -196,6 +196,8 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 
 	private Instance instance;
 
+	private String applicationVersion;
+
 	private long leadershipPriority = 0;
 
 	/** The declared rulebook, by id, in declaration order. */
@@ -358,6 +360,15 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 	@Override
 	public BoundedContextBuilder<C> instance ( Instance instance ) {
 		this.instance = instance;
+		return this;
+	}
+
+	@Override
+	public BoundedContextBuilder<C> applicationVersion ( String applicationVersion ) {
+		if ( applicationVersion == null || applicationVersion.isBlank() ) {
+			throw new IllegalArgumentException("an application version must not be null or blank");
+		}
+		this.applicationVersion = applicationVersion.strip();
 		return this;
 	}
 
@@ -1530,7 +1541,8 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 						domainEventStream, inboundEventStream, outboundEventStream, eventEmitter, dcb, aggregateModule, rmm, inboundRmm, outboundRmm, am, im, om, pm, policyModule, leaderElector, managementModule, instance, observer, adapterRegistry, portReporter, summarizingPorts, List.copyOf(businessRules.values()), healthReporter,
 						new BoundedContextEvent.ShreddableValueSettings(
 								shreddingCodec != null || eventStorage.shreddingCodec().isPresent(),
-								eventStorage.shreddableValuePlacement().name()));
+								eventStorage.shreddableValuePlacement().name()),
+						applicationVersion);
 
 		// From here the context owns the modules, and it is the only thing that can release them
 		// completely: its constructor registered a JVM shutdown hook holding it, which only its own

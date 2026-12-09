@@ -171,6 +171,8 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	private final Thread shutdownHook;
 	/** How this context writes Shreddable values, announced on {@code BoundedContextStarting}. */
 	private final BoundedContextEvent.ShreddableValueSettings shreddableValues;
+	/** The version of the application this context runs in, as the builder was given it; {@code null} when it was not. */
+	private final String applicationVersion;
 
 	private BoundedContextObserver observer;
 
@@ -214,9 +216,11 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			boolean summarizingPorts,
 			List<BusinessRule> businessRules,
 			HealthReporter healthReporter,
-			BoundedContextEvent.ShreddableValueSettings shreddableValues ) {
+			BoundedContextEvent.ShreddableValueSettings shreddableValues,
+			String applicationVersion ) {
 		this.name = name;
 		this.shreddableValues = shreddableValues;
+		this.applicationVersion = applicationVersion;
 		this.instance = instance;
 		this.observer = observer;
 		this.deployedFeatureSlices = deployedFeatureSlices;
@@ -355,7 +359,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		long startedAt = Elapsed.start();
 		try {
 			eventEmitter.emit(new BoundedContextStarting(name, instance.logical(), instance.physical(), instance.process(),
-					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), shreddableValues));
+					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), shreddableValues, applicationVersion));
 			if (summarizingPorts) {
 				portReporter.start();
 			}

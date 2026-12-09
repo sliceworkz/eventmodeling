@@ -106,6 +106,19 @@ public interface BoundedContextBuilder<C extends BoundedContext<?,?,?>> {
 	BoundedContextBuilder<C> instance(Instance instance);
 
 	/**
+	 * The version of the application this context runs in — the build that deploys it, not the framework's —
+	 * announced on {@link BoundedContextEvent.BoundedContextStarting} so a reader of the monitoring stream,
+	 * such as the dashboard, can tell which build each instance runs. The framework cannot find it out
+	 * itself: a context's classes sit in a jar of their own, whose version need not be the application's.
+	 * Left unset, the context announces none.
+	 *
+	 * @param applicationVersion the version, stripped; must not be null or blank
+	 * @return this builder
+	 * @throws IllegalArgumentException if the version is null or blank
+	 */
+	BoundedContextBuilder<C> applicationVersion ( String applicationVersion );
+
+	/**
 	 * The observer this bounded context reports its work to — commands, read models, aggregates, snapshots,
 	 * automations, translators, dispatchers — for an application to turn into meters, spans or anything
 	 * else. The framework names no metrics or tracing library itself: a binding to one is an observer.

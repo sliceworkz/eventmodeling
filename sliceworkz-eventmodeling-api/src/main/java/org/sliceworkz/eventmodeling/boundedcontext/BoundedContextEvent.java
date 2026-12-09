@@ -107,6 +107,11 @@ public sealed interface BoundedContextEvent {
 	 * the setting from the deployment itself, rather than from a storage it built over the same database
 	 * with settings of its own. {@code null} on an event written before contexts announced it.
 	 * <p>
+	 * {@code applicationVersion} is the version of the application this instance runs the context in, as
+	 * the builder was given it ({@code BoundedContextBuilder.applicationVersion}): the framework cannot know
+	 * it, so it is announced only when the application says it. {@code null} when it did not, and on an
+	 * event written before contexts announced it.
+	 * <p>
 	 * The context is not usable yet at this point. What happens between this event and the
 	 * {@link BoundedContextStarted} that follows it is the startup work — most notably projecting the
 	 * ephemeral read models, which {@code start()} waits for.
@@ -121,7 +126,8 @@ public sealed interface BoundedContextEvent {
 			Set<Aspect> aspects,
 			List<BusinessRule> businessRules,
 			List<PortBinding> ports,
-			ShreddableValueSettings shreddableValues ) implements BoundedContextEvent {
+			ShreddableValueSettings shreddableValues,
+			String applicationVersion ) implements BoundedContextEvent {
 
 		public BoundedContextStarting {
 			// null is kept, and means "written before a deployment announced its aspects" - which is not
@@ -135,19 +141,25 @@ public sealed interface BoundedContextEvent {
 
 		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
 				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects,
+				List<BusinessRule> businessRules, List<PortBinding> ports, ShreddableValueSettings shreddableValues ) {
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, ports, shreddableValues, null);
+		}
+
+		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
+				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects,
 				List<BusinessRule> businessRules, List<PortBinding> ports ) {
-			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, ports, null);
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, ports, null, null);
 		}
 
 		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
 				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects,
 				List<BusinessRule> businessRules ) {
-			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, null, null);
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, null, null, null);
 		}
 
 		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
 				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects ) {
-			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, null, null, null);
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, null, null, null, null);
 		}
 	}
 

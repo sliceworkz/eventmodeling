@@ -963,6 +963,38 @@ public sealed interface BoundedContextEvent {
 	 */
 	record AutomationStarted ( String boundedContext, String automation, AutomationStartReason reason, FeatureSlice slice ) implements BoundedContextEvent { }
 
+	/**
+	 * Emitted when an instance finds another layout of one of its automations running in the deployment:
+	 * a live lease of the same automation under another partition count
+	 * ({@code Automation.partitions()}), which is what an instance still running the old count looks like
+	 * while the new one is rolled out.
+	 * <p>
+	 * Two layouts running at once both handle the same items: each partition's bookmark and lease are
+	 * named by the count, so nothing keeps an instance of one layout off the items an instance of the
+	 * other is handling. The framework does not stop anything over it — it cannot tell which layout is
+	 * the one meant — and leaves it to an operator to stop the instances of the other one. Emitted once
+	 * when the conflict is first seen and again whenever the set of other layouts changes, and reported
+	 * on the instance's health until {@link AutomationLayoutConflictResolved}.
+	 *
+	 * @param boundedContext the context the automation belongs to
+	 * @param automation the automation's name, without a partition
+	 * @param partitions how many partitions it runs in on this instance
+	 * @param otherLayouts the other partition counts it was seen running under, by a live lease
+	 * @param slice the originating feature slice (resolved by package convention), may be {@code null}
+	 */
+	record AutomationLayoutConflictDetected ( String boundedContext, String automation, int partitions, List<Integer> otherLayouts, FeatureSlice slice ) implements BoundedContextEvent { }
+
+	/**
+	 * Emitted when the other layouts an {@link AutomationLayoutConflictDetected} reported are no longer
+	 * seen: no live lease of the automation under another partition count is left.
+	 *
+	 * @param boundedContext the context the automation belongs to
+	 * @param automation the automation's name, without a partition
+	 * @param partitions how many partitions it runs in on this instance
+	 * @param slice the originating feature slice (resolved by package convention), may be {@code null}
+	 */
+	record AutomationLayoutConflictResolved ( String boundedContext, String automation, int partitions, FeatureSlice slice ) implements BoundedContextEvent { }
+
 	/** Why an {@link AutomationStarted} was raised. */
 	enum AutomationStartReason {
 

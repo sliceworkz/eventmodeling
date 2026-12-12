@@ -52,6 +52,50 @@ public interface TodoListReadModel<EVENT_TYPE, TODO_ITEM_TYPE> extends ReadModel
 	 */
 	Stream<TODO_ITEM_TYPE> streamItems ( Limit limit );
 
+	/**
+	 * The outstanding work of one partition, in handling order, at most {@code limit} items — what a
+	 * partitioned automation's processor reads (see {@link Automation#partitions()}).
+	 * <p>
+	 * The default reads {@link #streamItems(Limit)} without a limit and keeps the items whose
+	 * {@link PartitionedTodoItem#partitionKey() key} falls in the partition, in the order that method
+	 * returns them; for the whole partition it is that method as it is. The obligations of that method
+	 * hold here too, plus one: <strong>the partitions of one automation call this at the same time, from
+	 * their own threads</strong>, so whatever the items are read from must bear concurrent readers.
+	 * A todo list that keeps its items in a database may override this to select a partition at the
+	 * source; it must then select exactly the items {@link Partition#contains} admits, or a partition
+	 * handles items another one also handles.
+	 *
+	 * @param limit the maximum number of items to return, as set by the automation's batch size
+	 * @param partition the partition whose items are asked for
+	 * @return the outstanding items of the partition, in handling order
+	 * @throws IllegalStateException while reading, for an item that is no {@link PartitionedTodoItem} or
+	 *         answers a null key, when the partition is not the whole
+	 */
+	default Stream<TODO_ITEM_TYPE> streamItems ( Limit limit, Partition partition ) {
+		if ( partition.isWhole() ) {
+			return streamItems(limit);
+		}
+		Stream<TODO_ITEM_TYPE> items = streamItems(Limit.none()).filter(item -> partition.contains(partitionKeyOf(item)));
+		return limit.isSet() ? items.limit(limit.value()) : items;
+	}
+
+	/**
+	 * The key a todo item is partitioned on.
+	 *
+	 * @throws IllegalStateException for an item that is no {@link PartitionedTodoItem} or answers a null key
+	 */
+	static String partitionKeyOf ( Object item ) {
+		if ( !( item instanceof PartitionedTodoItem partitioned ) ) {
+			throw new IllegalStateException("todo item %s of a partitioned automation does not implement PartitionedTodoItem, so it cannot be given a partition"
+					.formatted(item == null ? "null" : item.getClass().getName()));
+		}
+		String key = partitioned.partitionKey();
+		if ( key == null ) {
+			throw new IllegalStateException("todo item %s answers a null partition key".formatted(item.getClass().getName()));
+		}
+		return key;
+	}
+
 	Optional<EventReference> lastEventReference ( );
 	
 }

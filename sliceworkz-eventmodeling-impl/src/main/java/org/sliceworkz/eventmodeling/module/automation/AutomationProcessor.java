@@ -18,6 +18,7 @@
 package org.sliceworkz.eventmodeling.module.automation;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,6 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sliceworkz.eventmodeling.module.timing.Elapsed;
 import org.sliceworkz.eventmodeling.automation.Automation;
+import org.sliceworkz.eventmodeling.automation.Partition;
 import org.sliceworkz.eventmodeling.automation.AutomationContext;
 import org.sliceworkz.eventmodeling.automation.AutomationStatus;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
@@ -152,7 +154,17 @@ public class AutomationProcessor<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> implements Bo
 	private final BoundedContextObserver observer;
 	private final BoundedContextEventEmitter eventEmitter;
 
+	// which share of the todo list this processor handles: the whole, unless the automation is partitioned
+	private final Partition partition;
+	// the other layouts of this automation seen running elsewhere, kept by the module's layout watch
+	private volatile List<Integer> conflictingLayouts = List.of();
+
 	public AutomationProcessor ( ProcessorIdentification processorIdentification, ProcessorIdentification monitoredProcessorIdentification, EventStream<DOMAIN_EVENT_TYPE> eventSource, Function<Tracing, AutomationContext<DOMAIN_EVENT_TYPE>> automationContextFactory, Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation, ProcessorMode processorMode, Instance instance, String boundedContext, BoundedContextObserver observer, BoundedContextEventEmitter eventEmitter ) {
+		this(processorIdentification, monitoredProcessorIdentification, eventSource, automationContextFactory, automation, Partition.whole(), processorMode, instance, boundedContext, observer, eventEmitter);
+	}
+
+	public AutomationProcessor ( ProcessorIdentification processorIdentification, ProcessorIdentification monitoredProcessorIdentification, EventStream<DOMAIN_EVENT_TYPE> eventSource, Function<Tracing, AutomationContext<DOMAIN_EVENT_TYPE>> automationContextFactory, Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation, Partition partition, ProcessorMode processorMode, Instance instance, String boundedContext, BoundedContextObserver observer, BoundedContextEventEmitter eventEmitter ) {
+		this.partition = partition;
 		this.automationContextFactory = automationContextFactory;
 		this.automation = automation;
 		this.originalProcessorMode = processorMode;
@@ -325,7 +337,7 @@ public class AutomationProcessor<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> implements Bo
 									try ( Observation.Scope<Outcome.AutomationRan> scope = observer.start(new Observation.AutomationRun(boundedContext, processorIdentification.id(), tracing)) ) {
 										try {
 											outcome = AutomationBatch.handleBatch(
-													automation, AutomationBatch.correlatedContexts(automationContextFactory, tracing), batchSize, processorIdentification.toString(),
+													automation, AutomationBatch.correlatedContexts(automationContextFactory, tracing), batchSize, partition, processorIdentification.toString(),
 													() -> terminating || processorMode == ProcessorMode.STOPPED || instanceMode == ProcessorInstanceMode.STANDBY,
 													t -> lastFailure = t);
 											scope.completed(new Outcome.AutomationRan(outcome.streamed(), outcome.handled(), outcome.failed(), Optional.ofNullable(outcome.lastProducedEvent())));
@@ -673,7 +685,29 @@ public class AutomationProcessor<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> implements Bo
 				itemsFailed.get(),
 				consecutiveFailedBatches,
 				failureOf(lastFailure),
-				failureOf(stoppedBy));
+				failureOf(stoppedBy),
+				partition.index(),
+				partition.count(),
+				conflictingLayouts);
+	}
+
+	/** Which share of the todo list this processor handles. */
+	Partition partition ( ) {
+		return partition;
+	}
+
+	/** The automation this processor runs a partition of, by its name without a partition. */
+	String automationName ( ) {
+		return automation.getClass().getSimpleName();
+	}
+
+	Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation ( ) {
+		return automation;
+	}
+
+	/** Set by the module's layout watch: the other partition counts this automation was seen running under. */
+	void conflictingLayouts ( List<Integer> layouts ) {
+		this.conflictingLayouts = List.copyOf(layouts);
 	}
 
 	/**

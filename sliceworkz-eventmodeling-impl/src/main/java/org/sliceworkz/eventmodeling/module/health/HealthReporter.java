@@ -217,9 +217,30 @@ public final class HealthReporter {
 		if ( statuses.isEmpty() ) {
 			return Optional.empty();
 		}
-		return Optional.of(componentsCheck(BoundedContextHealth.AUTOMATIONS, running, statuses.stream()
+		HealthCheck check = componentsCheck(BoundedContextHealth.AUTOMATIONS, running, statuses.stream()
 			.map(s -> new Component(s.automation(), s.running(), s.leader(), s.consecutiveFailedBatches() > 0, s.stoppedBy() != null))
-			.toList()));
+			.toList());
+		// another layout of an automation running elsewhere is degraded whatever its partitions do: both
+		// layouts handle the same items, and only an operator can say which one is meant
+		Map<String, String> conflicts = new LinkedHashMap<>();
+		for ( AutomationStatus status : statuses ) {
+			if ( !status.conflictingLayouts().isEmpty() ) {
+				String automation = org.sliceworkz.eventmodeling.automation.Partition.parse(status.automation())
+						.map(org.sliceworkz.eventmodeling.automation.Partition.Named::automation).orElse(status.automation());
+				conflicts.putIfAbsent(automation, "%s runs in %d partition(s) here, and also as %s elsewhere".formatted(
+						automation, status.partitions(), status.conflictingLayouts()));
+			}
+		}
+		if ( !running || conflicts.isEmpty() ) {
+			return Optional.of(check);
+		}
+		Map<String, Object> details = new LinkedHashMap<>(check.details());
+		details.put("layoutConflicts", conflicts.size());
+		String message = "another partition layout is running, so items may be handled twice: " + String.join("; ", conflicts.values());
+		if ( check.status() != HealthStatus.UP && check.message() != null ) {
+			message = check.message() + "; " + message;
+		}
+		return Optional.of(HealthCheck.of(BoundedContextHealth.AUTOMATIONS, HealthStatus.DEGRADED, message, details));
 	}
 
 	/** a processor or automation as its kind's check judges it */

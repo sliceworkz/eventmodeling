@@ -48,6 +48,8 @@ import org.sliceworkz.eventmodeling.EventTypes; // retained for javadoc/logging
 import org.sliceworkz.eventmodeling.aggregates.Aggregate;
 import org.sliceworkz.eventmodeling.aggregates.AggregateSpecification;
 import org.sliceworkz.eventmodeling.automation.Automation;
+import org.sliceworkz.eventmodeling.automation.PartitionedTodoItem;
+import org.sliceworkz.eventmodeling.automation.Partition;
 import org.sliceworkz.eventmodeling.automation.TodoListReadModel;
 import org.sliceworkz.eventmodeling.commands.Command;
 import org.sliceworkz.eventmodeling.commands.CommandWithResult;
@@ -995,6 +997,67 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 	}
 
 	/**
+	 * Rejects an automation whose {@code partitions()} cannot be honoured: a count that is no power of two
+	 * from 1 to {@value Partition#MAX_COUNT}, or a count above one for a todo item type that can never
+	 * name its partition — one that does not implement {@link PartitionedTodoItem} and that no subtype
+	 * can make implement it (a record, an enum, a final class, a sealed hierarchy with such a type in it). Every
+	 * offender is named at once.
+	 * <p>
+	 * The item type is read off the automation's and its todo list's declarations, where they fix one; a
+	 * declaration that fixes none, or names an interface or an open class a subtype of which may
+	 * implement it, is not evidence of a mistake and passes, leaving the check to the read, where an item
+	 * that names no key fails its partition's batch. Refusing an open type would refuse the todo list
+	 * whose items are a non-sealed interface each implementation of which names its key.
+	 */
+	private void rejectAutomationsThatCannotBePartitioned ( ) {
+		List<String> offenders = new ArrayList<>();
+		for ( Automation<?,?> automation : automations ) {
+			String automationName = automation.getClass().getSimpleName();
+			int partitions = automation.partitions();
+			if ( !Partition.isValidCount(partitions) ) {
+				offenders.add("%s (partitions() answers %d, which is no power of two from 1 to %d)".formatted(automationName, partitions, Partition.MAX_COUNT));
+				continue;
+			}
+			if ( partitions == 1 ) {
+				continue;
+			}
+			Class<?> itemType = TypeArguments.of(automation.getClass(), Automation.class, 0);
+			if ( itemType == null && automation.getTodoList() != null ) {
+				itemType = TypeArguments.of(automation.getTodoList().getClass(), TodoListReadModel.class, 1);
+			}
+			if ( itemType != null && cannotNameAPartition(itemType) ) {
+				offenders.add("%s (it runs in %d partitions, but its todo item %s does not implement PartitionedTodoItem)"
+						.formatted(automationName, partitions, itemType.getName()));
+			}
+		}
+		if ( !offenders.isEmpty() ) {
+			throw new IllegalArgumentException("automation that cannot be partitioned as it declares: " + String.join(", ", offenders));
+		}
+	}
+
+	/**
+	 * Whether an instance of this type can be no {@link PartitionedTodoItem}: a closed type that does not
+	 * implement it, or a sealed one with such a type among its permitted subtypes.
+	 */
+	private static boolean cannotNameAPartition ( Class<?> type ) {
+		if ( PartitionedTodoItem.class.isAssignableFrom(type) ) {
+			return false;
+		}
+		if ( type.isSealed() ) {
+			Class<?>[] permitted = type.getPermittedSubclasses();
+			// one type of the hierarchy that cannot is an item the partitions will fail on
+			return permitted == null || java.util.Arrays.stream(permitted).anyMatch(BoundedContextBuilderImpl::cannotNameAPartition);
+		}
+		return type.isRecord() || type.isEnum() || type.isPrimitive() || type.isArray() || java.lang.reflect.Modifier.isFinal(type.getModifiers());
+	}
+
+	/** How often an automation module looks for another partition layout in the deployment. */
+	private static java.time.Duration automationLayoutWatchInterval ( ) {
+		return java.time.Duration.ofMillis(Long.getLong("sliceworkz.eventmodeling.automation.layout.watch.ms",
+				org.sliceworkz.eventmodeling.module.automation.AutomationModule.DEFAULT_LAYOUT_WATCH_INTERVAL.toMillis()));
+	}
+
+	/**
 	 * Rejects a publisher a slice registered while configuring another aspect than automation.
 	 * <p>
 	 * A publisher runs where automations run: it is part of a slice's automation aspect, registered from
@@ -1414,6 +1477,7 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 		rejectLiveReadModelsThatCannotBeInstantiated();
 		rejectEventuallyConsistentReadModelsThatCannotBeReadForward();
 		rejectAutomationsWhoseTodoListIsNotProjectedHere();
+		rejectAutomationsThatCannotBePartitioned();
 		rejectPublishersOutsideTheAutomationAspect();
 		rejectPublishersWhoseReadModelsAreNotLiveHere();
 		rejectPoliciesOutsideTheAutomationAspect();
@@ -1462,7 +1526,7 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 		OutboundModule om = new OutboundModule(name, outboundEventStream, dispatchers, instance, observer, eventEmitter);
 		constructed.add(om);
 
-		AutomationModule am = new AutomationModule(name, domainEventStream, automations, instance, observer, eventEmitter);
+		AutomationModule am = new AutomationModule(name, domainEventStream, automations, instance, observer, eventEmitter, eventStorage::getLeases, automationLayoutWatchInterval());
 		constructed.add(am);
 
 		// one read model module per stream: each projects its own stream, keys its bookmarks under its own

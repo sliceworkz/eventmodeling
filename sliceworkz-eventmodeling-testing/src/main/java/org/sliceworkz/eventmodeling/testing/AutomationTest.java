@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import org.sliceworkz.eventmodeling.automation.Automation;
+import org.sliceworkz.eventmodeling.automation.Partition;
 import org.sliceworkz.eventmodeling.automation.AutomationContext;
 import org.sliceworkz.eventmodeling.automation.AutomationFailureAction;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextBuilder;
@@ -89,6 +90,10 @@ import org.sliceworkz.eventstore.query.Limit;
  * {@code whenItemsAreRedelivered().noEvents()} is the assertion that item-derived idempotency keys
  * make the repeat a no-op.</li>
  * </ol>
+ * A {@link Automation#partitions() partitioned} automation runs a batch of every partition per
+ * round, in index order, each taking its own items as its processor does deployed;
+ * {@link TestDefinition#whenBatchRunsInPartition(int)} runs one partition alone.
+ * <p>
  * {@code CONTINUE_AND_RETRY_ITEM_LATER} needs no harness support: a failed item simply returns on the
  * next {@code whenBatchRuns()} because the todo list still projects it — unless {@code onFailure}
  * recorded an event that defers or drops it, which the next round's projection applies, exactly as in
@@ -235,7 +240,31 @@ public abstract class AutomationTest<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE,INBOUND_EV
 			return runOneBatch(false);
 		}
 
+		/**
+		 * Catches the todo list up, then runs one batch of one partition of a
+		 * {@link Automation#partitions() partitioned} automation: the items whose key falls in it, as
+		 * that partition's processor takes them. What the other partitions do meanwhile is theirs —
+		 * {@link #whenBatchRuns()} runs a batch of every partition.
+		 *
+		 * @param index which partition, zero-based, below {@link Automation#partitions()}
+		 */
+		public BatchResult whenBatchRunsInPartition ( int index ) {
+			Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation = automationUnderTest();
+			return runOneBatch(true, List.of(new Partition(index, automation.partitions())));
+		}
+
 		private BatchResult runOneBatch ( boolean catchUpTodoListFirst ) {
+			return runOneBatch(catchUpTodoListFirst, Partition.all(automationUnderTest().partitions()));
+		}
+
+		/**
+		 * One round: a batch of each partition named, one after the other in index order, against the
+		 * same todo list. In a deployment the partitions run at the same moment, each on its own thread,
+		 * and none sees the others' events within a round any more than here; one after the other keeps
+		 * the round deterministic. A partition's {@code RETRY_ITEM} abandons that partition's batch only,
+		 * as it does deployed, and {@code STOP_AUTOMATION} stops the automation for the next round.
+		 */
+		private BatchResult runOneBatch ( boolean catchUpTodoListFirst, List<Partition> partitions ) {
 			Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation = automationUnderTest();
 			if ( automationStopped ) {
 				fail("the automation has stopped itself - in production it will not run again until it is restarted; call restartAutomation() to put it back to work");
@@ -246,9 +275,19 @@ public abstract class AutomationTest<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE,INBOUND_EV
 
 			EventReference domainBookmark = domainStream().head().orElse(null);
 
-			AutomationBatch.Outcome outcome = AutomationBatch.handleBatch(
-					automation, automationContexts(), AutomationBatch.batchSizeOf(automation),
-					automation.getClass().getSimpleName(), () -> false, null);
+			AutomationBatch.Outcome outcome = null;
+			for ( Partition partition : partitions ) {
+				AutomationBatch.Outcome ofPartition = AutomationBatch.handleBatch(
+						automation, automationContexts(), AutomationBatch.batchSizeOf(automation), partition,
+						partition.idOf(automation.getClass().getSimpleName()), () -> false, null);
+				outcome = outcome == null ? ofPartition : new AutomationBatch.Outcome(
+						outcome.streamed() + ofPartition.streamed(),
+						outcome.handled() + ofPartition.handled(),
+						outcome.failed() + ofPartition.failed(),
+						ofPartition.lastProducedEvent() != null ? ofPartition.lastProducedEvent() : outcome.lastProducedEvent(),
+						outcome.stopAutomation() || ofPartition.stopAutomation(),
+						ofPartition.lastFailure() != null ? ofPartition.lastFailure() : outcome.lastFailure());
+			}
 
 			if ( outcome.stopAutomation() ) {
 				automationStopped = true;

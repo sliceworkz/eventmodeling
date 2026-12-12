@@ -447,8 +447,8 @@ public class LeaderElectionTest extends AbstractMockDomainTest {
 	}
 
 	/**
-	 * And one stalled lease must not postpone the next one's demotion. The requests are made per
-	 * lease, so made one at a time on the elector's own thread they queue behind each other: with a
+	 * And one stalled lease must not postpone the next one's demotion. Made on the elector's own
+	 * thread, a stalled request holds up every deadline judged after it: with a
 	 * storage that never answers, the second processor's deadline would never even be judged, and an
 	 * instance carrying N leader-only processors would hold N leaderships it cannot prove. Fails by
 	 * timeout for the read model's projector without the bounded call.
@@ -580,6 +580,76 @@ public class LeaderElectionTest extends AbstractMockDomainTest {
 				throw new IllegalStateException(e);
 			}
 			return delegate.requestLease(request);
+		}
+
+		@Override
+		public List<LeaseResponse> requestLeases ( List<LeaseRequest> requests ) {
+			// a batch is one round trip, so it takes the delay once
+			try {
+				Thread.sleep(delay);
+			} catch ( InterruptedException e ) {
+				Thread.currentThread().interrupt();
+				throw new IllegalStateException(e);
+			}
+			return delegate.requestLeases(requests);
+		}
+
+		@Override
+		public void releaseLease ( String leaseName, String owner ) {
+			delegate.releaseLease(leaseName, owner);
+		}
+
+		@Override
+		public List<org.sliceworkz.eventstore.events.Lease> getLeases ( ) {
+			return delegate.getLeases();
+		}
+	}
+
+	/**
+	 * Every lease this instance contends for is asked in one batch per round: one storage call, so
+	 * one connection, whatever the number of leases. Counted on a storage that records each call.
+	 */
+	@Test
+	public void testEveryLeaseIsRequestedInOneBatchPerRound ( ) {
+		CountingLeaseStorage counting = new CountingLeaseStorage(eventStorage());
+		RecordingAutomation automation = new RecordingAutomation("node-a");
+
+		BoundedContextBuilder<Mock> builder = newInstanceBuilder("node-a", 0).eventStorage(counting);
+		builder.readmodel(automation.todoList()).eventuallyConsistent();
+		builder.automation(automation);
+		builder.readmodel(new SharedApplyLog()).eventuallyConsistent();
+		Mock nodeA = startInstance(builder);
+		await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+			assertTrue(leaderFlagOf(nodeA), "the only instance must lead its automation");
+			assertTrue(sharedProjectorLeads(nodeA), "the only instance must lead its shared read model's projector");
+			assertTrue(counting.batches.size() >= 3, "several rounds must have run");
+		});
+
+		assertEquals(0, counting.singleRequests.get(), "no lease may be requested on its own");
+		assertTrue(counting.batches.stream().allMatch(size -> size == 2),
+				"each round must ask both leases in one batch, but the batches were: " + counting.batches);
+	}
+
+	/** A delegating storage that records every lease call it is asked. */
+	static class CountingLeaseStorage extends LeaselessStorage {
+
+		final List<Integer> batches = new CopyOnWriteArrayList<>();
+		final java.util.concurrent.atomic.AtomicInteger singleRequests = new java.util.concurrent.atomic.AtomicInteger();
+
+		CountingLeaseStorage ( org.sliceworkz.eventstore.spi.EventStorage delegate ) {
+			super(delegate);
+		}
+
+		@Override
+		public LeaseResponse requestLease ( LeaseRequest request ) {
+			singleRequests.incrementAndGet();
+			return delegate.requestLease(request);
+		}
+
+		@Override
+		public List<LeaseResponse> requestLeases ( List<LeaseRequest> requests ) {
+			batches.add(requests.size());
+			return delegate.requestLeases(requests);
 		}
 
 		@Override

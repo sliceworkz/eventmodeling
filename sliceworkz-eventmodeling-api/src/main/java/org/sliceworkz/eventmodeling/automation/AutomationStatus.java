@@ -17,6 +17,8 @@
  */
 package org.sliceworkz.eventmodeling.automation;
 
+import java.util.List;
+
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -47,6 +49,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * @param stoppedBy what escaped the handler on the failure that stopped it, or {@code null} if it is
  *        running. Kept apart from {@code lastFailure} because a running automation has usually survived
  *        failures, and the one that stopped it is the one an operator is looking for
+ * @param partition which partition of the automation this is, zero-based; 0 for an automation that is
+ *        not partitioned. A partitioned automation reports one status per partition, each under its
+ *        own id ({@code <automation>~<index>of<count>}), since each runs, leads and fails on its own
+ * @param partitions how many partitions the automation runs in on this instance; 1 for one that is not
+ *        partitioned, and on a status reported before automations were partitioned
+ * @param conflictingLayouts the other partition counts this automation was last seen running under
+ *        elsewhere in the deployment, by a live lease; empty when there is none. Two layouts running at
+ *        once both handle the same items, so anything here wants the instances of one of them stopped
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AutomationStatus (
@@ -57,5 +67,19 @@ public record AutomationStatus (
 		long itemsFailed,
 		int consecutiveFailedBatches,
 		BoundedContextEvent.Failure lastFailure,
-		BoundedContextEvent.Failure stoppedBy ) {
+		BoundedContextEvent.Failure stoppedBy,
+		int partition,
+		int partitions,
+		List<Integer> conflictingLayouts ) {
+
+	public AutomationStatus {
+		partitions = partitions <= 0 ? 1 : partitions;
+		conflictingLayouts = conflictingLayouts == null ? List.of() : List.copyOf(conflictingLayouts);
+	}
+
+	/** The status of an automation that is not partitioned and sees no other layout. */
+	public AutomationStatus ( String automation, String automationClass, boolean running, boolean leader, long itemsFailed,
+			int consecutiveFailedBatches, BoundedContextEvent.Failure lastFailure, BoundedContextEvent.Failure stoppedBy ) {
+		this(automation, automationClass, running, leader, itemsFailed, consecutiveFailedBatches, lastFailure, stoppedBy, 0, 1, List.of());
+	}
 }

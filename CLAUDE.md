@@ -1613,12 +1613,57 @@ processor:**
   catches that (it asserts the count with no observer configured)
 - **A second instance no longer duplicates every item: automations run on the single elected leader.**
   See "Leader election" below for the mechanism, its configuration, and its honest limits
-- **One automation is sequential end to end, and parallelism is realized across automations**: partition
-  the work into several automation classes, each with its own todo list over a disjoint, stable share of
-  the items (one todo list class can serve all of them under different `readmodelName()`s). Each runs on
-  its own thread under its own lease, so partitions proceed in parallel — while ordering holds within one
-  automation and nowhere else, which is why the partition key must keep dependent items together. The
-  `Automation` interface javadoc carries the user-facing version of this
+- **One partition of an automation is sequential, and parallelism is realized across partitions:
+  `Automation.partitions()`** (default 1; a power of two up to `Partition.MAX_COUNT`, 64). More than one
+  runs a processor per `Partition`, each named `<automation>~<index>of<count>` — so its own bookmark, its
+  own lease, its own thread — taking the items whose key falls in it: the todo item implements
+  `PartitionedTodoItem.partitionKey()`, the partition is the first four bytes of the key's SHA-256 modulo
+  the count (`Partition.indexOf`; wire format, pinned by `PartitionTest`), and
+  `TodoListReadModel.streamItems(Limit, Partition)` reads the list whole and keeps the partition's items
+  by default (a SQL todo list may select at the source, admitting exactly what `Partition.contains`
+  admits). Order holds per key and nowhere else, and `handle`, `onFailure` and `streamItems` are called
+  from several threads at once. Count 1 keeps the automation's own name, bookmark and lease. The
+  alternatives lose: a dynamic assignment of keys to processors (a coordinator, a rebalance protocol)
+  costs a protocol the lease election already is; several automation classes over disjoint todo lists
+  remain for splits along other lines than an item's key
+  - **Powers of two**, so the partition of a key under `2n` is its partition under `n` or that plus `n`:
+    doubling splits every partition and mixes none
+  - **`build()` refuses** a count that is no power of two in range, and a count above one whose todo item
+    type, read off the automation's or the todo list's declaration (`TypeArguments`), can never name a key:
+    a record, enum or final class not implementing `PartitionedTodoItem`, or a sealed hierarchy with such a
+    type in it (`rejectAutomationsThatCannotBePartitioned`, every offender named at once). An open type
+    passes, and an item without a key then fails its partition's batch with `IllegalStateException`
+  - **Changing the count is a change of layout, and two layouts must never run at once**: an instance on
+    the old count and one on the new hold different leases for the same items and both handle them. The
+    procedure is to stop the automation everywhere (every instance down, or `StopAutomation` on every
+    instance and no old instance starting again — a stop by instruction is not remembered across a
+    restart), deploy the new count everywhere, start. Nothing has to be migrated: an automation's bookmark
+    is only what it last produced, and a partition starting waits for its todo list to reach the stream
+    head (the catch-up barrier), so it sees what the old layout resolved as resolved. The old layout's
+    automation bookmarks may be removed afterwards; the **todo list's** bookmark must not be — a durable
+    todo list without one replays. A rolling deploy that keeps the count is safe
+  - **Another layout running is reported, not prevented**: `AutomationLayoutWatch` (one virtual thread per
+    automation module, every minute, `-Dsliceworkz.eventmodeling.automation.layout.watch.ms`) reads
+    `EventStorage.getLeases()`, and a live lease (heartbeat plus ttl reaching the newest heartbeat the
+    storage reports, the storage's clock) of one of its automations under another count is
+    `AutomationLayoutConflictDetected` (again when the set changes), `AutomationLayoutConflictResolved`
+    once gone, `AutomationStatus.conflictingLayouts` on every partition, and the `automations` health
+    check `DEGRADED`. It stops nothing: it cannot tell which layout is meant. A storage without leases
+    elects nobody, and the watch stops looking
+  - **Operating**: `AutomationStatus` per partition (`partition`, `partitions`; the eight-argument
+    constructor and a status read without them are the whole); `stopAutomation`/`restartAutomation`
+    take a partition's id or the automation's name for all its partitions, as the management
+    instructions do since they call the same methods; every per-processor event carries the partition's
+    id. Each partition is its own leader-only processor, so the election spreads them over the instances
+    like any other, all of an instance's leases renewed in one `requestLeases` call
+  - **In tests**, `AutomationTest` runs a batch of every partition per round, in index order, and
+    `whenBatchRunsInPartition(i)` one alone. `PartitionedAutomationTest` pins the processors, the order
+    per key, the parallelism, failures held to their partition, the operator surface, two instances
+    sharing the partitions, count changes up and down with every instance stopped, the layout watch and
+    the build rejections; `PartitionedAutomationHarnessTest` the harness; `PartitionTest` and
+    `TodoListPartitionTest` in the api module the value and the default read. The `Automation` interface
+    javadoc carries the user-facing version of this, and `docs/design/partitioned-automations.md` the
+    reasoning and the rejected alternatives
 
 ### Management — instructions from an operator, through the store
 
@@ -1828,7 +1873,13 @@ every lease each heartbeat and flips `ProcessorInstanceMode` (`LEADER`/`STANDBY`
     after lease 1 has timed out: N leases, N connection timeouts, and a demotion arbitrarily far past
     the takeover. It also keeps `terminate()` — which runs from a JVM shutdown hook — from waiting out a
     storage that has stopped answering
-  - **A round issues every request first and waits for the answers after**, so the requests run at once
+  - **A round asks every lease it contends for in one batch** (the eventstore's `requestLeases`), one
+    storage call and one connection per round whatever the number of leases, so an instance leading
+    many processors — every partition of a partitioned automation — does not drain a pool with a call
+    per lease each heartbeat; a lease whose earlier request is still in flight is left out of the batch,
+    and a batch that fails fails every lease in it. `LeaderElectionTest.testEveryLeaseIsRequestedInOneBatchPerRound`
+    pins it
+  - **A round issues its requests first and waits for the answers after**, so the requests run at once
     and each gets the whole budget. Waited on one after the other, the leases at the end of the list got
     only what the ones before them left, which against a storage tens of milliseconds away (another
     region) was nothing: their answers came a round late, dated two heartbeats back, and the deadline of

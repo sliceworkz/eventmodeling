@@ -29,21 +29,24 @@ import org.sliceworkz.eventstore.events.EventReference;
  * read model, and the automation processes items from that list by executing commands or
  * providing events through the supplied context.
  * <p>
- * <strong>One automation is sequential by construction, and parallelism is realized across
- * automations.</strong> An automation runs on a single processor thread, on the single elected leader
- * of the deployment, and the next item is only handed to {@link #handle} once the current one has
- * returned — that is what makes the order {@link TodoListReadModel#streamItems} defines mean anything,
- * so there is deliberately no concurrency setting to turn up. Where one queue's throughput is not
- * enough, partition the work over several automations: each is its own class (an automation's name is
- * its class' simple name, and names key bookmarks and leases, so every automation needs its own), with
- * its own todo list projecting a disjoint share of the items — one todo list class can serve all of
- * them under different names via
- * {@link org.sliceworkz.eventmodeling.readmodels.ReadModel#readmodelName()}. Each then
- * processes on its own thread, under its own lease, so the partitions proceed in parallel and a
- * deployment may even spread them over different instances. The partition must be stable — an item,
- * and everything that must stay ordered with it (derive the partition from something like a customer
- * or account id, not from arrival order), always landing in the same automation's todo list — because
- * ordering holds within one automation and nowhere else.
+ * <strong>One partition of an automation is sequential, and parallelism is realized across
+ * partitions.</strong> An automation runs on a processor thread on the single elected leader of the
+ * deployment, and the next item is only handed to {@link #handle} once the current one has returned —
+ * that is what makes the order {@link TodoListReadModel#streamItems} defines mean anything. Where one
+ * queue's throughput is not enough, declare {@link #partitions()}: the automation then runs one
+ * processor per partition, each under its own lease and with its own bookmark, so the partitions
+ * proceed in parallel and spread over the instances. Each takes from the todo list the items whose
+ * {@link PartitionedTodoItem#partitionKey() key} falls in it, so the order holds per key and nowhere
+ * else: items with the same key are handled one after the other, items with different keys may be
+ * handled at once. A partitioned automation's {@link #handle} and {@link #onFailure} are called from
+ * several threads at the same time, and so is its todo list's
+ * {@link TodoListReadModel#streamItems(org.sliceworkz.eventstore.query.Limit, Partition) streamItems}.
+ * <p>
+ * Work that has to be split along other lines than a key of the item — different batch sizes, different
+ * failure handling — is split over several automations instead: each its own class (an automation's
+ * name is its class' simple name, and names key bookmarks and leases), with its own todo list over a
+ * disjoint share of the items; one todo list class can serve all of them under different names via
+ * {@link org.sliceworkz.eventmodeling.readmodels.ReadModel#readmodelName()}.
  *
  * @param <TODO_ITEM_TYPE> the type of items in the todo list
  * @param <DOMAIN_EVENT_TYPE> the base type of domain events in the bounded context
@@ -108,6 +111,38 @@ public interface Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> {
 	 */
 	default int batchSize ( ) {
 		return DEFAULT_BATCH_SIZE;
+	}
+
+	/**
+	 * Over how many partitions the work is spread: a power of two, from 1 to {@value Partition#MAX_COUNT}.
+	 * <p>
+	 * One, the default, is one processor taking every item, under the automation's own name. More is one
+	 * processor per {@link Partition}, named {@code <automation>~<index>of<count>}, each with a lease and
+	 * a bookmark of its own, each taking the items whose {@link PartitionedTodoItem#partitionKey() key}
+	 * falls in it — so the todo list's item type must implement {@link PartitionedTodoItem}, which the
+	 * bounded context checks when it is built where the type can be read off the class. The partitions
+	 * run in parallel: on one instance as threads of their own, and over a deployment spread by the
+	 * leader election like any other leader-only processors. What one partition costs is a thread, a
+	 * lease renewed each heartbeat (all of an instance's leases in one storage call) and its share of
+	 * the todo list read every round: each partition reads the list and keeps its own items.
+	 * <p>
+	 * <strong>Changing the count is a change of layout</strong>, and two layouts must never run at once:
+	 * each partition's bookmark and lease are named by the count, so an instance under the old count and
+	 * one under the new hold different leases for the same items, and both handle them. Change it with
+	 * the automation stopped everywhere — every instance stopped and started again on the new version,
+	 * or the automation stopped through the management stream on every instance before the new version
+	 * is rolled out, as long as no instance of the old version starts again meanwhile (a stop by
+	 * instruction is not remembered across a restart). A rolling deploy that keeps the count is safe. The new partitions start with no bookmark of their own, which needs nothing: an
+	 * automation's bookmark is only what it last produced, and a partition starting waits for the todo
+	 * list to reach the stream's head first, so it sees every item the old layout already resolved as
+	 * resolved. The old layout's bookmarks stay behind and may be removed; the todo list's bookmark must
+	 * not be. An instance that finds a live lease of another layout of one of its automations reports it
+	 * ({@code AutomationLayoutConflictDetected}, and its health) and carries on.
+	 *
+	 * @return how many partitions, a power of two from 1 to {@value Partition#MAX_COUNT}
+	 */
+	default int partitions ( ) {
+		return 1;
 	}
 
 	/**

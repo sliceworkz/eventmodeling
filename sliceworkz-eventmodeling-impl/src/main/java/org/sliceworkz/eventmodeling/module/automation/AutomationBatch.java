@@ -29,6 +29,7 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sliceworkz.eventmodeling.automation.Automation;
+import org.sliceworkz.eventmodeling.automation.Partition;
 import org.sliceworkz.eventmodeling.automation.AutomationContext;
 import org.sliceworkz.eventmodeling.automation.AutomationFailureAction;
 import org.sliceworkz.eventmodeling.automation.CorrelatedTodoItem;
@@ -151,6 +152,22 @@ public final class AutomationBatch {
 			String automationName,
 			BooleanSupplier abandonRequested,
 			Consumer<Throwable> onItemFailure ) {
+		return handleBatch(automation, contextForItem, batchSize, Partition.whole(), automationName, abandonRequested, onItemFailure);
+	}
+
+	/**
+	 * Handles one batch of one partition's todo items: the items
+	 * {@link org.sliceworkz.eventmodeling.automation.TodoListReadModel#streamItems(Limit, Partition)}
+	 * returns for it, otherwise exactly as the batch of an automation that is not partitioned.
+	 */
+	public static <TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> Outcome handleBatch (
+			Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation,
+			Function<TODO_ITEM_TYPE,AutomationContext<DOMAIN_EVENT_TYPE>> contextForItem,
+			Limit batchSize,
+			Partition partition,
+			String automationName,
+			BooleanSupplier abandonRequested,
+			Consumer<Throwable> onItemFailure ) {
 
 		long streamed = 0;
 		long handled = 0;
@@ -158,7 +175,7 @@ public final class AutomationBatch {
 		EventReference lastProducedEvent = null;
 		Throwable lastFailure = null;
 
-		try ( Stream<TODO_ITEM_TYPE> items = automation.getTodoList().streamItems(batchSize) ) {
+		try ( Stream<TODO_ITEM_TYPE> items = automation.getTodoList().streamItems(batchSize, partition) ) {
 			Iterator<TODO_ITEM_TYPE> iterator = items.iterator();
 			while ( iterator.hasNext() ) {
 				// a demotion abandons the batch at the item boundary too: the items behind this one are

@@ -17,13 +17,16 @@
  */
 package org.sliceworkz.eventmodeling.module.automation;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.sliceworkz.eventmodeling.automation.Automation;
 import org.sliceworkz.eventmodeling.automation.AutomationContext;
 import org.sliceworkz.eventmodeling.automation.AutomationStatus;
+import org.sliceworkz.eventmodeling.automation.Partition;
 import org.sliceworkz.eventmodeling.boundedcontext.AllCapabilities;
 import org.sliceworkz.eventmodeling.boundedcontext.LifecycleCapability;
 import org.sliceworkz.eventmodeling.events.Instance;
@@ -34,6 +37,7 @@ import org.sliceworkz.eventmodeling.module.threading.ProcessorMode;
 import org.sliceworkz.eventmodeling.module.threading.ProcessorIdentification;
 import org.sliceworkz.eventmodeling.module.threading.ProcessorNames;
 import org.sliceworkz.eventmodeling.module.threading.ProcessorThreadManager;
+import org.sliceworkz.eventstore.events.Lease;
 import org.sliceworkz.eventstore.stream.EventStream;
 
 
@@ -45,12 +49,26 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 	private AllCapabilities<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVENT_TYPE> capabilitiesDelegate;
 	private ProcessorThreadManager<DOMAIN_EVENT_TYPE> processorThreadManager;
 	private final List<AutomationProcessor<?,DOMAIN_EVENT_TYPE>> automationProcessors;
+	private final AutomationLayoutWatch layoutWatch;
+
+	/** How often the leases are looked at for another partition layout, unless the builder says otherwise. */
+	public static final Duration DEFAULT_LAYOUT_WATCH_INTERVAL = AutomationLayoutWatch.DEFAULT_INTERVAL;
 
 	private Instance instance;
 	private BoundedContextObserver observer;
 	private BoundedContextEventEmitter eventEmitter;
 
 	public AutomationModule ( String boundedContext, EventStream<DOMAIN_EVENT_TYPE> domainEventStream, Collection<Automation<?,DOMAIN_EVENT_TYPE>> automations, Instance instance, BoundedContextObserver observer, BoundedContextEventEmitter eventEmitter ) {
+		this(boundedContext, domainEventStream, automations, instance, observer, eventEmitter, null, AutomationLayoutWatch.DEFAULT_INTERVAL);
+	}
+
+	/**
+	 * @param leases what the storage reports of the leases in the deployment, to watch for another
+	 *        partition layout of these automations; {@code null} watches nothing
+	 * @param layoutWatchInterval how often the leases are looked at while the module runs
+	 */
+	public AutomationModule ( String boundedContext, EventStream<DOMAIN_EVENT_TYPE> domainEventStream, Collection<Automation<?,DOMAIN_EVENT_TYPE>> automations, Instance instance, BoundedContextObserver observer, BoundedContextEventEmitter eventEmitter,
+			Supplier<List<Lease>> leases, Duration layoutWatchInterval ) {
 		this.boundedContext = boundedContext;
 		this.domainEventStream = domainEventStream;
 		this.instance = instance;
@@ -60,6 +78,8 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 		this.automationProcessors = createAutomationProcessors(automations);
 
 		this.processorThreadManager = new ProcessorThreadManager<DOMAIN_EVENT_TYPE>(ProcessorIdentification.TYPE_AUTOMATION, automationProcessors);
+		this.layoutWatch = leases == null || automationProcessors.isEmpty() ? null
+				: new AutomationLayoutWatch(boundedContext, automationProcessors, leases, layoutWatchInterval, eventEmitter);
 	}
 
 	/**
@@ -82,7 +102,13 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 	 * @see org.sliceworkz.eventmodeling.automation.AutomationAdminCapability#restartAutomation(String)
 	 */
 	public boolean restartAutomation ( String automation ) {
-		return processor(automation).restart();
+		// every one of them, not the first that does something: a partitioned automation named by its
+		// name restarts all its partitions
+		boolean restarted = false;
+		for ( AutomationProcessor<?,DOMAIN_EVENT_TYPE> processor : processors(automation) ) {
+			restarted |= processor.restart();
+		}
+		return restarted;
 	}
 
 	/**
@@ -91,15 +117,31 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 	 * @see org.sliceworkz.eventmodeling.automation.AutomationAdminCapability#stopAutomation(String)
 	 */
 	public boolean stopAutomation ( String automation ) {
-		return processor(automation).stopByOperator();
+		boolean stopped = false;
+		for ( AutomationProcessor<?,DOMAIN_EVENT_TYPE> processor : processors(automation) ) {
+			stopped |= processor.stopByOperator();
+		}
+		return stopped;
 	}
 
-	private AutomationProcessor<?,DOMAIN_EVENT_TYPE> processor ( String automation ) {
-		return automationProcessors.stream()
+	/**
+	 * The processors an id names: the one whose id it is, or every partition of the partitioned
+	 * automation whose name it is.
+	 */
+	private List<AutomationProcessor<?,DOMAIN_EVENT_TYPE>> processors ( String automation ) {
+		List<AutomationProcessor<?,DOMAIN_EVENT_TYPE>> named = automationProcessors.stream()
 				.filter(p -> p.automationId().equals(automation))
-				.findFirst()
-				.orElseThrow(() -> new IllegalArgumentException("no automation '%s' is registered on bounded context '%s', known are %s".formatted(
-						automation, boundedContext, automationProcessors.stream().map(AutomationProcessor::automationId).toList())));
+				.toList();
+		if ( named.isEmpty() ) {
+			named = automationProcessors.stream()
+					.filter(p -> !p.partition().isWhole() && p.automationName().equals(automation))
+					.toList();
+		}
+		if ( named.isEmpty() ) {
+			throw new IllegalArgumentException("no automation '%s' is registered on bounded context '%s', known are %s".formatted(
+					automation, boundedContext, automationProcessors.stream().map(AutomationProcessor::automationId).toList()));
+		}
+		return named;
 	}
 
 	public void setCapabilitiesDelegate ( AllCapabilities<DOMAIN_EVENT_TYPE, INBOUND_EVENT_TYPE, OUTBOUND_EVENT_TYPE> delegate ) {
@@ -119,11 +161,15 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 		ProcessorNames names = ProcessorNames.of(ProcessorIdentification.TYPE_AUTOMATION);
 		automations.forEach(names::claim);
 
-		automations.forEach(a->result.add(new AutomationProcessor<>(
+		// A partitioned automation is a processor per partition, each named by the automation's name and
+		// its partition (Partition.idOf): its own bookmark, its own lease, its own thread. The whole of an
+		// automation that is not partitioned keeps the automation's name, and so the bookmark and lease it
+		// always had.
+		automations.forEach(a->Partition.all(a.partitions()).forEach(partition->result.add(new AutomationProcessor<>(
 				ProcessorIdentification.ProcessorIdentificationBuilder.newBuilder(instance)
 					.context(boundedContext)
 					.automation()
-					.name(a)
+					.name(partition.idOf(a.getClass().getSimpleName()))
 					.shared()
 				.build(),
 				// Must mirror the storage class the projector chose for this read model
@@ -136,7 +182,7 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 					.name(a.getTodoList().readmodelName())
 					.storage(a.getTodoList().storage())
 				.build(),
-				domainEventStream, this::createAutomationContext, a, ProcessorMode.RUNNING_ON_SINGLE_LEADER, instance, boundedContext, observer, eventEmitter))
+				domainEventStream, this::createAutomationContext, a, partition, ProcessorMode.RUNNING_ON_SINGLE_LEADER, instance, boundedContext, observer, eventEmitter)))
 		);
 		return result;
 	}
@@ -144,16 +190,32 @@ public class AutomationModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVEN
 	@Override
 	public void start ( ) {
 		this.processorThreadManager.start();
+		if ( layoutWatch != null ) {
+			layoutWatch.start();
+		}
 	}
 
 	@Override
 	public void stop ( ) {
+		if ( layoutWatch != null ) {
+			layoutWatch.stop();
+		}
 		this.processorThreadManager.stop();
 	}
 
 	@Override
 	public void terminate ( ) {
+		if ( layoutWatch != null ) {
+			layoutWatch.stop();
+		}
 		this.processorThreadManager.terminate();
+	}
+
+	/** Looks at the leases once, as the watch does every interval; for tests. */
+	public void watchLayoutsOnce ( ) {
+		if ( layoutWatch != null ) {
+			layoutWatch.lookOnce();
+		}
 	}
 
 }

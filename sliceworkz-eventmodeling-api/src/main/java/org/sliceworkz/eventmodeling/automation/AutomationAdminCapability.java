@@ -31,13 +31,19 @@ import java.util.List;
  * to reach every instance. The remote channel for that is the management stream: a
  * {@link org.sliceworkz.eventmodeling.management.ManagementInstruction} appended to it is read by every
  * instance subscribed to it, and the instances its target names call exactly these methods on themselves.
+ * <p>
+ * A {@link Automation#partitions() partitioned} automation is a processor per partition: it is listed
+ * once per partition, under the partition's id ({@code <automation>~<index>of<count>}), and is stopped
+ * or restarted either one partition at a time by that id, or all its partitions at once by the
+ * automation's own name.
  */
 public interface AutomationAdminCapability {
 
 	/**
 	 * The automations registered on this bounded context and what they are doing, in registration order.
 	 *
-	 * @return one status per automation, never null, empty when none are registered
+	 * @return one status per automation, and per partition of a partitioned one, never null, empty when
+	 *         none are registered
 	 */
 	List<AutomationStatus> automations ( );
 
@@ -51,8 +57,10 @@ public interface AutomationAdminCapability {
 	 * Restarting an automation that is already running does nothing and reports {@code false}, so a
 	 * double-click on a dashboard is harmless.
 	 *
-	 * @param automation the id from {@link AutomationStatus#automation}
-	 * @return {@code true} if a stopped automation was restarted, {@code false} if it was already running
+	 * @param automation the id from {@link AutomationStatus#automation}, or the name of a partitioned
+	 *        automation for all its partitions
+	 * @return {@code true} if a stopped automation (or any of the partitions named) was restarted,
+	 *         {@code false} if it was already running
 	 * @throws IllegalArgumentException if no automation with that id is registered on this context
 	 */
 	boolean restartAutomation ( String automation );
@@ -74,8 +82,10 @@ public interface AutomationAdminCapability {
 	 * {@code AutomationStopped} with reason {@code OPERATOR} and no failure. Stopping an automation
 	 * that is already stopped does nothing and reports {@code false}.
 	 *
-	 * @param automation the id from {@link AutomationStatus#automation}
-	 * @return {@code true} if a running automation was stopped, {@code false} if it was already stopped
+	 * @param automation the id from {@link AutomationStatus#automation}, or the name of a partitioned
+	 *        automation for all its partitions
+	 * @return {@code true} if a running automation (or any of the partitions named) was stopped,
+	 *         {@code false} if it was already stopped
 	 * @throws IllegalArgumentException if no automation with that id is registered on this context
 	 */
 	boolean stopAutomation ( String automation );

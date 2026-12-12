@@ -420,7 +420,6 @@ public class LeaderElector implements Runnable {
 					continue;
 				}
 
-				issueIfIdle(state);
 				awaiting.add(state);
 
 			} catch ( UnsupportedOperationException noLeases ) {
@@ -430,6 +429,10 @@ public class LeaderElector implements Runnable {
 				failed(state, e);
 			}
 		}
+
+		// every lease that has no request in flight goes into one batch: one storage call, one
+		// connection, whatever the number of leases this instance contends for
+		issueIdle(awaiting);
 
 		for ( LeaseState state : awaiting ) {
 			try {
@@ -599,15 +602,29 @@ public class LeaderElector implements Runnable {
 	}
 
 	/**
-	 * Requests (or renews) this lease without waiting for the answer, unless a request for it is still
-	 * in flight: a stalled storage then costs one outstanding call per lease rather than one per
-	 * heartbeat.
+	 * Requests (or renews) the leases without a request still in flight, in one batch and without
+	 * waiting for the answer: one storage call per round, so an instance contending for many leases
+	 * (one per partition of a partitioned automation) takes one connection rather than one per lease.
+	 * A lease whose earlier request is still in flight is left out, so a stalled storage costs one
+	 * outstanding call per lease rather than one per heartbeat. Each lease gets a future of its own
+	 * answer out of the batch's, so the rest of a round reads them one lease at a time as before; a
+	 * batch that fails fails every lease in it.
 	 */
-	private void issueIfIdle ( LeaseState state ) {
-		if ( state.inFlight == null ) {
-			LeaseRequest request = new LeaseRequest(state.leaseName(), owner, priorityOf(state), ttl);
-			state.requestedAtMs = System.currentTimeMillis();
-			state.inFlight = call(() -> eventStorage.requestLease(request));
+	private void issueIdle ( List<LeaseState> states ) {
+		List<LeaseState> idle = states.stream().filter(state -> state.inFlight == null).toList();
+		if ( idle.isEmpty() ) {
+			return;
+		}
+		List<LeaseRequest> requests = idle.stream()
+				.map(state -> new LeaseRequest(state.leaseName(), owner, priorityOf(state), ttl))
+				.toList();
+		long requestedAtMs = System.currentTimeMillis();
+		CompletableFuture<List<LeaseResponse>> batch = call(() -> eventStorage.requestLeases(requests));
+		for ( int i = 0; i < idle.size(); i++ ) {
+			int index = i;
+			LeaseState state = idle.get(i);
+			state.requestedAtMs = requestedAtMs;
+			state.inFlight = batch.thenApply(responses -> responses.get(index));
 		}
 	}
 
@@ -661,7 +678,7 @@ public class LeaderElector implements Runnable {
 		}
 	}
 
-	private <T> Future<T> call ( Supplier<T> storageCall ) {
+	private <T> CompletableFuture<T> call ( Supplier<T> storageCall ) {
 		return CompletableFuture.supplyAsync(storageCall, storageCalls);
 	}
 

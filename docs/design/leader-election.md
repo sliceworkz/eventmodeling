@@ -10,7 +10,8 @@ and in the leader-election section of `CLAUDE.md`. They do not depend on anythin
 ## What the storage offers
 
 The eventstore's lease SPI is `requestLease(LeaseRequest(name, owner, priority, ttl))`, called by
-every contender every heartbeat. It answers `LEADER`, `STANDBY`, or `LEADER_STEP_DOWN_REQUESTED`:
+every contender every heartbeat — all of an elector's leases in one `requestLeases` batch, each
+answered as it would be alone. It answers `LEADER`, `STANDBY`, or `LEADER_STEP_DOWN_REQUESTED`:
 still leader, but a live contender with a **strictly higher** priority is waiting. The holder then
 demotes its processor, gives it a heartbeat to finish its batch, and releases the lease. The storage
 never revokes a live lease itself. The priority is sent **per request**, so per lease, and nothing

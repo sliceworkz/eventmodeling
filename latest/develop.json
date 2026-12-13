@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-13T16:00:45+01:00",
+  "runAt": "2026-12-13T16:13:14+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "4523eb2bd76363f88d98b81f5b3228d642695813",
+  "commit": "dd777c1984be2a914845b693b3ba613f04a43ba4",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49124912462",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49126253799",
   "dryRun": false,
   "projectVersion": "0.13.0-SNAPSHOT",
   "policy": {
@@ -311,7 +311,7 @@
       "ecosystem": "maven",
       "name": "maven.maven-surefire-plugin.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.6.1",
+      "current": "3.7.0",
       "kind": "property",
       "artifacts": [
         "org.apache.maven.plugins:maven-surefire-plugin",
@@ -413,57 +413,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "maven.maven-surefire-plugin.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.6.1",
-      "kind": "property",
-      "artifacts": [
-        "org.apache.maven.plugins:maven-surefire-plugin",
-        "org.apache.maven.plugins:maven-failsafe-plugin"
-      ],
-      "own": false,
-      "group": null,
-      "level": "minor",
-      "target": "3.7.0",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-12-10",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/develop/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "8644190528771bd5e54466ba39ee475a9eff46f9",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 305,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "maven.maven-surefire-plugin.version",
-          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-          "level": "minor",
-          "from": "3.6.1",
-          "to": "3.7.0",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-13T15:06:13Z"
-    }
-  ],
+  "updates": [],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-13T15:06:29+00:00",
+  "pullRequestsReadAt": "2026-12-13T15:15:10+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -472,7 +425,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-13T06:22:24Z",
-    "sbomOrigin": "ci-artifact (run 48955054721)",
+    "sbomOrigin": "ci-artifact (run 49125548357)",
     "sboms": [
       "library",
       "test-kit"

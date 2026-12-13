@@ -4,7 +4,7 @@
   "serialNumber" : "urn:uuid:677d761f-9873-30a7-8d48-cce579d617b4",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-12-13T17:24:08Z",
+    "timestamp" : "2026-12-13T17:56:45Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -78,10 +78,6 @@
           "url" : "https://sliceworkz.github.io/eventmodeling"
         },
         {
-          "type" : "distribution-intake",
-          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
-        },
-        {
           "type" : "vcs",
           "url" : "https://github.com/sliceworkz/eventmodeling"
         }
@@ -121,10 +117,6 @@
           "url" : "https://sliceworkz.github.io/eventmodeling"
         },
         {
-          "type" : "distribution-intake",
-          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
-        },
-        {
           "type" : "vcs",
           "url" : "https://github.com/sliceworkz/eventmodeling/sliceworkz-eventmodeling-bom"
         }
@@ -150,10 +142,6 @@
         {
           "type" : "website",
           "url" : "https://sliceworkz.github.io/eventmodeling"
-        },
-        {
-          "type" : "distribution-intake",
-          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
         },
         {
           "type" : "vcs",
@@ -250,10 +238,6 @@
           "url" : "https://sliceworkz.github.io/eventmodeling"
         },
         {
-          "type" : "distribution-intake",
-          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
-        },
-        {
           "type" : "vcs",
           "url" : "https://github.com/sliceworkz/eventmodeling/sliceworkz-eventmodeling-parent-pom/sliceworkz-eventmodeling-api"
         }
@@ -261,44 +245,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.17.0-SNAPSHOT?type=jar",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventstore-api",
-      "version" : "0.16.0-SNAPSHOT",
+      "version" : "0.17.0-SNAPSHOT",
       "description" : "DCB (Dynamic Consistency Boundary) compliant EventStore (Java/Postgres)",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "daca8b1960966fa56def677a317fa755"
+          "content" : "c161ea21309c45368d7fabf7d2726131"
         },
         {
           "alg" : "SHA-1",
-          "content" : "49442668055ac5a53b271cfe2dcf8866d094c0d7"
+          "content" : "3917a9ae492c638562c32319aae47f935d7b8410"
         },
         {
           "alg" : "SHA-256",
-          "content" : "e4c3c885442bd4bd77e7bfc6bcf21682f53c1646723225692ed9a342fd5a47bb"
+          "content" : "80c9cbb430f11529e56a65039395e645733c735fb45e81d36237ab284710e92c"
         },
         {
           "alg" : "SHA-512",
-          "content" : "bfb703b68c0602a61b63a6eefb15c995fc130d30aad0e5ca98e66b2b6a94c78fbd335ea9b807103a4f4003832e1a215125fc488013790e375936e69715c88422"
+          "content" : "53dd8fed4e3bf220e4dd4b0976b920df4a9fc3c299eda70d81b040797204bae06514aed38d89972d0495666b0457a3dc000cf7a6f058fc5f955267404b706aba"
         },
         {
           "alg" : "SHA-384",
-          "content" : "7d8b0de8b96750cf08068eddedafdac8d519d6abfbd2b22eab022a8fd33523afa3ea26debcb015bfa06527d6295a4ccd"
+          "content" : "98d70a5423921d41ceb7c5638cc389cacc81bf8146d404adaf1045c00a5690ff9a0937d81754a153b49fd09ec6bb544a"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "cf39cf5d9d93da2f2bc7989215d7694e55a4c60c1704a6123b6472f722da12bc21d3bc539159527e15991a218d65b045"
+          "content" : "8995ab09d0486d2f603c8df3d6f4775db681b348b02baf88bd8ddd9aa7f6f82c8bd493de503f8d823e0eb723b7141480"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "51b12f4a34e26b338301f97ab4abd447b6fb851ec74512d9dbe1bdfa900a0e2d"
+          "content" : "966e4d2b8325df05cb9325c69ee8e6a196a8d4ea54a3ccf517f5d07aaaf4cc18"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "1f04fa9c5a0adbadc9152c73bebd3e526fa6145ba44178592cbfaa872eb4fdce29631e1724999e45a62d23b75ee05a76d70b14682594e8d469eb8fbde14d8e25"
+          "content" : "090b59c0778a364f2b56783283da2cd1b0f7ac27b89045dda7c5bdbd55136461d81dc6da9b7f80de94593f9569ac491b33c74c2a0547540d05d446cff7d156ed"
         }
       ],
       "licenses" : [
@@ -309,7 +293,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.17.0-SNAPSHOT?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -413,10 +397,6 @@
           "url" : "https://sliceworkz.github.io/eventmodeling"
         },
         {
-          "type" : "distribution-intake",
-          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
-        },
-        {
           "type" : "vcs",
           "url" : "https://github.com/sliceworkz/eventmodeling/sliceworkz-eventmodeling-parent-pom/sliceworkz-eventmodeling-impl"
         }
@@ -446,7 +426,7 @@
       "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.14.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
-        "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar",
+        "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.17.0-SNAPSHOT?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar"
       ]
     },
@@ -455,7 +435,7 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.17.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"
       ]
@@ -468,7 +448,7 @@
       "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.14.0-SNAPSHOT?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
-        "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0-SNAPSHOT?type=jar",
+        "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.17.0-SNAPSHOT?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.14.0-SNAPSHOT?type=jar"
       ]
     }

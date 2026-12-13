@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "runAt": "2026-12-13T16:13:14+01:00",
+  "runAt": "2026-12-13T18:30:19+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "dd777c1984be2a914845b693b3ba613f04a43ba4",
+  "commit": "9f8a06c907cb7c986196258cf07d64dede8edd63",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49126253799",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49140786064",
   "dryRun": false,
-  "projectVersion": "0.13.0-SNAPSHOT",
+  "projectVersion": "0.14.0-SNAPSHOT",
   "policy": {
     "pattern": "develop",
     "schedule": "40 1 * * *",
@@ -161,7 +161,7 @@
       ],
       "own": true,
       "group": null,
-      "newest": "0.16.0-SNAPSHOT"
+      "newest": "0.17.0-SNAPSHOT"
     },
     {
       "ecosystem": "maven",
@@ -413,10 +413,64 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
-  "batches": [],
-  "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-13T15:15:10+00:00",
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "sliceworkz.eventstore.version",
+      "where": "pom.xml",
+      "current": "0.16.0-SNAPSHOT",
+      "kind": "property",
+      "artifacts": [
+        "org.sliceworkz:sliceworkz-eventstore-bom"
+      ],
+      "own": true,
+      "group": null,
+      "level": "own",
+      "target": "0.17.0-SNAPSHOT",
+      "action": "merge",
+      "batch": "own",
+      "published": null,
+      "outcome": "planned"
+    }
+  ],
+  "batches": [
+    {
+      "key": "own",
+      "branch": "deps/develop/own",
+      "action": "merge",
+      "level": "own",
+      "transitive": false,
+      "commit": "ff847a8d6c27c10b6c8bbc5091b5a9c0e7005ecb",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 306,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "sliceworkz.eventstore.version",
+          "where": "pom.xml",
+          "level": "own",
+          "from": "0.16.0-SNAPSHOT",
+          "to": "0.17.0-SNAPSHOT",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": []
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 306,
+      "url": "https://github.com/sliceworkz/eventmodeling/pull/306",
+      "head": "deps/develop/own",
+      "title": "Follow our own libraries' develop on develop: sliceworkz.eventstore.version 0.17.0-SNAPSHOT",
+      "ci": "red",
+      "autoMerge": true
+    }
+  ],
+  "pullRequestsReadAt": "2026-12-13T17:36:28+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -425,7 +479,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-13T06:22:24Z",
-    "sbomOrigin": "ci-artifact (run 49125548357)",
+    "sbomOrigin": "ci-artifact (run 49140124006)",
     "sboms": [
       "library",
       "test-kit"

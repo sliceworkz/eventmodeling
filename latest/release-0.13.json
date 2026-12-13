@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-13T18:30:04+01:00",
+  "runAt": "2026-12-13T18:33:50+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
   "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49140763968",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49141176885",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -63,23 +63,19 @@
     "otherChanges": 0,
     "ci": {
       "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
-      "state": "pending"
+      "state": "green"
     },
     "readiness": {
       "verdict": "nothing",
       "lastTag": "v0.13.0",
       "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
       "headMoved": false,
-      "ci": "pending",
+      "ci": "green",
       "dependencyUpdates": 0,
       "otherChanges": 0,
       "fixes": [],
-      "reasons": [
-        "CI is still running on f9f857e822"
-      ],
-      "notes": [
-        "v0.13.0 is not scanned: what a patch would fix is not known"
-      ],
+      "reasons": [],
+      "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
@@ -92,15 +88,33 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-13T17:31:48+00:00"
+      "at": "2026-12-13T17:36:32+00:00"
     }
   },
   "releaseScan": {
     "tag": "v0.13.0",
     "tagDate": "2026-12-13T17:27:35Z",
-    "origin": null,
-    "assets": [],
-    "reason": "the release SBOMs could not be downloaded: release not found\n"
+    "origin": "built from the tag",
+    "assets": [
+      "eventmodeling-0.13.0-library.cdx.json",
+      "eventmodeling-0.13.0-test-kit.cdx.json"
+    ],
+    "reason": null,
+    "sboms": [
+      "eventmodeling-0.13.0-library",
+      "eventmodeling-0.13.0-test-kit"
+    ],
+    "notScanned": [],
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "negligible": 0,
+      "unknown": 0,
+      "blocking": 0
+    }
   },
   "inventory": [
     {
@@ -460,7 +474,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-13T17:31:47+00:00",
+  "pullRequestsReadAt": "2026-12-13T17:36:32+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -469,7 +483,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-13T06:22:24Z",
-    "sbomOrigin": "built by this run",
+    "sbomOrigin": "ci-artifact (run 49140559215)",
     "sboms": [
       "library",
       "test-kit"

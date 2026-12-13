@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-13T18:33:50+01:00",
+  "runAt": "2026-12-13T18:36:59+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
   "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49141176885",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49141273596",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -88,21 +88,21 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-13T17:36:32+00:00"
+      "at": "2026-12-13T17:39:09+00:00"
     }
   },
   "releaseScan": {
     "tag": "v0.13.0",
     "tagDate": "2026-12-13T17:27:35Z",
-    "origin": "built from the tag",
+    "origin": "attached to the release",
     "assets": [
-      "eventmodeling-0.13.0-library.cdx.json",
-      "eventmodeling-0.13.0-test-kit.cdx.json"
+      "sliceworkz-eventmodeling-0.13.0.cdx.json",
+      "sliceworkz-eventmodeling-testing-0.13.0.cdx.json"
     ],
     "reason": null,
     "sboms": [
-      "eventmodeling-0.13.0-library",
-      "eventmodeling-0.13.0-test-kit"
+      "sliceworkz-eventmodeling-0.13.0",
+      "sliceworkz-eventmodeling-testing-0.13.0"
     ],
     "notScanned": [],
     "findings": [],
@@ -474,7 +474,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-13T17:36:32+00:00",
+  "pullRequestsReadAt": "2026-12-13T17:39:08+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-12T16:32:12+01:00",
+  "runAt": "2026-12-13T15:22:02+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.12",
   "commit": "e30c85a638713909dcf587dc1f40fc1d91a18eeb",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/48991968052",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49120905989",
   "dryRun": false,
   "projectVersion": "0.12.1-SNAPSHOT",
   "policy": {
@@ -80,7 +80,9 @@
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
-      "notes": [],
+      "notes": [
+        "pipeline PR #304 has red CI: its updates are not in this release"
+      ],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
@@ -93,7 +95,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-12T15:33:32+00:00"
+      "at": "2026-12-13T14:27:58+00:00"
     }
   },
   "releaseScan": {
@@ -382,7 +384,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "3.6.1"
+      "newest": "3.7.0"
     },
     {
       "ecosystem": "maven",
@@ -476,10 +478,65 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
-  "batches": [],
-  "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-12T15:33:31+00:00",
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-surefire-plugin.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.6.1",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-surefire-plugin",
+        "org.apache.maven.plugins:maven-failsafe-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "level": "minor",
+      "target": "3.7.0",
+      "action": "merge-each",
+      "batch": "minor-maven.maven-surefire-plugin.version",
+      "published": "2026-12-10",
+      "outcome": "planned"
+    }
+  ],
+  "batches": [
+    {
+      "key": "minor-maven.maven-surefire-plugin.version",
+      "branch": "deps/release/0.12/minor-maven.maven-surefire-plugin.version",
+      "action": "merge-each",
+      "level": "minor",
+      "transitive": false,
+      "commit": "a9467cdb7064a10d74fc5aef4ed4b1e21f88b3b7",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 304,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.maven-surefire-plugin.version",
+          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+          "level": "minor",
+          "from": "3.6.1",
+          "to": "3.7.0",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": []
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 304,
+      "url": "https://github.com/sliceworkz/eventmodeling/pull/304",
+      "head": "deps/release/0.12/minor-maven.maven-surefire-plugin.version",
+      "title": "Minor update on release/0.12: maven.maven-surefire-plugin.version 3.6.1 -> 3.7.0",
+      "ci": "red",
+      "autoMerge": true
+    }
+  ],
+  "pullRequestsReadAt": "2026-12-13T14:27:57+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -487,7 +544,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-12T06:22:59Z",
+    "dbBuilt": "2026-12-13T06:22:24Z",
     "sbomOrigin": "ci-artifact (run 47870220058)",
     "sboms": [
       "library",

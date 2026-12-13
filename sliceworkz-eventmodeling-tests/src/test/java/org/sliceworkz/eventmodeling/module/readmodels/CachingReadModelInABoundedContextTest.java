@@ -188,8 +188,11 @@ public class CachingReadModelInABoundedContextTest extends AbstractMockDomainTes
 			readModel.getCurrent(C1);
 		}
 
+		// on PostgreSQL an append is read back only once no older writing transaction is open: the projector
+		// reports its runs on the same stream from its own thread, so the last read may be withheld for a moment
+		waitBecauseOfEventualConsistency(() -> readsOn(monitoring).size() == 3);
 		List<Event<BoundedContextEvent>> stored = monitoring.query(EventFilter.matchAll());
-		List<Event<BoundedContextEvent>> reads = stored.stream().filter(e -> e.data() instanceof BoundedContextEvent.CachedReadModelRead).toList();
+		List<Event<BoundedContextEvent>> reads = readsOn(monitoring);
 		assertEquals(List.of("LOADED", "HIT", "HIT"), reads.stream().map(e -> ((BoundedContextEvent.CachedReadModelRead) e.data()).answer()).toList());
 		BoundedContextEvent.CachedReadModelRead loaded = (BoundedContextEvent.CachedReadModelRead) reads.getFirst().data();
 		assertEquals("CustomerValuesReadModel", loaded.readModel());
@@ -201,6 +204,10 @@ public class CachingReadModelInABoundedContextTest extends AbstractMockDomainTes
 				.filter(e -> e instanceof BoundedContextEvent.ReadModelProjectorStarted s && "CustomerValuesReadModel".equals(s.readModel()))
 				.map(e -> (BoundedContextEvent.ReadModelProjectorStarted) e).findFirst().orElseThrow();
 		assertTrue(started.cache().reportsEachRead());
+	}
+
+	private static List<Event<BoundedContextEvent>> readsOn ( EventStream<BoundedContextEvent> monitoring ) {
+		return monitoring.query(EventFilter.matchAll()).stream().filter(e -> e.data() instanceof BoundedContextEvent.CachedReadModelRead).toList();
 	}
 
 	@Test

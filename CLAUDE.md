@@ -2424,6 +2424,11 @@ re-minted, across those steps, which is what makes "show me everything of this f
 `EventQuery.of(EventFilter.forTags(Tracing.TAG_CORRELATION_ID, id))`. Tag matching
 is containment, so the extra tag changes no existing query and no DCB boundary.
 
+- **The actor is an opaque id, never a personal identifier.** Every `x-*` tag is stored in the clear and survives
+  every erasure of personal data, so the actor an edge binds is the application's anonymous id of the user (a random
+  UUID it minted for the account; `SecurityUser.userId()` in the Sliceworkz plugins) or a component's name, never the
+  name a person signs in with, an e-mail address or an identity provider's id. The framework stores whatever it is
+  given; `Tracing`'s javadoc says so where the value is chosen
 - **Minting happens in the `Tracing` factories only** (`init`, `actorAndChannel`, `automation`,
   `kernel`) — never in the canonical constructor, `readFrom` or `storeOn`. That is load-bearing: a
   tracing copied field by field or read back from a stored event reproduces the id exactly instead of

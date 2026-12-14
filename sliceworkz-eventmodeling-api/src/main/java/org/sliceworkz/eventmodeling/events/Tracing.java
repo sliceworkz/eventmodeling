@@ -27,6 +27,15 @@ import org.sliceworkz.eventstore.events.Event;
 import org.sliceworkz.eventstore.events.Tag;
 import org.sliceworkz.eventstore.events.Tags;
 
+/**
+ * Who did something, through which channel, in which flow: written as {@code x-*} tags on every event the framework
+ * appends, where they stay in the clear and survive every erasure of personal data.
+ * <p>
+ * So the {@code actor} is an opaque id: the application's anonymous id of the user (a random UUID it minted for the
+ * account), or the name of a component (an automation, a policy). Never the name a person signs in with, an e-mail
+ * address or an identity provider's id: those identify the person, and a tag cannot be erased. The same holds for
+ * {@code agentName}, the name a person gave their agent: it should name no person.
+ */
 public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId ) {
 
 	/**

@@ -4,7 +4,7 @@
   "serialNumber" : "urn:uuid:677d761f-9873-30a7-8d48-cce579d617b4",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-12-13T17:56:45Z",
+    "timestamp" : "2026-12-14T13:12:08Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -78,6 +78,10 @@
           "url" : "https://sliceworkz.github.io/eventmodeling"
         },
         {
+          "type" : "distribution-intake",
+          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
+        },
+        {
           "type" : "vcs",
           "url" : "https://github.com/sliceworkz/eventmodeling"
         }
@@ -117,6 +121,10 @@
           "url" : "https://sliceworkz.github.io/eventmodeling"
         },
         {
+          "type" : "distribution-intake",
+          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
+        },
+        {
           "type" : "vcs",
           "url" : "https://github.com/sliceworkz/eventmodeling/sliceworkz-eventmodeling-bom"
         }
@@ -142,6 +150,10 @@
         {
           "type" : "website",
           "url" : "https://sliceworkz.github.io/eventmodeling"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
         },
         {
           "type" : "vcs",
@@ -236,6 +248,10 @@
         {
           "type" : "website",
           "url" : "https://sliceworkz.github.io/eventmodeling"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
         },
         {
           "type" : "vcs",
@@ -395,6 +411,10 @@
         {
           "type" : "website",
           "url" : "https://sliceworkz.github.io/eventmodeling"
+        },
+        {
+          "type" : "distribution-intake",
+          "url" : "https://xti.mycloudrepo.io/repositories/sliceworkz"
         },
         {
           "type" : "vcs",

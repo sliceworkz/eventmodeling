@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-13T18:56:13+01:00",
+  "runAt": "2026-12-14T17:21:38+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "1c5ebc2d47c69af052a6d007a29b8f05737207b9",
+  "commit": "5eb470400d4b19a04bef5b4f70a927ff549ef55a",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49143534885",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49333605372",
   "dryRun": false,
   "projectVersion": "0.14.0-SNAPSHOT",
   "policy": {
@@ -174,7 +174,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "3.3.0"
+      "newest": "3.3.1"
     },
     {
       "ecosystem": "maven",
@@ -413,10 +413,28 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "jackson.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.3.0",
+      "kind": "property",
+      "artifacts": [
+        "tools.jackson.core:jackson-databind"
+      ],
+      "own": false,
+      "group": null,
+      "level": "patch",
+      "target": "3.3.1",
+      "outcome": "held-back",
+      "eligibleFrom": "2026-12-14T23:40:09+00:00",
+      "reason": "cooldown"
+    }
+  ],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-13T17:58:59+00:00",
+  "pullRequestsReadAt": "2026-12-14T16:23:36+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -424,8 +442,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-13T06:22:24Z",
-    "sbomOrigin": "built by this run",
+    "dbBuilt": "2026-12-14T06:33:18Z",
+    "sbomOrigin": "ci-artifact (run 49294139095)",
     "sboms": [
       "library",
       "test-kit"

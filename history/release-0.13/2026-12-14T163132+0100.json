@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "runAt": "2026-12-09T13:38:27+01:00",
+  "runAt": "2026-12-14T16:31:32+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
-  "branch": "release/0.12",
-  "commit": "e30c85a638713909dcf587dc1f40fc1d91a18eeb",
+  "branch": "release/0.13",
+  "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/48303618519",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49322678268",
   "dryRun": false,
-  "projectVersion": "0.12.1-SNAPSHOT",
+  "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
     "pattern": "release/*",
     "schedule": "10 1 * * *",
@@ -57,26 +57,21 @@
     ]
   },
   "release": {
-    "lastTag": "v0.12.0",
-    "tagDate": "2026-12-04T11:53:59Z",
-    "dependencyUpdates": [
-      {
-        "commit": "e30c85a638713909dcf587dc1f40fc1d91a18eeb",
-        "subject": "Minor update: maven.maven-versions-plugin.version 2.25.3 -> 2.26.0 (#299)"
-      }
-    ],
+    "lastTag": "v0.13.0",
+    "tagDate": "2026-12-13T17:27:35Z",
+    "dependencyUpdates": [],
     "otherChanges": 0,
     "ci": {
-      "commit": "e30c85a638713909dcf587dc1f40fc1d91a18eeb",
+      "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
       "state": "green"
     },
     "readiness": {
-      "verdict": "ready",
-      "lastTag": "v0.12.0",
-      "commit": "e30c85a638713909dcf587dc1f40fc1d91a18eeb",
+      "verdict": "nothing",
+      "lastTag": "v0.13.0",
+      "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 1,
+      "dependencyUpdates": 0,
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
@@ -85,7 +80,7 @@
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
         "url": "https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml",
-        "command": "gh workflow run create-release-tag-and-bump.yaml --ref release/0.12 -R sliceworkz/eventmodeling"
+        "command": "gh workflow run create-release-tag-and-bump.yaml --ref release/0.13 -R sliceworkz/eventmodeling"
       }
     },
     "automatic": {
@@ -93,21 +88,21 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-09T12:40:04+00:00"
+      "at": "2026-12-14T15:33:21+00:00"
     }
   },
   "releaseScan": {
-    "tag": "v0.12.0",
-    "tagDate": "2026-12-04T11:53:59Z",
+    "tag": "v0.13.0",
+    "tagDate": "2026-12-13T17:27:35Z",
     "origin": "attached to the release",
     "assets": [
-      "sliceworkz-eventmodeling-0.12.0.cdx.json",
-      "sliceworkz-eventmodeling-testing-0.12.0.cdx.json"
+      "sliceworkz-eventmodeling-0.13.0.cdx.json",
+      "sliceworkz-eventmodeling-testing-0.13.0.cdx.json"
     ],
     "reason": null,
     "sboms": [
-      "sliceworkz-eventmodeling-0.12.0",
-      "sliceworkz-eventmodeling-testing-0.12.0"
+      "sliceworkz-eventmodeling-0.13.0",
+      "sliceworkz-eventmodeling-testing-0.13.0"
     ],
     "notScanned": [],
     "findings": [],
@@ -217,14 +212,14 @@
       "ecosystem": "maven",
       "name": "sliceworkz.eventstore.version",
       "where": "pom.xml",
-      "current": "0.15.0",
+      "current": "0.16.0",
       "kind": "property",
       "artifacts": [
         "org.sliceworkz:sliceworkz-eventstore-bom"
       ],
       "own": true,
       "group": null,
-      "newest": "0.15.0"
+      "newest": "0.16.0"
     },
     {
       "ecosystem": "maven",
@@ -237,7 +232,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "3.3.0"
+      "newest": "3.3.1"
     },
     {
       "ecosystem": "maven",
@@ -374,7 +369,7 @@
       "ecosystem": "maven",
       "name": "maven.maven-surefire-plugin.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.6.1",
+      "current": "3.7.0",
       "kind": "property",
       "artifacts": [
         "org.apache.maven.plugins:maven-surefire-plugin",
@@ -382,7 +377,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "3.6.1"
+      "newest": "3.7.0"
     },
     {
       "ecosystem": "maven",
@@ -476,19 +471,43 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "jackson.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "3.3.0",
+      "kind": "property",
+      "artifacts": [
+        "tools.jackson.core:jackson-databind"
+      ],
+      "own": false,
+      "group": null,
+      "level": "patch",
+      "target": "3.3.1",
+      "outcome": "held-back",
+      "eligibleFrom": "2026-12-14T23:40:09+00:00",
+      "reason": "cooldown"
+    }
+  ],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-09T12:40:03+00:00",
+  "pullRequestsReadAt": "2026-12-14T15:33:20+00:00",
   "images": [],
   "closedPullRequests": [],
-  "deletedBranches": [],
+  "deletedBranches": [
+    {
+      "branch": "deps/release/0.12/minor-maven.maven-surefire-plugin.version",
+      "reason": "its target branch release/0.12 no longer exists",
+      "outcome": "deleted"
+    }
+  ],
   "declined": [],
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-09T06:24:53Z",
-    "sbomOrigin": "ci-artifact (run 47870220058)",
+    "dbBuilt": "2026-12-14T06:33:18Z",
+    "sbomOrigin": "ci-artifact (run 49140559215)",
     "sboms": [
       "library",
       "test-kit"

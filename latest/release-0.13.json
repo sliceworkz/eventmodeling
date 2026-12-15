@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-15T21:13:54+01:00",
+  "runAt": "2026-12-15T21:27:29+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
-  "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
+  "commit": "655601547d4cb38c073891d9a1871ebdba641029",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49636828629",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49639580669",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -59,19 +59,24 @@
   "release": {
     "lastTag": "v0.13.0",
     "tagDate": "2026-12-13T17:27:35Z",
-    "dependencyUpdates": [],
+    "dependencyUpdates": [
+      {
+        "commit": "655601547d4cb38c073891d9a1871ebdba641029",
+        "subject": "Dependency updates (#310)"
+      }
+    ],
     "otherChanges": 0,
     "ci": {
-      "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
+      "commit": "655601547d4cb38c073891d9a1871ebdba641029",
       "state": "green"
     },
     "readiness": {
-      "verdict": "nothing",
+      "verdict": "ready",
       "lastTag": "v0.13.0",
-      "commit": "f9f857e8223ea91d260b42964910bf51df3e52a4",
+      "commit": "655601547d4cb38c073891d9a1871ebdba641029",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 0,
+      "dependencyUpdates": 1,
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
@@ -88,7 +93,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-15T20:20:41+00:00"
+      "at": "2026-12-15T20:29:33+00:00"
     }
   },
   "releaseScan": {
@@ -225,7 +230,7 @@
       "ecosystem": "maven",
       "name": "jackson.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.3.0",
+      "current": "3.3.1",
       "kind": "property",
       "artifacts": [
         "tools.jackson.core:jackson-databind"
@@ -471,56 +476,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "jackson.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.3.0",
-      "kind": "property",
-      "artifacts": [
-        "tools.jackson.core:jackson-databind"
-      ],
-      "own": false,
-      "group": null,
-      "level": "patch",
-      "target": "3.3.1",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-12-13",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/release/0.13/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "24c208a25141a9dac5886b0f1ceb99ad025b7038",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 310,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "jackson.version",
-          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-          "level": "patch",
-          "from": "3.3.0",
-          "to": "3.3.1",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-15T20:20:24Z"
-    }
-  ],
+  "updates": [],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-15T20:20:40+00:00",
+  "pullRequestsReadAt": "2026-12-15T20:29:32+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -529,7 +488,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-15T06:25:18Z",
-    "sbomOrigin": "ci-artifact (run 49140559215)",
+    "sbomOrigin": "ci-artifact (run 49638247585)",
     "sboms": [
       "library",
       "test-kit"

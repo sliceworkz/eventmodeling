@@ -5,7 +5,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 | Branch | Last run | Head | Critical | High | Medium | Low | Blocking | Released version | Open PRs | Unreleased updates | SBOMs |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-12-14T17:21:38+01:00 | `5eb470400d` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 49294139095) |
-| [`release/0.13`](#release013) | 2026-12-15T21:13:54+01:00 | `f9f857e822` | 0 | 0 | 0 | 0 | 0 | v0.13.0: none critical/high | 0 | none since v0.13.0 | ci-artifact (run 49140559215) |
+| [`release/0.13`](#release013) | 2026-12-15T21:27:29+01:00 | `655601547d` | 0 | 0 | 0 | 0 | 0 | v0.13.0: none critical/high | 0 | **1 since v0.13.0**, can be released | ci-artifact (run 49638247585) |
 
 ## develop
 
@@ -13,9 +13,15 @@ No critical or high findings on the branch head.
 
 ## release/0.13
 
-No dependency updates since v0.13.0 (2026-12-13).
+**1 dependency update(s) merged since v0.13.0 (2026-12-13), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Nothing to release: no changes since v0.13.0.**
+**Can be released: 1 dependency update since v0.13.0.**
+
+Release it with [Release 2 · Tag](https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml) (*Run workflow*, branch `release/0.13`), or:
+
+```bash
+gh workflow run create-release-tag-and-bump.yaml --ref release/0.13 -R sliceworkz/eventmodeling
+```
 
 Automatic release: off (`release.automatic: never` in the policy).
 

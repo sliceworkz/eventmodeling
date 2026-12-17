@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-16T13:16:03+01:00",
+  "runAt": "2026-12-17T08:07:31+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
   "commit": "655601547d4cb38c073891d9a1871ebdba641029",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49794301505",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49997800454",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -93,7 +93,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-16T12:18:03+00:00"
+      "at": "2026-12-17T07:09:32+00:00"
     }
   },
   "releaseScan": {
@@ -479,7 +479,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-16T12:18:02+00:00",
+  "pullRequestsReadAt": "2026-12-17T07:09:32+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],

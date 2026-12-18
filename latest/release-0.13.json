@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-17T08:07:31+01:00",
+  "runAt": "2026-12-18T07:28:07+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
   "commit": "655601547d4cb38c073891d9a1871ebdba641029",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/49997800454",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50240128227",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -93,7 +93,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-17T07:09:32+00:00"
+      "at": "2026-12-18T06:30:22+00:00"
     }
   },
   "releaseScan": {
@@ -460,7 +460,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "1.6.8"
+      "newest": "1.6.10"
     },
     {
       "ecosystem": "maven",
@@ -476,10 +476,28 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "logback.version",
+      "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
+      "current": "1.6.8",
+      "kind": "property",
+      "artifacts": [
+        "ch.qos.logback:logback-classic"
+      ],
+      "own": false,
+      "group": null,
+      "level": "patch",
+      "target": "1.6.10",
+      "outcome": "held-back",
+      "eligibleFrom": "2026-12-18T21:37:50+00:00",
+      "reason": "cooldown"
+    }
+  ],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-17T07:09:32+00:00",
+  "pullRequestsReadAt": "2026-12-18T06:30:21+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -487,7 +505,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-16T06:19:50Z",
+    "dbBuilt": "2026-12-17T06:19:49Z",
     "sbomOrigin": "ci-artifact (run 49638247585)",
     "sboms": [
       "library",

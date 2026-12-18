@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-19T00:07:35+01:00",
+  "runAt": "2026-12-19T00:21:07+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "16a5b446a9c3ee704ebe25d3776b39261c27ef64",
+  "commit": "b49b2d5060cb64b4eba34245b6353621b925bf4e",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50407493329",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50409418647",
   "dryRun": false,
   "projectVersion": "0.14.0-SNAPSHOT",
   "policy": {
@@ -390,7 +390,7 @@
       "ecosystem": "maven",
       "name": "logback.version",
       "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
-      "current": "1.6.8",
+      "current": "1.6.10",
       "kind": "property",
       "artifacts": [
         "ch.qos.logback:logback-classic"
@@ -430,56 +430,11 @@
       "outcome": "held-back",
       "eligibleFrom": "2026-12-19T07:21:04+00:00",
       "reason": "cooldown"
-    },
-    {
-      "ecosystem": "maven",
-      "name": "logback.version",
-      "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
-      "current": "1.6.8",
-      "kind": "property",
-      "artifacts": [
-        "ch.qos.logback:logback-classic"
-      ],
-      "own": false,
-      "group": null,
-      "level": "patch",
-      "target": "1.6.10",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-12-17",
-      "outcome": "planned"
     }
   ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/develop/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "4b17d53790cb15fbcb514698d8fb7207cacef36a",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 315,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "logback.version",
-          "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
-          "level": "patch",
-          "from": "1.6.8",
-          "to": "1.6.10",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-18T23:14:07Z"
-    }
-  ],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-18T23:14:16+00:00",
+  "pullRequestsReadAt": "2026-12-18T23:23:16+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -488,7 +443,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-18T06:20:06Z",
-    "sbomOrigin": "ci-artifact (run 50406608790)",
+    "sbomOrigin": "ci-artifact (run 50408523951)",
     "sboms": [
       "library",
       "test-kit"

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-19T07:05:00+01:00",
+  "runAt": "2026-12-19T07:18:46+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
-  "commit": "655601547d4cb38c073891d9a1871ebdba641029",
+  "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50452252172",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50453521110",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -61,22 +61,26 @@
     "tagDate": "2026-12-13T17:27:35Z",
     "dependencyUpdates": [
       {
+        "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
+        "subject": "Dependency updates (#316)"
+      },
+      {
         "commit": "655601547d4cb38c073891d9a1871ebdba641029",
         "subject": "Dependency updates (#310)"
       }
     ],
     "otherChanges": 0,
     "ci": {
-      "commit": "655601547d4cb38c073891d9a1871ebdba641029",
+      "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
       "state": "green"
     },
     "readiness": {
       "verdict": "ready",
       "lastTag": "v0.13.0",
-      "commit": "655601547d4cb38c073891d9a1871ebdba641029",
+      "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 1,
+      "dependencyUpdates": 2,
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
@@ -93,7 +97,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-19T06:11:49+00:00"
+      "at": "2026-12-19T06:21:34+00:00"
     }
   },
   "releaseScan": {
@@ -453,7 +457,7 @@
       "ecosystem": "maven",
       "name": "logback.version",
       "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
-      "current": "1.6.8",
+      "current": "1.6.10",
       "kind": "property",
       "artifacts": [
         "ch.qos.logback:logback-classic"
@@ -493,56 +497,11 @@
       "outcome": "held-back",
       "eligibleFrom": "2026-12-19T07:21:04+00:00",
       "reason": "cooldown"
-    },
-    {
-      "ecosystem": "maven",
-      "name": "logback.version",
-      "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
-      "current": "1.6.8",
-      "kind": "property",
-      "artifacts": [
-        "ch.qos.logback:logback-classic"
-      ],
-      "own": false,
-      "group": null,
-      "level": "patch",
-      "target": "1.6.10",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-12-17",
-      "outcome": "planned"
     }
   ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/release/0.13/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "be0481fc60210c8d36af75a5e07e209a002887ab",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 316,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "logback.version",
-          "where": "sliceworkz-eventmodeling-benchmark/pom.xml",
-          "level": "patch",
-          "from": "1.6.8",
-          "to": "1.6.10",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-19T06:11:31Z"
-    }
-  ],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-19T06:11:48+00:00",
+  "pullRequestsReadAt": "2026-12-19T06:21:34+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -551,7 +510,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-18T06:20:06Z",
-    "sbomOrigin": "ci-artifact (run 49638247585)",
+    "sbomOrigin": "ci-artifact (run 50452905478)",
     "sboms": [
       "library",
       "test-kit"

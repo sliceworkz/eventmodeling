@@ -3078,6 +3078,15 @@ what it answered, which is what an observation is.
 
 Project uses LGPL-3.0 license with headers enforced via mycila license plugin during package phase.
 
+## Code scanning (Semgrep CE)
+
+CI's `code-scan` job scans every push and pull request with the Software Factory's code scan, from its copy in
+`.github/actions/code-scan/` (`.github/code-scan.yaml`, [CODE-SCANNING.md](CODE-SCANNING.md)); it reports and blocks
+nothing yet, and hands its findings to GitHub code scanning. The copy is replaced by the Software Factory's pull
+requests and never edited here. A finding is fixed, or suppressed on its line with `nosemgrep: <rule id> -- <reason>`;
+a rule left out goes in `.github/code-scan.yaml` with its reason, and in the table in CODE-SCANNING.md. Never a
+`nosemgrep` without a rule id and a reason: the scan reports one as an error.
+
 ## Known vulnerabilities (Grype)
 
 CI, *Release 2 · Tag* (before it tags) and the release workflow scan the SBOMs listed in

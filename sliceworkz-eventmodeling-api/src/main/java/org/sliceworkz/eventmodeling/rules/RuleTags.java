@@ -153,6 +153,7 @@ public final class RuleTags {
 	public static Tags ofFollowUps ( List<RuleFollowUp> followUps ) {
 		Set<Tag> tags = new HashSet<>();
 		for ( RuleFollowUp followUp: followUps ) {
+			// nosemgrep: no-string-eqeq -- RuleFollowUp.Kind is an enum, compared by identity
 			String key = ( followUp.kind() == RuleFollowUp.Kind.JUSTIFIED ) ? JUSTIFIED : ENFORCED;
 			tags.add(Tag.of(key, link(followUp.rule(), followUp.event())));
 		}

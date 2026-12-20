@@ -112,7 +112,22 @@ public interface CommandContext<CONSUMED_EVENT_TYPE, PRODUCED_EVENT_TYPE> {
 	 *                negative by 20.00"), where the rule's statement is general; used only when violated
 	 * @return the check, to decide on who may override it
 	 */
-	RuleCheck check ( BusinessRule rule, boolean violated, String message );
+	default RuleCheck check ( BusinessRule rule, boolean violated, String message ) {
+		return check(rule, violated, ( message == null || message.isBlank() ) ? null : new BusinessMessage(null, null, message));
+	}
+
+	/**
+	 * Checks a business rule, saying what to tell the actor about the violation in a {@link BusinessMessage}: a
+	 * code a front end words in the actor's language, and the arguments that fill it in. A personal argument
+	 * is sealed where the violation is recorded on the events ({@link RuleViolation}), which needs shredding
+	 * on the context; see {@link BusinessMessage}. Everything else is as {@link #check(BusinessRule, boolean, String)}.
+	 *
+	 * @param rule the rule
+	 * @param violated whether the rule is violated by this execution
+	 * @param message what to tell the actor about this violation; {@code null} for the rule's statement
+	 * @return the check, to decide on who may override it
+	 */
+	RuleCheck check ( BusinessRule rule, boolean violated, BusinessMessage message );
 
 	/**
 	 * The violations this command goes ahead with — accepted overrides, deferred enforcements, guidelines not

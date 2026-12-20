@@ -201,7 +201,7 @@ public class BusinessRuleEnforcementTest extends AbstractMockDomainTest {
 	void aPreAuthorizedOverrideNeedsTheRequestAndTheAuthorization ( ) {
 		Mock domain = domain();
 		BiConsumer<CommandContext<MockDomainEvent, MockDomainEvent>, RuledCommand> authorized =
-				(context, command) -> context.check(PRE_AUTHORIZED, true, "over the limit").overridableWhen(true, null);
+				(context, command) -> context.check(PRE_AUTHORIZED, true, "over the limit").overridableWhen(true, (String) null);
 
 		RuleViolationException unrequested = assertThrows(RuleViolationException.class,
 				() -> domain.execute(new RuledCommand(Overrides.none(), authorized)));

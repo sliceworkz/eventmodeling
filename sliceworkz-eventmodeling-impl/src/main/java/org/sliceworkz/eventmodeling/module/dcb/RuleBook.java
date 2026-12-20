@@ -20,6 +20,7 @@ package org.sliceworkz.eventmodeling.module.dcb;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
 import org.sliceworkz.eventmodeling.rules.BusinessRule;
 import org.sliceworkz.eventmodeling.rules.EnforcementLevel;
 import org.sliceworkz.eventmodeling.rules.Evaluation;
@@ -44,6 +45,9 @@ import org.sliceworkz.eventmodeling.rules.RuleViolation;
  */
 final class RuleBook {
 
+	/** Why nobody may override a pre-authorized rule the command took no decision on. */
+	static final BusinessMessage NO_PRE_AUTHORIZATION = BusinessMessage.of("no-pre-authorization", "no pre-authorization to override this rule");
+
 	private final Overrides overrides;
 	private final List<Check> checks = new ArrayList<>();
 	private boolean violationsRead;
@@ -52,12 +56,14 @@ final class RuleBook {
 		this.overrides = ( overrides == null ) ? Overrides.none() : overrides;
 	}
 
-	RuleCheck check ( BusinessRule rule, boolean violated, String message ) {
+	RuleCheck check ( BusinessRule rule, boolean violated, BusinessMessage message ) {
 		if ( rule == null ) {
 			throw new IllegalArgumentException("check(...) needs the business rule it checks");
 		}
 		refuseAfterViolationsWereRead("check business rule '%s'".formatted(rule.id()));
-		Check check = new Check(rule, violated, ( message == null || message.isBlank() ) ? rule.statement() : message);
+		// a check that says nothing of its own says the rule's statement, which a front end words by the rule's id
+		boolean silent = message == null || ( message.code() == null && message.fallback().isBlank() );
+		Check check = new Check(rule, violated, silent ? new BusinessMessage(null, null, rule.statement()) : message);
 		checks.add(check);
 		return check;
 	}
@@ -105,7 +111,7 @@ final class RuleBook {
 				// nobody. The two other override levels are open to anyone who asks, unless the command narrowed them.
 				boolean authorized = ( check.authorized != null ) ? check.authorized : level != EnforcementLevel.PRE_AUTHORIZED_OVERRIDE;
 				if ( !authorized ) {
-					String whyNot = ( check.whyNot != null ) ? check.whyNot : "no pre-authorization to override this rule";
+					BusinessMessage whyNot = ( check.whyNot != null ) ? check.whyNot : NO_PRE_AUTHORIZATION;
 					yield judgement(check, Verdict.BLOCKS, whyNot, null);
 				}
 				boolean accepted = request != null && ( !level.requiresExplanation() || request.hasExplanation() );
@@ -116,9 +122,12 @@ final class RuleBook {
 		};
 	}
 
-	private static RuleJudgement judgement ( Check check, Verdict verdict, String reason, String explanation ) {
+	private static RuleJudgement judgement ( Check check, Verdict verdict, BusinessMessage reason, String explanation ) {
 		BusinessRule rule = check.rule;
-		return new RuleJudgement(rule.id(), rule.statement(), rule.enforcementLevel(), check.message, verdict, reason, explanation);
+		return new RuleJudgement(rule.id(), rule.statement(), rule.enforcementLevel(), check.message.text(), verdict,
+				( reason == null ) ? null : reason.text(), explanation,
+				// plain text is judged as it always was: a message only where there is more to it than its text
+				BusinessMessage.structuredOrNull(check.message), BusinessMessage.structuredOrNull(reason));
 	}
 
 	private void refuseAfterViolationsWereRead ( String what ) {
@@ -132,27 +141,28 @@ final class RuleBook {
 
 		private final BusinessRule rule;
 		private final boolean violated;
-		private final String message;
+		private final BusinessMessage message;
 		private Boolean authorized;
-		private String whyNot;
+		private BusinessMessage whyNot;
 
-		Check ( BusinessRule rule, boolean violated, String message ) {
+		Check ( BusinessRule rule, boolean violated, BusinessMessage message ) {
 			this.rule = rule;
 			this.violated = violated;
 			this.message = message;
 		}
 
 		@Override
-		public RuleCheck overridableWhen ( boolean authorized, String whyNot ) {
+		public RuleCheck overridableWhen ( boolean authorized, BusinessMessage whyNot ) {
 			refuseAfterViolationsWereRead("decide who may override business rule '%s'".formatted(rule.id()));
 			if ( this.authorized != null ) {
 				throw new IllegalStateException("who may override business rule '%s' was already decided for this check".formatted(rule.id()));
 			}
-			if ( !authorized && ( whyNot == null || whyNot.isBlank() ) ) {
+			boolean noReason = whyNot == null || ( whyNot.code() == null && whyNot.fallback().isBlank() );
+			if ( !authorized && noReason ) {
 				throw new IllegalArgumentException("overridableWhen(false, ...) on business rule '%s' needs a reason to tell the actor".formatted(rule.id()));
 			}
 			this.authorized = authorized;
-			this.whyNot = ( whyNot == null || whyNot.isBlank() ) ? null : whyNot;
+			this.whyNot = noReason ? null : whyNot;
 			return this;
 		}
 

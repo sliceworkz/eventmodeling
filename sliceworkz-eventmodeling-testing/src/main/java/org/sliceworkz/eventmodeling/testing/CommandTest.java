@@ -104,6 +104,13 @@ public abstract class CommandTest<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_
 		/** Asserts the command rejected the request with {@code expectedMessage} as the rule's reason. */
 		void businessError ( String expectedMessage );
 
+		/**
+		 * Asserts the command rejected the request with {@code expected}: the {@link
+		 * org.sliceworkz.eventmodeling.commands.BusinessMessage} a front end words in the person's language,
+		 * its code, arguments and fallback compared as a whole.
+		 */
+		void businessError ( org.sliceworkz.eventmodeling.commands.BusinessMessage expected );
+
 		void noEvents ( );
 
 		/**
@@ -289,6 +296,11 @@ public abstract class CommandTest<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_
 		@Override
 		public void businessError ( String expectedMessage ) {
 			error.assertTypeAndMessage(BusinessException.class, expectedMessage);
+		}
+
+		@Override
+		public void businessError ( org.sliceworkz.eventmodeling.commands.BusinessMessage expected ) {
+			error.assertBusinessMessage(expected);
 		}
 
 		@Override

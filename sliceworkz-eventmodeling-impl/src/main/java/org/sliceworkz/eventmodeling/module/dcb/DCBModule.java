@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sliceworkz.eventmodeling.boundedcontext.LifecycleCapability;
 import org.sliceworkz.eventmodeling.commands.BusinessException;
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
 import org.sliceworkz.eventmodeling.commands.Command;
 import org.sliceworkz.eventmodeling.commands.CommandExecutionResult;
 import org.sliceworkz.eventmodeling.commands.CommandWithResult;
@@ -121,7 +122,7 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 				throw ole;
 			} catch ( BusinessException rejection ) {
 				emitCommandRejected(commandContext, commandName, commandClass, start, rejection);
-				scope.completed(new Outcome.Rejected(rejection.getMessage()));
+				scope.completed(new Outcome.Rejected(rejection.messageWithoutPersonalData()));
 				throw rejection;
 			} catch ( RuntimeException e ) {
 				emitCommandFailed(commandContext, commandName, commandClass, start, e);
@@ -157,7 +158,7 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 				throw ole;
 			} catch ( BusinessException rejection ) {
 				emitCommandRejected(commandContext, commandName, command.getClass(), start, rejection);
-				scope.completed(new Outcome.Rejected(rejection.getMessage()));
+				scope.completed(new Outcome.Rejected(rejection.messageWithoutPersonalData()));
 				throw rejection;
 			} catch ( RuntimeException e ) {
 				emitCommandFailed(commandContext, commandName, command.getClass(), start, e);
@@ -200,7 +201,7 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 					commandContext.getCommandResult();
 					evaluation = commandContext.ruleBook().evaluation();
 				} catch ( BusinessException rejection ) {
-					evaluation = Evaluation.rejected(rejection.getMessage(), commandContext.ruleBook().judgements());
+					evaluation = Evaluation.rejected(rejection.businessMessage(), commandContext.ruleBook().judgements());
 				}
 				scope.completed(new Outcome.Evaluated(evaluation.outcome(), evaluation.judgements().size()));
 				return evaluation;
@@ -298,14 +299,16 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 	 * model's {@code when}) falls through to {@link #emitCommandFailed}, deliberately.
 	 */
 	private void emitCommandRejected ( DCBCommandContextImpl<?,?> commandContext, String commandName, Class<?> commandClass, long start, BusinessException rejection ) {
-		String reason = rejection.getMessage();
+		// the monitoring record is kept where nothing can be erased, so it says why without personal data
+		String reason = rejection.messageWithoutPersonalData();
 		// a rejection on the command's business rules carries the kernel's judgement of every violated rule,
 		// so an observer sees which rule stopped whom without parsing the reason
 		List<RuleJudgement> judgements = ( rejection instanceof RuleViolationException violation )
-				? violation.evaluation().judgements()
+				? violation.evaluation().withoutPersonalData().judgements()
 				: List.of();
+		BusinessMessage message = ( rejection instanceof RuleViolationException ) ? null : BusinessMessage.structuredOrNull(rejection.businessMessage().withoutPersonalData());
 		emitOutcome(commandContext, commandClass, start, (metrics, slice) ->
-			new BoundedContextEvent.CommandRejected(boundedContext, commandName, reason, metrics, slice, judgements));
+			new BoundedContextEvent.CommandRejected(boundedContext, commandName, reason, metrics, slice, judgements, message));
 	}
 
 	private void emitCommandFailed ( DCBCommandContextImpl<?,?> commandContext, String commandName, Class<?> commandClass, long start, Throwable failure ) {

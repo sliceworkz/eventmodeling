@@ -17,6 +17,8 @@
  */
 package org.sliceworkz.eventmodeling.rules;
 
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
+
 /**
  * What a command gets back from checking a {@link BusinessRule}: the handle on which it takes its own
  * decision about who may override a violation.
@@ -62,7 +64,19 @@ public interface RuleCheck {
 	 *               checkbox; required, since "you may not" alone helps nobody
 	 * @return this check
 	 */
-	RuleCheck overridableWhen ( boolean authorized, String whyNot );
+	default RuleCheck overridableWhen ( boolean authorized, String whyNot ) {
+		return overridableWhen(authorized, ( whyNot == null || whyNot.isBlank() ) ? null : new BusinessMessage(null, null, whyNot));
+	}
+
+	/**
+	 * Decides whether the actor executing the command may override this violation, saying why not in a
+	 * {@link BusinessMessage} a front end words in the actor's language.
+	 *
+	 * @param authorized whether the actor may override
+	 * @param whyNot what to tell an actor who may not; required when {@code authorized} is {@code false}
+	 * @return this check
+	 */
+	RuleCheck overridableWhen ( boolean authorized, BusinessMessage whyNot );
 
 	/**
 	 * @return whether the rule was violated at all

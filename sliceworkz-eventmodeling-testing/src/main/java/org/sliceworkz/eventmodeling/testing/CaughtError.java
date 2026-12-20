@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Objects;
 
+import org.sliceworkz.eventmodeling.commands.BusinessException;
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
+
 /**
  * What the harness caught while running the thing under test, or the absence of it, plus the
  * assertions the published test bases make about it. One copy, used by {@code CommandTest},
@@ -118,6 +121,18 @@ final class CaughtError {
 		if ( !Objects.equals(actualMessage, expectedMessage) ) {
 			fail("%s message was %s, expected %s — thrown: %s".formatted(expectedType.getSimpleName(),
 					quoted(actualMessage), quoted(expectedMessage), chain()), thrown);
+		}
+	}
+
+	/**
+	 * Asserts the throwable that came out of the execution is a {@link BusinessException} saying
+	 * {@code expected}: its code, its arguments and its fallback, as a front end receives them.
+	 */
+	void assertBusinessMessage ( BusinessMessage expected ) {
+		assertType(BusinessException.class);
+		BusinessMessage actual = ( (BusinessException) thrown ).businessMessage();
+		if ( !Objects.equals(actual, expected) ) {
+			fail("BusinessException said %s, expected %s — thrown: %s".formatted(actual, expected, chain()), thrown);
 		}
 	}
 

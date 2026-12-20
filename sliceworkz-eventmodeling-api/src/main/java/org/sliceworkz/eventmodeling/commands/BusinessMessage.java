@@ -234,6 +234,14 @@ public record BusinessMessage ( String code, Map<String, Argument> arguments, St
 		return with(name, Argument.list(items));
 	}
 
+	/** The values an enumeration offers, shown as a list of their labels: what a field must be one of. */
+	public BusinessMessage choices ( String name, Enum<?>... values ) {
+		if ( values == null ) {
+			throw new IllegalArgumentException("a business message argument (choices) needs a value");
+		}
+		return list(name, java.util.Arrays.stream(values).map(Argument::choice).toList());
+	}
+
 	/** A message of its own inside this one, worded by its own code. */
 	public BusinessMessage message ( String name, BusinessMessage message ) {
 		return with(name, Argument.message(message));

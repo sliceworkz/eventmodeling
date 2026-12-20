@@ -73,6 +73,13 @@ public class BusinessMessageTest {
 	}
 
 	@Test
+	void theChoicesOfAnEnumerationAreAListOfItsValues ( ) {
+		BusinessMessage message = BusinessMessage.of("one-of", "{field} must be one of {choices}").field("field", "kind").choices("choices", Kind.values());
+		assertEquals(new Argument.Items(java.util.Arrays.stream(Kind.values()).map(Argument::choice).toList()), message.arguments().get("choices"));
+		assertTrue(message.text().endsWith(String.join(", ", java.util.Arrays.stream(Kind.values()).map(Enum::name).toList())));
+	}
+
+	@Test
 	void aPlaceholderNoArgumentFillsShowsWhereItWasForgotten ( ) {
 		assertEquals("from {from}", BusinessMessage.of("missing", "from {from}").text());
 	}

@@ -425,7 +425,8 @@ BusinessException.whenMissing(description, "description");          // the one g
   Name it once and keep it, like a rule id. A rule's **statement** needs no code: the rule's id names it.
 - **The arguments are typed so the front end formats them**, and the server never does: a `date` the
   person's way, a `moment` in their time zone, a `count` that also picks the plural, `money`, a `choice`
-  (an enumeration value, shown as its label), a `field` (an input, shown as its label), a `list`, plain
+  (an enumeration value, shown as its label; `choices(name, Kind.values())` lists what a field must be one
+  of), a `field` (an input, shown as its label), a `list`, plain
   `text`, `personal` data, and a `message` of its own: a part worded by its own code, such as each item of
   a list ("a company car of {driver} from {from}"), since the word order of a part differs per language. Dates, moments and amounts travel as ISO strings, so every JSON mapper
   hands them over the same way.

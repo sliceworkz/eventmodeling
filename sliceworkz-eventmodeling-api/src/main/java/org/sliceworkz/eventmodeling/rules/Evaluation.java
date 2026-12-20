@@ -22,6 +22,8 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Optional;
 
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
+
 /**
  * What a command would do if it were executed now, and why: the answer to
  * {@link org.sliceworkz.eventmodeling.commands.CommandEvaluationCapability#evaluate evaluating} a command,
@@ -38,11 +40,21 @@ import java.util.Optional;
  *                  {@link Outcome#REJECTED}; {@code null} otherwise
  * @param judgements one judgement per violated rule, in the order the command checked them — including the
  *                   ones checked before a rejection
+ * @param rejectionMessage {@code rejection} as a front end words it: the {@link BusinessMessage} of the
+ *                         {@code BusinessException}; {@code null} when there is no rejection, and on an
+ *                         evaluation made before the component existed
  */
-public record Evaluation ( Outcome outcome, String rejection, List<RuleJudgement> judgements ) implements Serializable {
+public record Evaluation ( Outcome outcome, String rejection, List<RuleJudgement> judgements, BusinessMessage rejectionMessage ) implements Serializable {
 
 	@Serial
 	private static final long serialVersionUID = 1L;
+
+	/**
+	 * An evaluation whose rejection, if any, is plain text, for nobody to translate.
+	 */
+	public Evaluation ( Outcome outcome, String rejection, List<RuleJudgement> judgements ) {
+		this(outcome, rejection, judgements, null);
+	}
 
 	/**
 	 * The overall answer of an evaluation, worst first.
@@ -105,6 +117,28 @@ public record Evaluation ( Outcome outcome, String rejection, List<RuleJudgement
 	 */
 	public static Evaluation rejected ( String rejection, List<RuleJudgement> judgements ) {
 		return new Evaluation(Outcome.REJECTED, rejection, judgements);
+	}
+
+	/**
+	 * The evaluation of a command that threw a {@code BusinessException}, with the message it said why in.
+	 *
+	 * @param rejection the exception's message
+	 * @param judgements the judgements of the rules checked before it was thrown
+	 * @return the evaluation, {@link Outcome#REJECTED}
+	 */
+	public static Evaluation rejected ( BusinessMessage rejection, List<RuleJudgement> judgements ) {
+		return new Evaluation(Outcome.REJECTED, rejection.text(), judgements, BusinessMessage.structuredOrNull(rejection));
+	}
+
+	/**
+	 * The evaluation as it may be kept where nothing can be erased: the personal data its messages hold left out.
+	 *
+	 * @return the evaluation without personal data in its messages
+	 */
+	public Evaluation withoutPersonalData ( ) {
+		BusinessMessage message = ( rejectionMessage == null ) ? null : rejectionMessage.withoutPersonalData();
+		return new Evaluation(outcome, ( message == null ) ? rejection : message.text(),
+				judgements.stream().map(RuleJudgement::withoutPersonalData).toList(), message);
 	}
 
 	/**

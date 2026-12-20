@@ -159,8 +159,8 @@ public final class Reaction {
 		} catch ( BusinessException rejected ) {
 			if ( onRejection == PolicyRejectionHandling.SKIP ) {
 				LOGGER.info("policy {}: {} rejected for {} ({}) - skipping it, as registered",
-						policyName, commandName, event.reference(), rejected.getMessage());
-				return new Outcome.ReactionRejected(commandName, rejected.getMessage());
+						policyName, commandName, event.reference(), rejected.messageWithoutPersonalData());
+				return new Outcome.ReactionRejected(commandName, rejected.messageWithoutPersonalData());
 			}
 			throw rejected;
 		}

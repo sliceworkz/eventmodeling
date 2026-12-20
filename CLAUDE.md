@@ -867,6 +867,50 @@ framework half lives in `org.sliceworkz.eventmodeling.rules` (api) and `RuleBook
   `BusinessRuleAuditTrailTest` the follow-up link, the judgements on a rejection and the announced
   rulebook, including through a monitoring stream and on events stored before they existed
 
+**What the domain tells a person is a `BusinessMessage`, which a front end words in the person's own
+language.** [BUSINESS-RULES.md](BUSINESS-RULES.md), section 12, is the user-facing guide; keep it in step
+via links. `BusinessMessage` (api, `commands`, beside `BusinessException`) is a `code` (a single token, wire
+format: what a front end looks its wording up by; `null` for a message nobody translates), `arguments`
+(typed, a sealed `Argument`: text, count, decimal, date, moment, money, choice, field, list, personal,
+sealed-personal, omitted) and an English `fallback` naming them in braces, which `text()` renders without a
+locale and which is the exception's message.
+- **Where it goes**: `new BusinessException(BusinessMessage)`, `BusinessException.when/because(..., BusinessMessage)`,
+  `whenMissing(value, field)` (the one generic `required` message, an argument of type `field`),
+  `CommandContext.check(rule, violated, BusinessMessage)` and `RuleCheck.overridableWhen(boolean, BusinessMessage)`.
+  Reported beside the text everywhere the text was: `RuleJudgement.businessMessage`/`reasonMessage`,
+  `RuleViolation.businessMessage`, `Evaluation.rejectionMessage`, `CommandRejected.businessMessage`. The
+  alternative — translating on the server from the request's language — loses because every context would
+  carry catalogs the front end already owns, and a violation stored in an event would be frozen in one
+  language, where a code and arguments render history in the reader's
+- **Plain text stays exactly as it was.** The `String` forms remain (the interface methods default to the
+  message forms), and a message without a code or arguments (`structured()` false) is reported as none:
+  `RuleBook`, `Evaluation.rejected`, `RuleViolation`'s constructor and `CommandRejected` all leave the
+  message `null` for it. That is what keeps `new RuleViolation(...)` assertions written before messages
+  existed equal to what the kernel records. Every record kept its earlier constructor. The one source
+  incompatibility is a literal `null` passed where both overloads apply (`overridableWhen(true, null)`),
+  which needs a cast
+- **Arguments travel as strings where JSON has no type** (ISO dates and moments, decimals and amounts as
+  written), so the client receives the same shape whichever JSON mapper the deployment uses; the server
+  never formats with a locale
+- **Personal data is sealed where it is stored and left out where it cannot be erased.** `personal(name,
+  value, DataSubject)` goes to the person who asked as it is; `RuleViolation`'s compact constructor
+  `sealed()`s the message (a `SealedPersonal` holding a `Shreddable<String>` under the subject) and the
+  recorded `message` is the text `withoutPersonalData()`; `CommandRejected`, the `Rejected` and
+  `ReactionRejected` observations and the policy log line use `messageWithoutPersonalData()` (an `Omitted`
+  naming only the subject). `opened()` turns a message read back from history into what a response carries.
+  `BusinessMessage.toString()` never prints personal data. The `Subject` record is the `DataSubject` in a
+  form Java serialization survives, since `RuleJudgement`/`Evaluation` ride in a serializable exception
+- **No codec is needed to register the events, only to store a personal argument.** The eventstore finds a
+  `Shreddable` statically through record components and type arguments, not through a sealed interface's
+  permits, so `List<RuleViolation>` in a payload declares none; a `SealedPersonal` appended without a codec
+  meets the eventstore's refusing serializer and the append fails, nothing stored. The alternative — a
+  `Shreddable` component on `RuleViolation` itself — loses because every context recording violations would
+  then need shredding configured, whether or not it ever stores personal data
+- `BusinessMessageTest` (api) pins rendering, validation, the three forms of personal data and the
+  serialization of a rejection; `BusinessMessageThroughABoundedContextTest` the caller's answer, the sealed
+  and erasable recorded violation, the monitoring record, `whyNot`, and a context without shredding;
+  `CommandTestErrorAssertionsTest` the harness's `businessError(BusinessMessage)`
+
 **How a read model is projected has to be said out loud.** `builder.readmodel(X.class)` and
 `builder.readmodel(instance)` register, but `build()` rejects either unless `.live()` /
 `.eventuallyConsistent()` (or `.snapshots(...)`, which implies live) was called, naming every offender
@@ -2733,7 +2777,8 @@ The suite builds on `sliceworkz-eventstore-testing`, the eventstore's published 
 **Base Classes:**
 - `org.sliceworkz.eventmodeling.mock.boundedcontext.AbstractBoundedContextTest` extends the eventstore's `AbstractEventStoreTest`, so it owns the storage lifecycle (fresh empty store per test) and the bounded-context release. Subclasses reach the store through `eventStorage()` and must not build one themselves. The release *terminates* the context rather than stopping it, because terminating is what closes the `EventStore` the context built and drains its processor threads — see "Shutdown — who closes what" below
 - Framework users extend the base test classes published in `sliceworkz-eventmodeling-testing` (`CommandTest`, `AggregateTest`, `LiveModelTest` — with `InboundLiveModelTest` and `OutboundLiveModelTest` for a read model over the inbound or outbound stream — `CachingReadModelTest`, `AutomationTest`, `PolicyTest`, `TranslatorTest`, `PublisherTest`, `DispatcherTest`, `SqlReadModelTest`)
-- `CommandTest` tests business rules with `as(actor)` (seeded events and the execution carry the actor),
+- `CommandTest` asserts a rejection's message with `businessError(BusinessMessage)` (code, arguments and
+  fallback as a whole), and tests business rules with `as(actor)` (seeded events and the execution carry the actor),
   `whenEvaluated(command).thenEvaluation()` (fails if anything was appended) and
   `then().rulesViolated()`, both handing out `EvaluationAssertions`
 - Use JUnit 5 (Jupiter)

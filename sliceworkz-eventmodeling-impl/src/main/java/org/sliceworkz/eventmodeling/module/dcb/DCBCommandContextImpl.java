@@ -397,7 +397,7 @@ public class DCBCommandContextImpl<CONSUMED_EVENT_TYPE, PRODUCED_EVENT_TYPE> imp
 	}
 
 	@Override
-	public RuleCheck check ( BusinessRule rule, boolean violated, String message ) {
+	public RuleCheck check ( BusinessRule rule, boolean violated, org.sliceworkz.eventmodeling.commands.BusinessMessage message ) {
 		return ruleBook.check(rule, violated, message);
 	}
 

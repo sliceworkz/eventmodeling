@@ -106,6 +106,24 @@ public class CommandTestErrorAssertionsTest extends CommandTest<MockDomainEvent,
 			.businessError();
 	}
 
+	@Test
+	void aBusinessRejectionIsAssertableByTheMessageAFrontEndWordsIt ( ) {
+		org.sliceworkz.eventmodeling.commands.BusinessMessage expected =
+				org.sliceworkz.eventmodeling.commands.BusinessMessage.of("insufficient-balance", "the balance is {balance} short").count("balance", 20);
+
+		given()
+			.when(new ThrowingCommand(new BusinessException(expected)))
+			.then()
+			.businessError(expected);
+
+		var result = given()
+			.when(new ThrowingCommand(new BusinessException(expected.count("balance", 30))))
+			.then();
+		AssertionFailedError failure = assertThrows(AssertionFailedError.class, () -> result.businessError(expected));
+		assertTrue(failure.getMessage().contains("insufficient-balance"), "the failure should name what was said, was: " + failure.getMessage());
+		result.businessError("the balance is 30 short");
+	}
+
 	/**
 	 * The distinction the type assertion exists for: the same rule thrown as an
 	 * {@code IllegalStateException} is a bug by the framework's taxonomy, and the message-only

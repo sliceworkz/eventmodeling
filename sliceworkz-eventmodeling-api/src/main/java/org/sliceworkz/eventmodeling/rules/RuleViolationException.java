@@ -56,6 +56,14 @@ public class RuleViolationException extends BusinessException {
 	/**
 	 * @return the evaluation of the rejected execution: every violated rule and its judgement
 	 */
+	/**
+	 * The message without the personal data the judgements' messages hold, for whatever keeps it.
+	 */
+	@Override
+	public String messageWithoutPersonalData ( ) {
+		return messageOf(evaluation.withoutPersonalData());
+	}
+
 	public Evaluation evaluation ( ) {
 		return evaluation;
 	}

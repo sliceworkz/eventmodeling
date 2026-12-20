@@ -89,6 +89,14 @@ selects by the missing tag, and a later decision that should have conflicted is 
 If the check needs a value object anyway, step 1 already did the work — a constructor taking
 `EmailAddress` instead of `String` cannot receive a malformed email.
 
+**Say why in a form a front end can word.** A rejection is shown to a person in their own language, so
+give it a `BusinessMessage` — a code, typed arguments, an English fallback — rather than text written
+in one language: `BusinessException.when(closed, BusinessMessage.of("period-closed", "Period {month} is
+closed").text("month", month))`. An input left out is always the same message,
+`BusinessException.whenMissing(value, "field")`, which a front end words once with the field's label.
+[BUSINESS-RULES.md](BUSINESS-RULES.md), section 12, has the details and what happens to personal data
+in a message.
+
 ## 3. Business rules — decide on a decision model, let the append re-check
 
 ```java

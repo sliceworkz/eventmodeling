@@ -21,6 +21,8 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Optional;
 
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -44,13 +46,38 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param reason why an override is not possible for this actor — set when the level allows overrides but
  *               the command's {@link RuleCheck#overridableWhen} decision said no; {@code null} otherwise
  * @param explanation the explanation that came with an accepted override, if any
+ * @param businessMessage {@code message} as a front end words it: its code and arguments; {@code null} on a
+ *                        judgement made before the component existed
+ * @param reasonMessage {@code reason} as a front end words it; {@code null} when there is no reason, and on
+ *                      a judgement made before the component existed
  */
 @JsonIgnoreProperties(ignoreUnknown = true)	// the two derived properties above, on the way back in
 public record RuleJudgement ( String rule, String statement, EnforcementLevel enforcementLevel, String message,
-		Verdict verdict, String reason, String explanation ) implements Serializable {
+		Verdict verdict, String reason, String explanation, BusinessMessage businessMessage, BusinessMessage reasonMessage ) implements Serializable {
 
 	@Serial
 	private static final long serialVersionUID = 1L;
+
+	/**
+	 * A judgement whose message and reason are plain text, for nobody to translate.
+	 */
+	public RuleJudgement ( String rule, String statement, EnforcementLevel enforcementLevel, String message,
+			Verdict verdict, String reason, String explanation ) {
+		this(rule, statement, enforcementLevel, message, verdict, reason, explanation, null, null);
+	}
+
+	/**
+	 * The judgement as it may be kept where nothing can be erased — the monitoring record of a rejection:
+	 * the personal data its messages hold left out. The explanation stays, being the actor's own words.
+	 *
+	 * @return the judgement without personal data in its messages
+	 */
+	public RuleJudgement withoutPersonalData ( ) {
+		BusinessMessage message = ( businessMessage == null ) ? null : businessMessage.withoutPersonalData();
+		BusinessMessage why = ( reasonMessage == null ) ? null : reasonMessage.withoutPersonalData();
+		return new RuleJudgement(rule, statement, enforcementLevel, ( message == null ) ? this.message : message.text(),
+				verdict, ( why == null ) ? reason : why.text(), explanation, message, why);
+	}
 
 	/**
 	 * What a violation means for the command execution.
@@ -136,7 +163,9 @@ public record RuleJudgement ( String rule, String statement, EnforcementLevel en
 			case DEFERRED -> RuleViolation.Disposition.ENFORCEMENT_DEFERRED;
 			case ADVISED -> RuleViolation.Disposition.GUIDELINE_NOT_FOLLOWED;
 		};
-		return disposition == null ? Optional.empty() : Optional.of(new RuleViolation(rule, enforcementLevel, disposition, message, explanation));
+		return disposition == null ? Optional.empty() : Optional.of(new RuleViolation(rule, enforcementLevel, disposition,
+				// stored with the events: its text without personal data, and the personal data sealed in the message
+				( businessMessage == null ) ? message : businessMessage.withoutPersonalData().text(), explanation, businessMessage));
 	}
 
 	/**

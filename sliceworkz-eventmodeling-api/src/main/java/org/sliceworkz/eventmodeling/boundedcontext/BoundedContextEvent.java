@@ -294,12 +294,29 @@ public sealed interface BoundedContextEvent {
 	 * reads to see who tried to go past a rule, without parsing {@code reason}. Empty for a rejection the
 	 * command threw itself, and on an event stored before the component existed. Explanations are in it only
 	 * where the actor gave one, which is free text: a listener persisting these events stores it.
+	 * <p>
+	 * {@code businessMessage} is {@code reason} as a front end words it, the code and arguments of the
+	 * {@link org.sliceworkz.eventmodeling.commands.BusinessMessage} the command was rejected with; {@code null}
+	 * for a rejection on the rules (the judgements carry theirs) and on an event stored before the component
+	 * existed. This event is kept where nothing can be erased, so the kernel reports {@code reason},
+	 * {@code businessMessage} and the judgements' messages without their personal data: a personal argument
+	 * is {@linkplain org.sliceworkz.eventmodeling.commands.BusinessMessage.Argument.Omitted omitted}, naming
+	 * only its subject.
 	 */
 	record CommandRejected ( String boundedContext, String command, String reason, Metrics metrics, FeatureSlice slice,
-			@JsonSetter(nulls = Nulls.AS_EMPTY) List<RuleJudgement> ruleJudgements ) implements BoundedContextEvent {
+			@JsonSetter(nulls = Nulls.AS_EMPTY) List<RuleJudgement> ruleJudgements,
+			org.sliceworkz.eventmodeling.commands.BusinessMessage businessMessage ) implements BoundedContextEvent {
 
 		public CommandRejected {
 			ruleJudgements = ( ruleJudgements == null ) ? List.of() : List.copyOf(ruleJudgements);
+		}
+
+		/**
+		 * A rejection whose reason is plain text.
+		 */
+		public CommandRejected ( String boundedContext, String command, String reason, Metrics metrics, FeatureSlice slice,
+				List<RuleJudgement> ruleJudgements ) {
+			this(boundedContext, command, reason, metrics, slice, ruleJudgements, null);
 		}
 
 		/**
@@ -307,7 +324,7 @@ public sealed interface BoundedContextEvent {
 		 * {@link org.sliceworkz.eventmodeling.commands.BusinessException} of its own.
 		 */
 		public CommandRejected ( String boundedContext, String command, String reason, Metrics metrics, FeatureSlice slice ) {
-			this(boundedContext, command, reason, metrics, slice, List.of());
+			this(boundedContext, command, reason, metrics, slice, List.of(), null);
 		}
 	}
 

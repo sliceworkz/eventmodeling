@@ -17,6 +17,8 @@
  */
 package org.sliceworkz.eventmodeling.rules;
 
+import org.sliceworkz.eventmodeling.commands.BusinessMessage;
+
 /**
  * A violation of a {@link BusinessRule} that the command was allowed to go ahead with, as it is
  * <strong>recorded in the payload of the events the command raises</strong> — the audit of who made which
@@ -46,8 +48,26 @@ package org.sliceworkz.eventmodeling.rules;
  * @param disposition what became of the violation
  * @param message what the command said about this particular violation
  * @param explanation the actor's explanation, when an override came with one
+ * @param businessMessage {@code message} as a front end words it: its code and arguments, any personal
+ *                        argument {@linkplain BusinessMessage#sealed() sealed} under its subject (which needs
+ *                        shredding on the context storing the event); {@code message} itself then holds the
+ *                        text without the personal data. {@link BusinessMessage#opened()} turns it into what a
+ *                        response carries. {@code null} for a violation recorded with plain text, and on one
+ *                        recorded before the component existed
  */
-public record RuleViolation ( String rule, EnforcementLevel enforcementLevel, Disposition disposition, String message, String explanation ) {
+public record RuleViolation ( String rule, EnforcementLevel enforcementLevel, Disposition disposition, String message, String explanation,
+		BusinessMessage businessMessage ) {
+
+	public RuleViolation {
+		businessMessage = ( businessMessage == null || !businessMessage.structured() ) ? null : businessMessage.sealed();
+	}
+
+	/**
+	 * A violation recorded with plain text, for nobody to translate.
+	 */
+	public RuleViolation ( String rule, EnforcementLevel enforcementLevel, Disposition disposition, String message, String explanation ) {
+		this(rule, enforcementLevel, disposition, message, explanation, null);
+	}
 
 	/**
 	 * What became of a violation that did not block.

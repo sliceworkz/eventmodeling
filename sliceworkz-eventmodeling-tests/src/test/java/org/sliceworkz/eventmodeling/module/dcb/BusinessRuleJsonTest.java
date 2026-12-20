@@ -50,7 +50,7 @@ public class BusinessRuleJsonTest {
 		RuleViolation violation = new RuleViolation("no-overdraft", EnforcementLevel.PRE_AUTHORIZED_OVERRIDE, Disposition.OVERRIDDEN, "negative", null);
 
 		JsonNode json = mapper.readTree(mapper.writeValueAsString(violation));
-		assertEquals(List.of("rule", "enforcementLevel", "disposition", "message", "explanation"), fieldNames(json));
+		assertEquals(List.of("rule", "enforcementLevel", "disposition", "message", "explanation", "businessMessage"), fieldNames(json));
 		assertEquals(violation, mapper.readValue(mapper.writeValueAsString(violation), RuleViolation.class));
 	}
 

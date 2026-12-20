@@ -400,6 +400,77 @@ given()...
 
 ---
 
+## 12. Messages a front end words in the person's language
+
+What a command tells the person — the message of a violated rule, why they may not override it, why a
+request makes no sense — reaches a front end as text. Text written in the command is text in one
+language. A `BusinessMessage` says the same thing in a form the front end words itself: a **code**, the
+**arguments** that fill it in, typed, and an English **fallback**.
+
+```java
+context.check(NO_OVERDRAFT, balanceAfter.signum() < 0,
+        BusinessMessage.of("balance-would-become", "The balance would become {balance}")
+            .money("balance", balanceAfter, "EUR"))
+    .overridableWhen(exceptionsToday.mayGrantAnother(),
+        BusinessMessage.of("overdraft-exceptions-used", "You already made {count} overdraft exceptions today")
+            .count("count", exceptionsToday.count()));
+
+BusinessException.when(period.isPeriodClosed(),
+        BusinessMessage.of("period-closed", "Period {month} is closed").text("month", period.activeMonth().toString()));
+
+BusinessException.whenMissing(description, "description");          // the one generic "required"
+```
+
+- **The code is wire format**: a front end looks its wording up by it, in every language it speaks.
+  Name it once and keep it, like a rule id. A rule's **statement** needs no code: the rule's id names it.
+- **The arguments are typed so the front end formats them**, and the server never does: a `date` the
+  person's way, a `moment` in their time zone, a `count` that also picks the plural, `money`, a `choice`
+  (an enumeration value, shown as its label), a `field` (an input, shown as its label), a `list`, plain
+  `text`, and `personal` data. Dates, moments and amounts travel as ISO strings, so every JSON mapper
+  hands them over the same way.
+- **The fallback is English**, naming its arguments in braces. `text()` renders it without a locale (ISO
+  dates, plain numbers): it is the exception's message, what a log line, an agent and a front end that
+  does not know the code read.
+- **`BusinessMessage.required(field)`** is the one message for every input left out
+  (`BusinessException.whenMissing(value, field)` throws it): a front end words "is required" once, with
+  the input's label, rather than once per field.
+- **Plain text stays plain.** `check(rule, violated, "text")`, `overridableWhen(authorized, "text")` and
+  `new BusinessException("text")` work as they always did, and are reported exactly as before: a judgement,
+  a recorded violation and an evaluation carry a `businessMessage` only for a message with a code or
+  arguments. Code written before messages existed, and the tests asserting what it records, see no
+  difference.
+
+Where the framework reports a message, it reports both: the text where it always did (`message`,
+`reason`, `rejection`) and the message beside it (`businessMessage`, `reasonMessage`,
+`rejectionMessage`), so a front end that does not know the code still has the text.
+
+### Personal data in a message
+
+An argument that is personal data is declared so, with the data subject it is about:
+
+```java
+BusinessMessage.of("still-in-use", "The vehicle is still used by {driver}")
+    .personal("driver", driver.displayName(), DataSubject.of("driver", driverId.value()));
+```
+
+Where it goes decides what happens to it:
+
+| where | the personal argument |
+|---|---|
+| the response to the person who asked (a preview, a `422`, a `400`) | as it is: a response is transient |
+| a `RuleViolation` recorded on the events the command raises | **sealed** as a `Shreddable` under its subject, so erasing the person makes it unreadable; the violation's `message` is the text without it |
+| the monitoring record (`CommandRejected`), an observation, a log line | **left out**: `omitted`, naming only its subject |
+
+Sealing needs shredding on the context, as every `Shreddable` does. A context without it refuses to
+append a violation holding a personal argument rather than store it in the clear; every other message is
+stored as before, and registering the events needs nothing either. Read back from history,
+`businessMessage().opened()` gives what a response carries: the value while it can be read, `omitted`
+once the subject is erased. An application storing a message in an event of its own stores
+`message.sealed()`.
+
+An override's **explanation** is the actor's own words, free text no argument can hold: it is recorded as
+it was given.
+
 ## Shapes to avoid
 
 **Throwing a `BusinessException` for a behavioral rule.** It stops at the first violation, cannot be
@@ -460,3 +531,5 @@ as they are then.
 | Follow-up | todo list or read model on `RuleTags` | justification, deferred enforcement |
 | Settling a follow-up | `context.justifies(...)` / `context.enforces(...)` | `x-rule-justified` / `x-rule-enforced` link tag, `RuleFollowUp` for the payload |
 | Rulebook | `builder.businessRules(...)` | announced on `BoundedContextStarting` |
+| Message a front end words | `BusinessMessage.of(code, fallback)` with typed arguments, to `check`, `overridableWhen` or a `BusinessException` | `businessMessage` beside the text; personal arguments sealed in events, left out of monitoring |
+| Input left out | `BusinessException.whenMissing(value, field)` | the one generic `required` message |

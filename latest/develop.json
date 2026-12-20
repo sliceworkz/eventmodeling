@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-19T07:57:51+01:00",
+  "runAt": "2026-12-20T08:05:31+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "b49b2d5060cb64b4eba34245b6353621b925bf4e",
+  "commit": "bfa761d9762d7f32fc6d759171595d76b5ed85d8",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50457094492",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50594462860",
   "dryRun": false,
   "projectVersion": "0.14.0-SNAPSHOT",
   "policy": {
@@ -427,14 +427,42 @@
       "group": null,
       "level": "patch",
       "target": "4.4.1",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-19T07:21:04+00:00",
-      "reason": "cooldown"
+      "action": "merge",
+      "batch": "auto",
+      "published": "2026-12-18",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
+  "batches": [
+    {
+      "key": "auto",
+      "branch": "deps/develop/auto",
+      "action": "merge",
+      "level": "merge",
+      "transitive": false,
+      "commit": "34eb4c81d74030e6c4076b896ad321e015a318a7",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 323,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "awaitility.version",
+          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+          "level": "patch",
+          "from": "4.4.0",
+          "to": "4.4.1",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": [],
+      "mergedAt": "2026-12-20T07:12:19Z"
+    }
+  ],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-19T07:00:02+00:00",
+  "pullRequestsReadAt": "2026-12-20T07:12:47+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -442,8 +470,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-18T06:20:06Z",
-    "sbomOrigin": "ci-artifact (run 50408523951)",
+    "dbBuilt": "2026-12-19T06:18:18Z",
+    "sbomOrigin": "ci-artifact (run 50478786737)",
     "sboms": [
       "library",
       "test-kit"

@@ -1,0 +1,7 @@
+## repository-prefixes/2.0
+#
+# Remote repository filtering (Maven 3.9+, enabled in .mvn/maven.config): only artifacts under these paths are
+# asked of the repository with id "cloudrepo". Everything else (Jackson, Javalin, ...) goes straight to Maven
+# Central, without a 404 from CloudRepo first. A new Sliceworkz group id outside these prefixes goes here too.
+/com/sliceworkz
+/org/sliceworkz

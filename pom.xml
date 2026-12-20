@@ -85,6 +85,8 @@
 		ossrh strips repositories.
 	-->
 	<repositories>
+		<!-- Only artifacts under the prefixes in .mvn/rrf/prefixes-cloudrepo.txt are asked of cloudrepo
+		     (remote repository filtering, .mvn/maven.config); everything else goes straight to Maven Central. -->
 		<repository>
 			<name>Sliceworkz CloudRepo</name>
 			<id>cloudrepo</id>

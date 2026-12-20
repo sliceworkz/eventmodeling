@@ -5,7 +5,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 | Branch | Last run | Head | Critical | High | Medium | Low | Blocking | Released version | Open PRs | Unreleased updates | SBOMs |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-12-19T07:57:51+01:00 | `b49b2d5060` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 50408523951) |
-| [`release/0.13`](#release013) | 2026-12-20T07:08:07+01:00 | `0c9cffb07a` | 0 | 0 | 0 | 0 | 0 | v0.13.0: none critical/high | 1 | **2 since v0.13.0**, not ready | ci-artifact (run 50452905478) |
+| [`release/0.13`](#release013) | 2026-12-20T07:21:14+01:00 | `3c72dade0b` | 0 | 0 | 0 | 0 | 0 | v0.13.0: none critical/high | 0 | **3 since v0.13.0**, can be released | ci-artifact (run 50590011591) |
 
 ## develop
 
@@ -13,16 +13,18 @@ No critical or high findings on the branch head.
 
 ## release/0.13
 
-**2 dependency update(s) merged since v0.13.0 (2026-12-13), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
+**3 dependency update(s) merged since v0.13.0 (2026-12-13), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Not ready to release: 1 thing to settle first.**
+**Can be released: 3 dependency updates since v0.13.0.**
 
-- not ready: pipeline PR #322 is about to merge: release after it, so its updates are in
+Release it with [Release 2 · Tag](https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml) (*Run workflow*, branch `release/0.13`), or:
+
+```bash
+gh workflow run create-release-tag-and-bump.yaml --ref release/0.13 -R sliceworkz/eventmodeling
+```
 
 Automatic release: off (`release.automatic: never` in the policy).
 
 No critical or high findings in the released v0.13.0 (scanned from the SBOMs attached to it).
 
 No critical or high findings on the branch head.
-
-Pipeline PRs open: [#322](https://github.com/sliceworkz/eventmodeling/pull/322) (auto-merge, CI green)

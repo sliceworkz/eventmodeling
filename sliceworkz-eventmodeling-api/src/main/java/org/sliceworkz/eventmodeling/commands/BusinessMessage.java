@@ -74,7 +74,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
  * Typed, so the front end formats them and the server never does: a {@link Argument.Date date} in the
  * person's way of writing dates, a {@link Argument.Moment moment} in their time zone, a
  * {@link Argument.Choice choice} as the label of an enumeration value, a {@link Argument.Field field} as the
- * label of an input field, a {@link Argument.Count count} chooses the plural. The values travel as strings
+ * label of an input field, a {@link Argument.Count count} chooses the plural, and a
+ * {@link Argument.Nested message} is a part worded by its own code (each item of a list, say).  The values travel as strings
  * where JSON has no type for them (ISO dates and moments, decimals as written), so a front end receives them
  * the same whichever JSON mapper the deployment uses.
  *
@@ -233,6 +234,11 @@ public record BusinessMessage ( String code, Map<String, Argument> arguments, St
 		return with(name, Argument.list(items));
 	}
 
+	/** A message of its own inside this one, worded by its own code. */
+	public BusinessMessage message ( String name, BusinessMessage message ) {
+		return with(name, Argument.message(message));
+	}
+
 	/** Personal data about a data subject: see the class comment for where it goes and where it does not. */
 	public BusinessMessage personal ( String name, String value, DataSubject subject ) {
 		return with(name, Argument.personal(value, subject));
@@ -375,6 +381,7 @@ public record BusinessMessage ( String code, Map<String, Argument> arguments, St
 		@JsonSubTypes.Type(value = Argument.Choice.class, name = "choice"),
 		@JsonSubTypes.Type(value = Argument.Field.class, name = "field"),
 		@JsonSubTypes.Type(value = Argument.Items.class, name = "list"),
+		@JsonSubTypes.Type(value = Argument.Nested.class, name = "message"),
 		@JsonSubTypes.Type(value = Argument.Personal.class, name = "personal"),
 		@JsonSubTypes.Type(value = Argument.SealedPersonal.class, name = "sealed-personal"),
 		@JsonSubTypes.Type(value = Argument.Omitted.class, name = "omitted")
@@ -454,6 +461,10 @@ public record BusinessMessage ( String code, Map<String, Argument> arguments, St
 				throw new IllegalArgumentException("a list argument holds no null item");
 			}
 			return new Items(items);
+		}
+
+		static Argument message ( BusinessMessage message ) {
+			return new Nested(require(message, "message"));
 		}
 
 		static Argument personal ( String value, DataSubject subject ) {
@@ -542,6 +553,18 @@ public record BusinessMessage ( String code, Map<String, Argument> arguments, St
 				items.forEach(item -> mapped.add(mapping.apply(item)));
 				return new Items(mapped);
 			}
+		}
+
+		/**
+		 * A message of its own inside this one, worded by its own code: one part of a message made of parts, such
+		 * as each item of a list ("a company car of {driver} from {from}"), whose word order differs per language.
+		 */
+		record Nested ( BusinessMessage message ) implements Argument {
+			@Override public String text ( ) { return message == null ? "" : message.text(); }
+			@Override public boolean personalData ( ) { return message != null && message.containsPersonalData(); }
+			@Override public Argument withoutPersonalData ( ) { return personalData() ? new Nested(message.withoutPersonalData()) : this; }
+			@Override public Argument sealed ( ) { return personalData() ? new Nested(message.sealed()) : this; }
+			@Override public Argument opened ( ) { return personalData() ? new Nested(message.opened()) : this; }
 		}
 
 		/** Personal data about a subject, as it is: in a response. */

@@ -871,7 +871,8 @@ framework half lives in `org.sliceworkz.eventmodeling.rules` (api) and `RuleBook
 language.** [BUSINESS-RULES.md](BUSINESS-RULES.md), section 12, is the user-facing guide; keep it in step
 via links. `BusinessMessage` (api, `commands`, beside `BusinessException`) is a `code` (a single token, wire
 format: what a front end looks its wording up by; `null` for a message nobody translates), `arguments`
-(typed, a sealed `Argument`: text, count, decimal, date, moment, money, choice, field, list, personal,
+(typed, a sealed `Argument`: text, count, decimal, date, moment, money, choice, field, list, message — a
+nested message worded by its own code, its personal data treated as the outer one's — personal,
 sealed-personal, omitted) and an English `fallback` naming them in braces, which `text()` renders without a
 locale and which is the exception's message.
 - **Where it goes**: `new BusinessException(BusinessMessage)`, `BusinessException.when/because(..., BusinessMessage)`,

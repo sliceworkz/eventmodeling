@@ -157,6 +157,19 @@ public class BusinessMessageTest {
 	}
 
 	@Test
+	void aMessageMadeOfPartsWordsEachPartByItsOwnCodeAndTreatsTheirPersonalDataAlike ( ) {
+		BusinessMessage use = BusinessMessage.of("use-of-vehicle", "{kind} of {driver}").choice("kind", Kind.RESERVATION).personal("driver", "Sara Peeters", SARA);
+		BusinessMessage uses = BusinessMessage.of("uses", "{count} uses: {uses}").count("count", 1).list("uses", List.of(Argument.message(use)));
+
+		assertEquals("1 uses: RESERVATION of Sara Peeters", uses.text());
+		assertTrue(uses.containsPersonalData());
+		assertEquals("1 uses: RESERVATION of [personal data]", uses.withoutPersonalData().text());
+		assertEquals(uses, uses.sealed().opened());
+		Argument.Nested sealed = (Argument.Nested) ((Argument.Items) uses.sealed().arguments().get("uses")).items().get(0);
+		assertEquals(new Argument.SealedPersonal(Shreddable.of("Sara Peeters", SARA)), sealed.message().arguments().get("driver"));
+	}
+
+	@Test
 	void aMessageWithoutPersonalDataIsLeftAsItIs ( ) {
 		BusinessMessage message = BusinessMessage.of("code", "{n}").count("n", 1);
 		assertSame(message, message.sealed());

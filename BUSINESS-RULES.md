@@ -426,7 +426,8 @@ BusinessException.whenMissing(description, "description");          // the one g
 - **The arguments are typed so the front end formats them**, and the server never does: a `date` the
   person's way, a `moment` in their time zone, a `count` that also picks the plural, `money`, a `choice`
   (an enumeration value, shown as its label), a `field` (an input, shown as its label), a `list`, plain
-  `text`, and `personal` data. Dates, moments and amounts travel as ISO strings, so every JSON mapper
+  `text`, `personal` data, and a `message` of its own: a part worded by its own code, such as each item of
+  a list ("a company car of {driver} from {from}"), since the word order of a part differs per language. Dates, moments and amounts travel as ISO strings, so every JSON mapper
   hands them over the same way.
 - **The fallback is English**, naming its arguments in braces. `text()` renders it without a locale (ISO
   dates, plain numbers): it is the exception's message, what a log line, an agent and a front end that

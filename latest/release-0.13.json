@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-19T07:18:46+01:00",
+  "runAt": "2026-12-20T07:08:07+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
   "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50453521110",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50589413934",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -75,7 +75,7 @@
       "state": "green"
     },
     "readiness": {
-      "verdict": "ready",
+      "verdict": "not-ready",
       "lastTag": "v0.13.0",
       "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
       "headMoved": false,
@@ -83,7 +83,9 @@
       "dependencyUpdates": 2,
       "otherChanges": 0,
       "fixes": [],
-      "reasons": [],
+      "reasons": [
+        "pipeline PR #322 is about to merge: release after it, so its updates are in"
+      ],
       "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
@@ -97,7 +99,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-19T06:21:34+00:00"
+      "at": "2026-12-20T06:14:19+00:00"
     }
   },
   "releaseScan": {
@@ -494,14 +496,50 @@
       "group": null,
       "level": "patch",
       "target": "4.4.1",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-19T07:21:04+00:00",
-      "reason": "cooldown"
+      "action": "merge",
+      "batch": "auto",
+      "published": "2026-12-18",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
-  "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-19T06:21:34+00:00",
+  "batches": [
+    {
+      "key": "auto",
+      "branch": "deps/release/0.13/auto",
+      "action": "merge",
+      "level": "merge",
+      "transitive": false,
+      "commit": "39e14141d9304fc41697120863c3eaaa853794ba",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 322,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "awaitility.version",
+          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+          "level": "patch",
+          "from": "4.4.0",
+          "to": "4.4.1",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": []
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 322,
+      "url": "https://github.com/sliceworkz/eventmodeling/pull/322",
+      "head": "deps/release/0.13/auto",
+      "title": "Dependency updates on release/0.13",
+      "ci": "green",
+      "autoMerge": true
+    }
+  ],
+  "pullRequestsReadAt": "2026-12-20T06:14:18+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -509,7 +547,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-18T06:20:06Z",
+    "dbBuilt": "2026-12-19T06:18:18Z",
     "sbomOrigin": "ci-artifact (run 50452905478)",
     "sboms": [
       "library",

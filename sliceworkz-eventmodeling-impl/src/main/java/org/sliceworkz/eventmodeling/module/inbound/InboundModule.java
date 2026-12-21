@@ -17,6 +17,7 @@
  */
 package org.sliceworkz.eventmodeling.module.inbound;
 
+import org.sliceworkz.eventmodeling.module.boundedcontext.BoundTracing;
 import org.sliceworkz.eventmodeling.module.ports.PortCallerScope;
 import org.sliceworkz.eventmodeling.ports.PortCaller;
 import java.time.Instant;
@@ -244,7 +245,9 @@ public class InboundModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVENT_T
 		try ( Observation.Scope<Outcome.Done> scope = observer.start(new Observation.TranslatorInvocation(boundedContext, translatorName, eventType, tracing));
 				PortCallerScope.Scope caller = PortCallerScope.enter(PortCaller.translator(translatorName), translator.getClass(), tracing) ) {
 			try {
-				translation.run();
+				// bound for the whole translation, so a port the translator calls itself runs in the flow of the
+				// event it translates, as the calls its context forwards do
+				BoundTracing.run(tracing, translation);
 				scope.completed(Outcome.Done.INSTANCE);
 			} catch ( RuntimeException | Error e ) {
 				scope.failed(e);

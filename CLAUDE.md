@@ -2495,6 +2495,18 @@ is containment, so the extra tag changes no existing query and no DCB boundary.
   the batch semantics, so the published `AutomationTest` harness exercises exactly the rule production
   runs. Items that do not implement it keep the batch-level tracing, whose id names the automation
   run. `OrdersReadyToDispatch`/`DispatchOrderAutomation` in the benchmark module is the worked example
+- **A component's tracing is bound for as long as its own code runs, not only around the calls its context
+  forwards.** `AutomationBatch` binds the item's tracing (`TracingScope`) around `handle` and `onFailure`,
+  `InboundModule` binds the translation's around `translate`, and `OutboundModule` binds a dispatcher's — the
+  dispatcher as actor, channel `dispatch` (`OutboundModule.CHANNEL`), the dispatched event's correlation id —
+  around `when`. That is what keeps a call the component makes *itself* in its flow: a port whose adapter
+  executes a command on another bounded context (a notifier, a lookup that records something) runs that
+  command under the component's actor, channel and correlation id, where with nothing bound the other context
+  minted a `Tracing.init` of its own, reported the command as the kernel's and broke the flow. The context's
+  forwarded calls still bind their tracing per call, which is the same tracing. A policy needs nothing: it
+  reaches nothing but the command `Reaction` executes under its tracing. `CorrelationPropagationTest`'s three
+  `aCommand…CausesThroughAPort…` scenarios pin it, each with a "port" executing on the context from inside
+  the component's own code
 - **Policies continue the flow by themselves, and name the cause.** A policy reacts to the event itself,
   so `Reaction` carries that event's correlation id onto the command it issues with nothing to opt into,
   and tags what the command raises `x-caused-by:<event id>` — the causation link, the policy counterpart of

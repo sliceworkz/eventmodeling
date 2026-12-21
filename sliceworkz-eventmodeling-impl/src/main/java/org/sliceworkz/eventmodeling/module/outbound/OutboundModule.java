@@ -18,6 +18,7 @@
 package org.sliceworkz.eventmodeling.module.outbound;
 
 import org.sliceworkz.eventmodeling.events.Tracing;
+import org.sliceworkz.eventmodeling.module.boundedcontext.BoundTracing;
 import org.sliceworkz.eventmodeling.module.ports.PortCallerScope;
 import org.sliceworkz.eventmodeling.ports.PortCaller;
 import java.util.ArrayList;
@@ -55,6 +56,9 @@ public class OutboundModule<OUTBOUND_EVENT_TYPE> implements LifecycleCapability 
 	private String boundedContext;
 	private Collection<ProjectorProcessor<OUTBOUND_EVENT_TYPE>> projectorProcessors;
 	private ProcessorThreadManager<OUTBOUND_EVENT_TYPE> processorThreadManager;
+	/** The channel of a dispatcher's tracing, bound while it sends an event. */
+	public static final String CHANNEL = "dispatch";
+
 	private Instance instance;
 
 	private BoundedContextObserver observer;
@@ -209,7 +213,11 @@ public class OutboundModule<OUTBOUND_EVENT_TYPE> implements LifecycleCapability 
 			try ( Observation.Scope<Outcome.Done> scope = observer.start(new Observation.Dispatch(boundedContext, dispatcherName, eventWithMeta));
 					PortCallerScope.Scope caller = PortCallerScope.enter(PortCaller.dispatcher(dispatcherName), dispatcher.getClass(), Tracing.readFrom(eventWithMeta)) ) {
 				try {
-					dispatcher.when(eventWithMeta);
+					// a dispatcher sends what it is handed through a port; where that port's adapter executes a command
+					// on another bounded context, it runs in the flow of the event dispatched, with the dispatcher as actor
+					Tracing tracing = Tracing.actorAndChannel(dispatcherName, CHANNEL).instance(instance);
+					String correlationId = Tracing.readFrom(eventWithMeta).correlationId();
+					BoundTracing.run(correlationId == null ? tracing : tracing.correlationId(correlationId), ( ) -> dispatcher.when(eventWithMeta));
 					scope.completed(Outcome.Done.INSTANCE);
 				} catch ( RuntimeException | Error e ) {
 					scope.failed(e);

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-20T08:19:26+01:00",
+  "runAt": "2026-12-21T08:53:33+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "a92c2448ec8adb526e1e52a8cd5af1f17ad8de43",
+  "commit": "762fedd5d47979352ad4ffde93fb09177e8a3d0f",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50595704172",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50755012792",
   "dryRun": false,
   "projectVersion": "0.14.0-SNAPSHOT",
   "policy": {
@@ -266,7 +266,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "2.5.252"
+      "newest": "2.6.260"
     },
     {
       "ecosystem": "maven",
@@ -413,10 +413,28 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "h2.version",
+      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
+      "current": "2.5.252",
+      "kind": "property",
+      "artifacts": [
+        "com.h2database:h2"
+      ],
+      "own": false,
+      "group": null,
+      "level": "minor",
+      "target": "2.6.260",
+      "outcome": "held-back",
+      "eligibleFrom": "2026-12-21T15:09:54+00:00",
+      "reason": "cooldown"
+    }
+  ],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-20T07:21:40+00:00",
+  "pullRequestsReadAt": "2026-12-21T07:55:48+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -424,8 +442,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-20T06:18:31Z",
-    "sbomOrigin": "ci-artifact (run 50595121802)",
+    "dbBuilt": "2026-12-21T06:26:26Z",
+    "sbomOrigin": "ci-artifact (run 50665319790)",
     "sboms": [
       "library",
       "test-kit"

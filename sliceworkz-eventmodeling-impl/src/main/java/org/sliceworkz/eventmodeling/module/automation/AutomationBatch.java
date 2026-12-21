@@ -34,6 +34,7 @@ import org.sliceworkz.eventmodeling.automation.AutomationContext;
 import org.sliceworkz.eventmodeling.automation.AutomationFailureAction;
 import org.sliceworkz.eventmodeling.automation.CorrelatedTodoItem;
 import org.sliceworkz.eventmodeling.events.Tracing;
+import org.sliceworkz.eventmodeling.events.TracingScope;
 import org.sliceworkz.eventstore.events.EventReference;
 import org.sliceworkz.eventstore.query.Limit;
 
@@ -190,7 +191,8 @@ public final class AutomationBatch {
 				AutomationContext<DOMAIN_EVENT_TYPE> context = contextForItem == null ? null : contextForItem.apply(item);
 				try {
 					Optional<EventReference> produced;
-					try ( PortCallerScope.Scope caller = callerScope(automation, context) ) {
+					try ( PortCallerScope.Scope caller = callerScope(automation, context);
+							TracingScope flow = bindTracing(context) ) {
 						produced = automation.handle(item, context);
 					}
 					handled++;
@@ -229,7 +231,8 @@ public final class AutomationBatch {
 	}
 
 	private static <TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> AutomationFailureAction determineFailureAction ( Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation, TODO_ITEM_TYPE item, Throwable cause, AutomationContext<DOMAIN_EVENT_TYPE> context, String automationName ) {
-		try ( PortCallerScope.Scope caller = callerScope(automation, context) ) {
+		try ( PortCallerScope.Scope caller = callerScope(automation, context);
+				TracingScope flow = bindTracing(context) ) {
 			AutomationFailureAction action = automation.onFailure(item, cause, context);
 			return action != null ? action : AutomationFailureAction.RETRY_ITEM;
 		} catch ( Throwable t ) {
@@ -242,8 +245,25 @@ public final class AutomationBatch {
 	 * Marks the thread as running the automation, so a port it calls reports it as the caller, with the
 	 * item's tracing — which is where the flow of a {@link CorrelatedTodoItem} is carried.
 	 */
+	private static Tracing tracingOf ( AutomationContext<?> context ) {
+		return context instanceof AutomationContextImpl<?,?,?> impl ? impl.tracing() : null;
+	}
+
+	/**
+	 * Binds the item's tracing to this thread while {@code handle} or {@code onFailure} runs, so a call the
+	 * handler makes itself rather than through its context - a port whose adapter executes a command on another
+	 * bounded context - runs in the item's flow too: the automation as actor, its channel and the flow's
+	 * correlation id, where the other context would otherwise mint a tracing of its own and break the flow.
+	 * The context's own calls bind the same tracing around each call they forward. {@code null} when the
+	 * context has no tracing; closing {@code null} in a try-with-resources does nothing.
+	 */
+	private static TracingScope bindTracing ( AutomationContext<?> context ) {
+		Tracing tracing = tracingOf(context);
+		return tracing == null ? null : TracingScope.bind(tracing);
+	}
+
 	private static PortCallerScope.Scope callerScope ( Automation<?,?> automation, AutomationContext<?> context ) {
-		Tracing tracing = context instanceof AutomationContextImpl<?,?,?> impl ? impl.tracing() : null;
+		Tracing tracing = tracingOf(context);
 		return PortCallerScope.enter(PortCaller.automation(automation.getClass().getSimpleName()), automation.getClass(), tracing);
 	}
 

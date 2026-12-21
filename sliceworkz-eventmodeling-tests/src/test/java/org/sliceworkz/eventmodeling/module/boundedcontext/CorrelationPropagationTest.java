@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +52,10 @@ import org.sliceworkz.eventmodeling.mock.boundedcontext.Mock;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.FirstDomainEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.SecondDomainEvent;
+import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.ThirdDomainEvent;
+import org.sliceworkz.eventmodeling.mock.boundedcontext.MockPublisher;
+import org.sliceworkz.eventmodeling.mock.boundedcontext.MockOutboundEvent.SomeOutboundEvent;
+import org.sliceworkz.eventmodeling.outbound.Dispatcher;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockInboundEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockInboundEvent.SomeInboundEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockOutboundEvent;
@@ -157,6 +162,72 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		}
 	}
 
+	/*
+	 * A component that calls out of its own context - a port whose adapter executes a command on another bounded
+	 * context - is not calling through the context that binds its tracing. The command it causes must still run in
+	 * the flow it belongs to, with the component as actor: the framework binds the component's tracing to the
+	 * thread for as long as its code runs. Here the "port" executes on the context itself, which is what an
+	 * adapter does on another one.
+	 */
+
+	@Test
+	void aCommandAnAutomationCausesThroughAPortContinuesTheItemsFlow ( ) {
+		AtomicReference<Mock> port = new AtomicReference<>();
+		CorrelatedTodoList todoList = new CorrelatedTodoList();
+		var builder = baseBuilder();
+		builder.readmodel(todoList).eventuallyConsistent();
+		builder.automation(new PortCallingAutomation(todoList, port));
+		Mock domain = buildBoundedContext(builder);
+		port.set(domain);
+
+		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-port"), ( ) -> domain.execute(new RaiseTwoEventsCommand("go", "on")));
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(2, stored(SecondDomainEvent.class).size()));
+		assertEquals(2, stored(ThirdDomainEvent.class).size());
+		for ( Event<MockDomainEvent> caused : stored(ThirdDomainEvent.class) ) {
+			Tracing tracing = Tracing.readFrom(caused);
+			assertEquals("flow-port", tracing.correlationId(), "the command the port ran belongs to the item's flow");
+			assertEquals("PortCallingAutomation", tracing.actor(), "and the automation is who caused it");
+			assertEquals("automation", tracing.channel());
+		}
+	}
+
+	@Test
+	void aCommandATranslatorCausesThroughAPortContinuesTheInboundEventsFlow ( ) {
+		AtomicReference<Mock> port = new AtomicReference<>();
+		Mock domain = buildBoundedContext(baseBuilder().inbound().translator(new PortCallingTranslator(port)).done());
+		port.set(domain);
+
+		BoundTracing.run(Tracing.actorAndChannel("alice", "api").correlationId("flow-in-port"),
+				() -> domain.inbound().incoming(new SomeInboundEvent("hello")));
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(1, stored(ThirdDomainEvent.class).size()));
+		Tracing tracing = Tracing.readFrom(stored(ThirdDomainEvent.class).get(0));
+		assertEquals("flow-in-port", tracing.correlationId());
+		assertEquals("PortCallingTranslator", tracing.actor());
+		assertEquals("translation", tracing.channel());
+	}
+
+	@Test
+	void aCommandADispatcherCausesThroughAPortContinuesThePublishedEventsFlow ( ) {
+		AtomicReference<Mock> port = new AtomicReference<>();
+		var builder = baseBuilder();
+		builder.outbound().publisher(new MockPublisher());
+		builder.outbound().dispatcher(new PortCallingDispatcher(port));
+		Mock domain = buildBoundedContext(builder);
+		port.set(domain);
+
+		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-out-port"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(2, stored(ThirdDomainEvent.class).size()));
+		for ( Event<MockDomainEvent> caused : stored(ThirdDomainEvent.class) ) {
+			Tracing tracing = Tracing.readFrom(caused);
+			assertEquals("flow-out-port", tracing.correlationId());
+			assertEquals("PortCallingDispatcher", tracing.actor());
+			assertEquals("dispatch", tracing.channel());
+		}
+	}
+
 	@Test
 	void monitoringEventsCarryTheFlowsCorrelationId ( ) {
 		List<EphemeralEvent<BoundedContextEvent>> observed = Collections.synchronizedList(new ArrayList<>());
@@ -226,6 +297,83 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 				case SomeInboundEvent e -> context.event(new FirstDomainEvent(e.someValue()));
 				default -> { }
 			}
+		}
+	}
+
+	static class RaiseThirdCommand implements Command<MockDomainEvent> {
+
+		private final String value;
+
+		RaiseThirdCommand ( String value ) {
+			this.value = value;
+		}
+
+		@Override
+		public void execute ( CommandContext<MockDomainEvent,MockDomainEvent> context ) {
+			context.noDecisionModels().raiseEvent(new ThirdDomainEvent(value), Tags.none());
+		}
+	}
+
+	/** Calls the "port" from its own code, not through its context, then resolves the item through it. */
+	static class PortCallingAutomation implements Automation<CorrelatedItem,MockDomainEvent> {
+
+		private final CorrelatedTodoList todoList;
+		private final AtomicReference<Mock> port;
+
+		PortCallingAutomation ( CorrelatedTodoList todoList, AtomicReference<Mock> port ) {
+			this.todoList = todoList;
+			this.port = port;
+		}
+
+		@Override
+		public TodoListReadModel<MockDomainEvent,CorrelatedItem> getTodoList ( ) {
+			return todoList;
+		}
+
+		@Override
+		public Optional<EventReference> handle ( CorrelatedItem todoItem, AutomationContext<MockDomainEvent> context ) {
+			port.get().execute(new RaiseThirdCommand(todoItem.value()));
+			return context.event(EphemeralEvent.of(new SecondDomainEvent(todoItem.value()), Tags.none()).withIdempotencyKey("handled:" + todoItem.value()));
+		}
+	}
+
+	static class PortCallingTranslator implements Translator<MockInboundEvent,MockDomainEvent> {
+
+		private final AtomicReference<Mock> port;
+
+		PortCallingTranslator ( AtomicReference<Mock> port ) {
+			this.port = port;
+		}
+
+		@Override
+		public EventFilter eventFilter ( ) {
+			return EventFilter.forTypes(SomeInboundEvent.class);
+		}
+
+		@Override
+		public void translate ( Event<MockInboundEvent> event, TranslatorContext<MockInboundEvent,MockDomainEvent> context ) {
+			if ( event.data() instanceof SomeInboundEvent e ) {
+				port.get().execute(new RaiseThirdCommand(e.someValue()));
+			}
+		}
+	}
+
+	static class PortCallingDispatcher implements Dispatcher<MockOutboundEvent> {
+
+		private final AtomicReference<Mock> port;
+
+		PortCallingDispatcher ( AtomicReference<Mock> port ) {
+			this.port = port;
+		}
+
+		@Override
+		public EventFilter eventFilter ( ) {
+			return EventFilter.forTypes(SomeOutboundEvent.class);
+		}
+
+		@Override
+		public void when ( Event<MockOutboundEvent> event ) {
+			port.get().execute(new RaiseThirdCommand(((SomeOutboundEvent) event.data()).someValue()));
 		}
 	}
 

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-22T08:29:20+01:00",
+  "runAt": "2026-12-22T08:43:01+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
-  "commit": "3c72dade0b76aed2f6cd9ef6e178f04114940179",
+  "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51000517313",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51002833200",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -61,6 +61,10 @@
     "tagDate": "2026-12-13T17:27:35Z",
     "dependencyUpdates": [
       {
+        "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
+        "subject": "Minor update: h2.version 2.5.252 -> 2.6.260 (#327)"
+      },
+      {
         "commit": "3c72dade0b76aed2f6cd9ef6e178f04114940179",
         "subject": "Dependency updates (#322)"
       },
@@ -75,16 +79,16 @@
     ],
     "otherChanges": 0,
     "ci": {
-      "commit": "3c72dade0b76aed2f6cd9ef6e178f04114940179",
+      "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
       "state": "green"
     },
     "readiness": {
       "verdict": "ready",
       "lastTag": "v0.13.0",
-      "commit": "3c72dade0b76aed2f6cd9ef6e178f04114940179",
+      "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 3,
+      "dependencyUpdates": 4,
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
@@ -101,7 +105,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-22T07:36:23+00:00"
+      "at": "2026-12-22T07:44:39+00:00"
     }
   },
   "releaseScan": {
@@ -330,7 +334,7 @@
       "ecosystem": "maven",
       "name": "h2.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "2.5.252",
+      "current": "2.6.260",
       "kind": "property",
       "artifacts": [
         "com.h2database:h2"
@@ -484,56 +488,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "h2.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "2.5.252",
-      "kind": "property",
-      "artifacts": [
-        "com.h2database:h2"
-      ],
-      "own": false,
-      "group": null,
-      "level": "minor",
-      "target": "2.6.260",
-      "action": "merge-each",
-      "batch": "minor-h2.version",
-      "published": "2026-12-20",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "minor-h2.version",
-      "branch": "deps/release/0.13/minor-h2.version",
-      "action": "merge-each",
-      "level": "minor",
-      "transitive": false,
-      "commit": "5c7c9c0c3ff6d1a85de3d748848c0077018a9292",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 327,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "h2.version",
-          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-          "level": "minor",
-          "from": "2.5.252",
-          "to": "2.6.260",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-22T07:36:00Z"
-    }
-  ],
+  "updates": [],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-22T07:36:22+00:00",
+  "pullRequestsReadAt": "2026-12-22T07:44:39+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -542,7 +500,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-22T06:20:55Z",
-    "sbomOrigin": "ci-artifact (run 50590011591)",
+    "sbomOrigin": "ci-artifact (run 51001763319)",
     "sboms": [
       "library",
       "test-kit"

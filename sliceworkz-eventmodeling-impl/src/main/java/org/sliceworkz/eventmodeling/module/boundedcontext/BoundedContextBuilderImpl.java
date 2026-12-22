@@ -190,6 +190,7 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 	private EventStream<ManagementInstruction> managementInstructions;
 
 	private BoundedContextObserver observer = BoundedContextObserver.NOOP;
+	private org.sliceworkz.eventmodeling.events.TracingSampler sampler = org.sliceworkz.eventmodeling.events.TracingSampler.NONE;
 	/** Null until set: the store then reports to the storage's own observer. */
 	private EventStoreObserver eventStoreObserver;
 
@@ -371,6 +372,15 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 			throw new IllegalArgumentException("an application version must not be null or blank");
 		}
 		this.applicationVersion = applicationVersion.strip();
+		return this;
+	}
+
+	@Override
+	public BoundedContextBuilder<C> sampler ( org.sliceworkz.eventmodeling.events.TracingSampler sampler ) {
+		if ( sampler == null ) {
+			throw new IllegalArgumentException("sampler cannot be null.  Use TracingSampler.NONE to follow nothing");
+		}
+		this.sampler = sampler;
 		return this;
 	}
 
@@ -1606,7 +1616,7 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 						new BoundedContextEvent.ShreddableValueSettings(
 								shreddingCodec != null || eventStorage.shreddingCodec().isPresent(),
 								eventStorage.shreddableValuePlacement().name()),
-						applicationVersion);
+						applicationVersion, sampler);
 
 		// From here the context owns the modules, and it is the only thing that can release them
 		// completely: its constructor registered a JVM shutdown hook holding it, which only its own

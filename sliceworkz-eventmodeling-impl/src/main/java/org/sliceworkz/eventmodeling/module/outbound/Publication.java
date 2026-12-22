@@ -93,11 +93,7 @@ public final class Publication {
 
 		// the publication continues the flow of the domain event it publishes: same correlation id, so
 		// "everything of this flow" finds the outbound events too
-		Tracing tracing = Tracing.actorAndChannel(publisherName, "publication").instance(instance);
-		String correlationId = Tracing.readFrom(event).correlationId();
-		if ( correlationId != null ) {
-			tracing = tracing.correlationId(correlationId);
-		}
+		Tracing tracing = Tracing.actorAndChannel(publisherName, "publication").instance(instance).inFlowOf(event);
 
 		Context<DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> context = new Context<>(publisher, event, head, tracing, reader);
 		publisher.publish(event, context);

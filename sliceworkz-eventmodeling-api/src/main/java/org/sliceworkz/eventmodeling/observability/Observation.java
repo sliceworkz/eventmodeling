@@ -225,6 +225,19 @@ public sealed interface Observation<O extends Outcome> {
 	record LiveModelRead ( String boundedContext, String readModel, Class<?> readModelClass, boolean unbounded, EventReference until, Tracing tracing ) implements Observation<Outcome.LiveModelProjected> { }
 
 	/**
+	 * A read of an eventually consistent read model by its class, on the caller's thread: handing out the instance
+	 * its projector keeps current. Nothing is projected and nothing is read from the store; what the caller asks of
+	 * the instance afterwards is not part of it.
+	 *
+	 * @param boundedContext the bounded context
+	 * @param readModel the read model's name
+	 * @param readModelClass the read model's class
+	 * @param storage where it keeps its state
+	 * @param tracing the caller's tracing
+	 */
+	record RegisteredRead ( String boundedContext, String readModel, Class<?> readModelClass, ReadModelStorage storage, Tracing tracing ) implements Observation<Outcome.HandedOut> { }
+
+	/**
 	 * A read of one key of a {@code CachingReadModel}, on the caller's thread: answered from memory, or
 	 * loaded from the event store and kept. The event store's own observations of a load — its queries —
 	 * are nested in this scope.
@@ -302,6 +315,17 @@ public sealed interface Observation<O extends Outcome> {
 	record AutomationRun ( String boundedContext, String automation, Tracing tracing ) implements Observation<Outcome.AutomationRan> { }
 
 	/**
+	 * One todo item handed to an automation, nested in its {@link AutomationRun}. Fails with what the automation
+	 * threw, whatever its {@code onFailure} then makes of it.
+	 *
+	 * @param boundedContext the bounded context
+	 * @param automation the automation's name
+	 * @param tracing the tracing the item is handled under: the flow it belongs to when it says which one
+	 *        ({@link org.sliceworkz.eventmodeling.automation.CorrelatedTodoItem}), the run's own otherwise
+	 */
+	record AutomationItem ( String boundedContext, String automation, Tracing tracing ) implements Observation<Outcome.Done> { }
+
+	/**
 	 * One call through a monitored port, on the caller's thread — nested under whatever the caller is
 	 * observed as (a command execution, an automation run, a read model update), so a tracer gets the port
 	 * call as a span inside the operation that made it. Observed for every call, whether the binding reports
@@ -350,6 +374,14 @@ public sealed interface Observation<O extends Outcome> {
 		 * Ignored unless an observer cares: a tracer puts it on the span, a metrics binding counts it.
 		 */
 		default void consumed ( Consumption consumption ) {
+		}
+
+		/**
+		 * What a command decided on and what it decided — only ever called on a {@link CommandExecution} or a
+		 * {@link CommandEvaluation} scope, once, before {@link #completed} or {@link #failed}, on the same thread.
+		 * Ignored unless an observer cares.
+		 */
+		default void decided ( Decision decision ) {
 		}
 
 		/**

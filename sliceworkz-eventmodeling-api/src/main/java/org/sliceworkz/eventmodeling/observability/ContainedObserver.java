@@ -106,6 +106,11 @@ final class ContainedObserver implements BoundedContextObserver {
 		}
 
 		@Override
+		public void decided ( Decision decision ) {
+			contain("decided", () -> scope.decided(decision));
+		}
+
+		@Override
 		public void close ( ) {
 			contain("close", scope::close);
 		}

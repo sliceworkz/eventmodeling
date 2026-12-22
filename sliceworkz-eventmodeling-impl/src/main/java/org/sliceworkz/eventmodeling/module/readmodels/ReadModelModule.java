@@ -54,6 +54,7 @@ import org.sliceworkz.eventmodeling.observability.Observation;
 import org.sliceworkz.eventmodeling.observability.Outcome;
 import org.sliceworkz.eventmodeling.readmodels.CachingReadModel;
 import org.sliceworkz.eventmodeling.readmodels.ReadModelStorage;
+import org.sliceworkz.eventmodeling.readmodels.PublishingReadModel;
 import org.sliceworkz.eventmodeling.readmodels.ReadModel;
 import org.sliceworkz.eventmodeling.readmodels.SeededReadModel;
 import org.sliceworkz.eventmodeling.readmodels.SelfBookmarkingProjection;
@@ -412,7 +413,7 @@ public class ReadModelModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 	 * projection otherwise.
 	 * <p>
 	 * An eventually consistent read model is one instance for the life of the context, kept current by its
-	 * projector, so reading it is handing that instance out: nothing is projected, nothing is observed, and
+	 * projector, so reading it is handing that instance out: nothing is projected, and
 	 * a caller may keep the reference. Which instance is meant is decided by the exact class, the way a live
 	 * registration is keyed. Parameters select a live model's constructor and mean nothing to an instance
 	 * that already exists, so a read passing them is a live read, as it always was.
@@ -450,7 +451,11 @@ public class ReadModelModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 					+ "a read by its class alone cannot say which one is meant")
 					.formatted(readModelClass.getSimpleName(), registered.stream().map(ReadModel::readmodelName).collect(Collectors.joining(", "))));
 		}
-		return readModelClass.cast(registered.get(0));
+		ReadModel<DOMAIN_EVENT_TYPE> instance = registered.get(0);
+		try ( Observation.Scope<Outcome.HandedOut> scope = observer.start(new Observation.RegisteredRead(boundedContext, instance.readmodelName(), readModelClass, instance.storage(), tracing)) ) {
+			scope.completed(new Outcome.HandedOut(instance instanceof PublishingReadModel<?,?> publishing ? Optional.ofNullable(publishing.published().upTo()) : Optional.empty()));
+		}
+		return readModelClass.cast(instance);
 	}
 
 	/**

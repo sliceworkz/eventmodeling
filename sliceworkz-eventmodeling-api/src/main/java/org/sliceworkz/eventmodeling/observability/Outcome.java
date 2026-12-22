@@ -305,4 +305,11 @@ public sealed interface Outcome {
 	 */
 	record AutomationRan ( long itemsStreamed, long itemsHandled, long itemsFailed, Optional<EventReference> lastProduced ) implements Outcome { }
 
+	/**
+	 * A registered read model was handed out.
+	 *
+	 * @param upTo the last event its state reflects, empty when the read model does not say or reflects none
+	 */
+	record HandedOut ( Optional<EventReference> upTo ) implements Outcome { }
+
 }

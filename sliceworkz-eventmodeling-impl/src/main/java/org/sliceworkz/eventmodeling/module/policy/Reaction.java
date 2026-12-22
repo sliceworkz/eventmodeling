@@ -140,11 +140,7 @@ public final class Reaction {
 
 		// the reaction continues the flow of the event it reacts to, and names that event as its cause
 		Tracing tracing = Tracing.actorAndChannel(policyName, CHANNEL).instance(instance)
-				.causedBy(event.reference().id().value());
-		String correlationId = Tracing.readFrom(event).correlationId();
-		if ( correlationId != null ) {
-			tracing = tracing.correlationId(correlationId);
-		}
+				.causedBy(event.reference().id().value()).inFlowOf(event);
 
 		try {
 			Tracing reacting = tracing;

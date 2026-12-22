@@ -62,4 +62,15 @@ public interface CorrelatedTodoItem {
 	 */
 	String correlationId ( );
 
+	/**
+	 * Whether the flow this item belongs to is being followed, so its handling is followed too — normally read off
+	 * the event that put the item on the todo list, via {@code Tracing.readFrom(event).sampled()}. An item that does
+	 * not say is handled as one of a flow nobody follows.
+	 *
+	 * @return whether the flow is being followed
+	 */
+	default boolean sampled ( ) {
+		return false;
+	}
+
 }

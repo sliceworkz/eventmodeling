@@ -40,6 +40,7 @@ import org.sliceworkz.eventmodeling.events.Tracing;
 import org.sliceworkz.eventmodeling.module.boundedcontext.BoundedContextEventEmitter;
 import org.sliceworkz.eventmodeling.module.readmodels.ReadModelModule;
 import org.sliceworkz.eventmodeling.observability.BoundedContextObserver;
+import org.sliceworkz.eventmodeling.observability.Decision;
 import org.sliceworkz.eventmodeling.observability.Observation;
 import org.sliceworkz.eventmodeling.observability.Outcome;
 import org.sliceworkz.eventmodeling.rules.Evaluation;
@@ -54,6 +55,7 @@ import org.sliceworkz.eventstore.events.Event;
 import org.sliceworkz.eventstore.events.EventReference;
 import org.sliceworkz.eventstore.events.EventType;
 import org.sliceworkz.eventstore.projection.Projector.ProjectorMetrics;
+import org.sliceworkz.eventstore.query.EventFilter;
 import org.sliceworkz.eventstore.stream.EventStream;
 import org.sliceworkz.eventstore.stream.OptimisticLockingException;
 
@@ -113,19 +115,23 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 				List<EventReference> eventReferences = persist(commandResult, commandName, idempotencyKey);
 
 				emitCommandExecuted(commandContext, commandName, commandClass, start, eventReferences);
+				reportDecision(scope, commandContext, idempotencyKey, eventReferences);
 				scope.completed(new Outcome.Executed(raisedPerType(commandResult), eventReferences));
 
 				return eventReferences.isEmpty() ? Optional.empty() : Optional.of(eventReferences.get(eventReferences.size() - 1));
 			} catch ( OptimisticLockingException ole ) {
 				emitCommandFailedOnOptimisticLocking(commandContext, commandName, commandClass, start, ole);
+				reportDecision(scope, commandContext, idempotencyKey, List.of());
 				scope.completed(conflictOf(ole));
 				throw ole;
 			} catch ( BusinessException rejection ) {
 				emitCommandRejected(commandContext, commandName, commandClass, start, rejection);
+				reportDecision(scope, commandContext, idempotencyKey, List.of());
 				scope.completed(new Outcome.Rejected(rejection.messageWithoutPersonalData()));
 				throw rejection;
 			} catch ( RuntimeException e ) {
 				emitCommandFailed(commandContext, commandName, commandClass, start, e);
+				reportDecision(scope, commandContext, idempotencyKey, List.of());
 				scope.failed(e);
 				throw e;
 			}
@@ -148,20 +154,24 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 				List<EventReference> eventReferences = persist(commandResult, commandName, idempotencyKey);
 
 				emitCommandExecuted(commandContext, commandName, command.getClass(), start, eventReferences);
+				reportDecision(scope, commandContext, idempotencyKey, eventReferences);
 				scope.completed(new Outcome.Executed(raisedPerType(commandResult), eventReferences));
 
 				Optional<EventReference> eventReference = eventReferences.isEmpty() ? Optional.empty() : Optional.of(eventReferences.get(eventReferences.size() - 1));
 				return new CommandExecutionResult<>(eventReference, response);
 			} catch ( OptimisticLockingException ole ) {
 				emitCommandFailedOnOptimisticLocking(commandContext, commandName, command.getClass(), start, ole);
+				reportDecision(scope, commandContext, idempotencyKey, List.of());
 				scope.completed(conflictOf(ole));
 				throw ole;
 			} catch ( BusinessException rejection ) {
 				emitCommandRejected(commandContext, commandName, command.getClass(), start, rejection);
+				reportDecision(scope, commandContext, idempotencyKey, List.of());
 				scope.completed(new Outcome.Rejected(rejection.messageWithoutPersonalData()));
 				throw rejection;
 			} catch ( RuntimeException e ) {
 				emitCommandFailed(commandContext, commandName, command.getClass(), start, e);
+				reportDecision(scope, commandContext, idempotencyKey, List.of());
 				scope.failed(e);
 				throw e;
 			}
@@ -203,6 +213,7 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 				} catch ( BusinessException rejection ) {
 					evaluation = Evaluation.rejected(rejection.businessMessage(), commandContext.ruleBook().judgements());
 				}
+				reportDecision(scope, commandContext, null, List.of());
 				scope.completed(new Outcome.Evaluated(evaluation.outcome(), evaluation.judgements().size()));
 				return evaluation;
 			} catch ( RuntimeException e ) {
@@ -272,6 +283,37 @@ public class DCBModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 			raisedPerType.merge(EventType.of(event.data().getClass()), 1, Integer::sum);
 		}
 		return raisedPerType;
+	}
+
+	/**
+	 * Tells an observer what the command decided on and what it decided, whatever became of it: the decision models as
+	 * they were read, the boundary its append is checked against, and the events it raised with the tags they carry.
+	 * Skipped altogether for a context nobody observes.
+	 */
+	private void reportDecision ( Observation.Scope<?> scope, DCBCommandContextImpl<?,?> commandContext, String callerKey, List<EventReference> appended ) {
+		if ( observer == BoundedContextObserver.NOOP ) {
+			return;
+		}
+		List<Decision.DecisionModelRead> models = commandContext.decisionModelProjections().stream()
+				.map(p -> new Decision.DecisionModelRead(p.decisionModelClass(), p.durationMicros(), p.queriesDone(), p.eventsStreamed(), p.eventsHandled(), Optional.ofNullable(p.until())))
+				.toList();
+		List<RuleJudgement> violated = commandContext.ruleBook().evaluation().withoutPersonalData().judgements();
+		CommandResultImpl<?,?> result = commandContext.commandResultIfAny();
+		if ( result == null ) {
+			scope.decided(new Decision(models, EventFilter.matchNone(), Optional.empty(), Optional.ofNullable(callerKey), List.of(), violated));
+			return;
+		}
+		List<? extends EphemeralEvent<?>> raised = result.raisedEvents();
+		List<Decision.RaisedEvent> events = new java.util.ArrayList<>();
+		for ( int i = 0; i < raised.size(); i++ ) {
+			EphemeralEvent<?> event = raised.get(i);
+			// an append is stored whole or not at all, so the references pair up by position or are absent
+			Optional<EventReference> reference = appended.size() == raised.size() ? Optional.of(appended.get(i)) : Optional.empty();
+			events.add(new Decision.RaisedEvent(EventType.of(event.data().getClass()), event.tags(), reference));
+		}
+		Optional<String> key = raised.stream().map(EphemeralEvent::idempotencyKey).filter(java.util.Objects::nonNull).findFirst()
+				.or(( ) -> Optional.ofNullable(callerKey));
+		scope.decided(new Decision(models, result.eventFilter(), Optional.ofNullable(result.lastEventReference()), key, events, violated));
 	}
 
 	private static Outcome.Conflicted conflictOf ( OptimisticLockingException ole ) {

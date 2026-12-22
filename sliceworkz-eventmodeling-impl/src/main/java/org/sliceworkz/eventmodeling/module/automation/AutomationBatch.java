@@ -35,6 +35,7 @@ import org.sliceworkz.eventmodeling.automation.AutomationFailureAction;
 import org.sliceworkz.eventmodeling.automation.CorrelatedTodoItem;
 import org.sliceworkz.eventmodeling.events.Tracing;
 import org.sliceworkz.eventmodeling.events.TracingScope;
+import org.sliceworkz.eventmodeling.observability.Observation;
 import org.sliceworkz.eventstore.events.EventReference;
 import org.sliceworkz.eventstore.query.Limit;
 
@@ -124,7 +125,7 @@ public final class AutomationBatch {
 			if ( item instanceof CorrelatedTodoItem correlated ) {
 				String correlationId = correlated.correlationId();
 				if ( correlationId != null && !correlationId.isBlank() ) {
-					return contextFactory.apply(batchTracing.correlationId(correlationId.strip()));
+					return contextFactory.apply(batchTracing.correlationId(correlationId.strip()).sampled(correlated.sampled()));
 				}
 			}
 			return batchContext;
@@ -153,7 +154,19 @@ public final class AutomationBatch {
 			String automationName,
 			BooleanSupplier abandonRequested,
 			Consumer<Throwable> onItemFailure ) {
-		return handleBatch(automation, contextForItem, batchSize, Partition.whole(), automationName, abandonRequested, onItemFailure);
+		return handleBatch(automation, contextForItem, batchSize, Partition.whole(), automationName, abandonRequested, onItemFailure, null);
+	}
+
+	/** As {@link #handleBatch(Automation, Function, Limit, Partition, String, BooleanSupplier, Consumer, Function)}, with no item observed. */
+	public static <TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> Outcome handleBatch (
+			Automation<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> automation,
+			Function<TODO_ITEM_TYPE,AutomationContext<DOMAIN_EVENT_TYPE>> contextForItem,
+			Limit batchSize,
+			Partition partition,
+			String automationName,
+			BooleanSupplier abandonRequested,
+			Consumer<Throwable> onItemFailure ) {
+		return handleBatch(automation, contextForItem, batchSize, partition, automationName, abandonRequested, onItemFailure, null);
 	}
 
 	/**
@@ -168,7 +181,8 @@ public final class AutomationBatch {
 			Partition partition,
 			String automationName,
 			BooleanSupplier abandonRequested,
-			Consumer<Throwable> onItemFailure ) {
+			Consumer<Throwable> onItemFailure,
+			Function<Tracing,Observation.Scope<org.sliceworkz.eventmodeling.observability.Outcome.Done>> observeItem ) {
 
 		long streamed = 0;
 		long handled = 0;
@@ -191,9 +205,20 @@ public final class AutomationBatch {
 				AutomationContext<DOMAIN_EVENT_TYPE> context = contextForItem == null ? null : contextForItem.apply(item);
 				try {
 					Optional<EventReference> produced;
-					try ( PortCallerScope.Scope caller = callerScope(automation, context);
+					try ( Observation.Scope<org.sliceworkz.eventmodeling.observability.Outcome.Done> observed = observeItem == null ? null : observeItem.apply(tracingOf(context));
+							PortCallerScope.Scope caller = callerScope(automation, context);
 							TracingScope flow = bindTracing(context) ) {
-						produced = automation.handle(item, context);
+						try {
+							produced = automation.handle(item, context);
+							if ( observed != null ) {
+								observed.completed(org.sliceworkz.eventmodeling.observability.Outcome.Done.INSTANCE);
+							}
+						} catch ( Throwable t ) {
+							if ( observed != null ) {
+								observed.failed(t);
+							}
+							throw t;
+						}
 					}
 					handled++;
 					if ( produced != null && produced.isPresent() ) {

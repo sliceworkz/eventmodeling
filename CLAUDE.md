@@ -1167,6 +1167,10 @@ processor:**
   the context asks a read model where to resume while building its processor, possibly before the feature
   slice has ensured anything. `tracksItsOwnBookmark()` opts out and puts the read model back on the
   framework's bookmark
+- **Instances starting together on a new database all find their tables**: `CREATE TABLE IF NOT EXISTS` on PostgreSQL
+  looks first and creates after, so the later of two sessions fails on a unique index of the catalogue. `ensureTables()`
+  runs a statement again when it failed for that reason (SQL state `23505`, `42P07` or `42710`), which then does nothing.
+  `SqlReadModelTablesMadeTogetherTest` pins it on PostgreSQL
 - **`project()` should still be idempotent wherever it cheaply can be**, because this covers the
   framework's own replay and the steady state only — leader election keeps a second instance from
   projecting a `SHARED` read model, but a failover window is at-least-once: a leader paused past its

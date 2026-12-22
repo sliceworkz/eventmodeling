@@ -22,6 +22,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 
 import javax.sql.DataSource;
 
@@ -178,6 +179,9 @@ public abstract class SqlReadModelProjector<T> extends SqlReadModel implements R
 
 	// -- Schema --
 
+	/** SQL states of a CREATE another session overtook: unique_violation (on the catalogue), duplicate_table, duplicate_object. */
+	private static final Set<String> MADE_BY_ANOTHER_INSTANCE = Set.of("23505", "42P07", "42710");
+
 	/**
 	 * Subclasses return their DDL statements (CREATE TABLE IF NOT EXISTS ...).
 	 */
@@ -198,10 +202,31 @@ public abstract class SqlReadModelProjector<T> extends SqlReadModel implements R
 		try (var conn = dataSource().getConnection();
 			 var statement = conn.createStatement()) {
 			for (String ddl : createTables()) {
-				statement.execute(ddl);
+				create(statement, ddl);
 			}
 		} catch (SQLException e) {
 			throw new RuntimeException("Failed to ensure readmodel tables", e);
+		}
+	}
+
+	/**
+	 * Runs a {@code CREATE ... IF NOT EXISTS} that another instance may be running at the same moment, as instances of
+	 * one deployment do that start together on a new database.
+	 * <p>
+	 * PostgreSQL looks whether the object exists and creates it after, so the later of two sessions fails on a unique
+	 * index of its catalogue although what it asked for is there. That failure is only raised once the other session
+	 * has committed, so running the statement again finds the object and does nothing. The alternative — an advisory
+	 * lock around the statements — is PostgreSQL's alone, where this runs against any database.
+	 */
+	private static void create(Statement statement, String ddl) throws SQLException {
+		try {
+			statement.execute(ddl);
+		} catch (SQLException e) {
+			if (!MADE_BY_ANOTHER_INSTANCE.contains(String.valueOf(e.getSQLState()))) {
+				throw e;
+			}
+			LOGGER.debug("another instance made it at the same moment: {}", ddl);
+			statement.execute(ddl);
 		}
 	}
 
@@ -217,7 +242,7 @@ public abstract class SqlReadModelProjector<T> extends SqlReadModel implements R
 	private void ensureBookmarkTable() {
 		try (var conn = dataSource().getConnection();
 			 var statement = conn.createStatement()) {
-			statement.execute("""
+			create(statement, """
 					CREATE TABLE IF NOT EXISTS %s (
 						reader VARCHAR(255) NOT NULL PRIMARY KEY,
 						%s,

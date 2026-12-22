@@ -25,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
 import org.sliceworkz.eventmodeling.observability.BoundedContextObserver;
+import org.sliceworkz.eventmodeling.observability.Decision;
 import org.sliceworkz.eventmodeling.observability.Observation;
 import org.sliceworkz.eventmodeling.observability.Outcome;
 import org.sliceworkz.eventmodeling.ports.Consumption;
@@ -167,6 +168,7 @@ public final class RecordingBoundedContextObserver implements BoundedContextObse
 		private volatile Throwable failure;
 		private volatile boolean closed;
 		private final List<Consumption> consumption = new CopyOnWriteArrayList<>();
+		private volatile Decision decision;
 
 		private Recording ( Observation<?> observation, Recording parent, String thread ) {
 			this.observation = observation;
@@ -218,6 +220,13 @@ public final class RecordingBoundedContextObserver implements BoundedContextObse
 		 */
 		public List<Consumption> consumption ( ) {
 			return List.copyOf(consumption);
+		}
+
+		/**
+		 * @return what a command decided on and what it decided, empty for any other operation
+		 */
+		public Optional<Decision> decision ( ) {
+			return Optional.ofNullable(decision);
 		}
 
 		/**
@@ -287,6 +296,19 @@ public final class RecordingBoundedContextObserver implements BoundedContextObse
 			}
 			if ( checkReportable("consumed") ) {
 				recording.consumption.add(consumption);
+			}
+		}
+
+		@Override
+		public void decided ( Decision decision ) {
+			if ( !(recording.observation instanceof Observation.CommandExecution) && !(recording.observation instanceof Observation.CommandEvaluation) ) {
+				violations.add("%s told of a decision, which only a command reports".formatted(recording.observation));
+			}
+			if ( recording.decision != null ) {
+				violations.add("%s told of its decision twice".formatted(recording.observation));
+			}
+			if ( checkReportable("decided") ) {
+				recording.decision = decision;
 			}
 		}
 

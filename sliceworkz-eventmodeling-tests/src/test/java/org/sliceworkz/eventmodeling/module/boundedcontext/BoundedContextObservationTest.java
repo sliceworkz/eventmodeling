@@ -298,7 +298,9 @@ public class BoundedContextObservationTest extends AbstractMockDomainTest {
 		Recording raised = observer.recordings(Observation.ProvidedEvent.class).stream()
 				.filter(r -> r.observation(Observation.ProvidedEvent.class).eventType().equals(EventType.of(SecondDomainEvent.class)))
 				.findFirst().orElseThrow();
-		assertSame(run, raised.parent().orElseThrow(), "what the automation raised is observed inside its run");
+		Recording item = raised.parent().orElseThrow();
+		assertEquals("RecordingAutomation", item.observation(Observation.AutomationItem.class).automation(), "what the automation raised is observed inside the item it handled");
+		assertSame(run, item.parent().orElseThrow(), "and the item inside its run");
 	}
 
 	// ── containment ──────────────────────────────────────────────────────────

@@ -224,11 +224,7 @@ public class InboundModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVENT_T
 			// one translation is one step of one flow: the tracing is derived per inbound event, and the
 			// correlation id is the inbound event's when it carries one - the translation continues that
 			// flow - or freshly minted when it does not (a legacy event's translation starts its own)
-			Tracing eventTracing = Tracing.actorAndChannel(translatorName, "translation").instance(instance);
-			String inboundCorrelationId = Tracing.readFrom(eventWithMeta).correlationId();
-			if ( inboundCorrelationId != null ) {
-				eventTracing = eventTracing.correlationId(inboundCorrelationId);
-			}
+			Tracing eventTracing = Tracing.actorAndChannel(translatorName, "translation").instance(instance).inFlowOf(eventWithMeta);
 			TranslatorContext<INBOUND_EVENT_TYPE,DOMAIN_EVENT_TYPE> tracedContext = new TracingTranslatorContext<>(context.get(), eventTracing);
 
 			invoke(translator, translatorName, eventWithMeta.type(), eventTracing, () -> translator.translate(eventWithMeta, tracedContext));

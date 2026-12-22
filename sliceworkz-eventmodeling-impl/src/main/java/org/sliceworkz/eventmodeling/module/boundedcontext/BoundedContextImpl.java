@@ -217,7 +217,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			List<BusinessRule> businessRules,
 			HealthReporter healthReporter,
 			BoundedContextEvent.ShreddableValueSettings shreddableValues,
-			String applicationVersion ) {
+			String applicationVersion) {
 		this.name = name;
 		this.shreddableValues = shreddableValues;
 		this.applicationVersion = applicationVersion;
@@ -553,7 +553,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	@Override
 	public <READ_MODEL extends ReadModel<? extends DOMAIN_EVENT_TYPE>> READ_MODEL read ( Class<READ_MODEL> readModelClass, Object... params ) {
 		rejectATracingAmong(readModelClass, params);
-		return readmodelModule.read(readModelClass, callerTracing(), params);
+		return readmodelModule.read(readModelClass, callerTracing(readModelClass), params);
 	}
 
 	/**
@@ -571,7 +571,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	@Override
 	public <READ_MODEL extends ReadModel<? extends DOMAIN_EVENT_TYPE>> READ_MODEL readUnbounded ( Class<READ_MODEL> readModelClass, Object... params ) {
 		rejectATracingAmong(readModelClass, params);
-		return readmodelModule.liveModelUnbounded(readModelClass, callerTracing(), params);
+		return readmodelModule.liveModelUnbounded(readModelClass, callerTracing(readModelClass), params);
 	}
 
 	// traced variant: a capability takes no tracing; the no-tracing overload binds one
@@ -753,7 +753,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		@Override
 		public <READ_MODEL extends ReadModel<? extends INBOUND_EVENT_TYPE>> READ_MODEL read ( Class<READ_MODEL> readModelClass, Object... params ) {
 			rejectATracingAmong(readModelClass, params);
-			return inboundReadmodelModule.read(readModelClass, callerTracing(), params);
+			return inboundReadmodelModule.read(readModelClass, callerTracing(readModelClass), params);
 		}
 
 		@Override
@@ -768,7 +768,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		@Override
 		public <READ_MODEL extends ReadModel<? extends OUTBOUND_EVENT_TYPE>> READ_MODEL read ( Class<READ_MODEL> readModelClass, Object... params ) {
 			rejectATracingAmong(readModelClass, params);
-			return outboundReadmodelModule.read(readModelClass, callerTracing(), params);
+			return outboundReadmodelModule.read(readModelClass, callerTracing(readModelClass), params);
 		}
 
 		@Override
@@ -828,7 +828,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 
 	@Override
 	public Evaluation evaluate ( Command<DOMAIN_EVENT_TYPE> command ) {
-		return evaluate(command, callerTracing());
+		return evaluate(command, callerTracing(command.getClass()));
 	}
 
 	// traced variant: a capability takes no tracing; the no-tracing overload binds one
@@ -838,7 +838,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 
 	@Override
 	public Evaluation evaluate ( CommandWithResult<DOMAIN_EVENT_TYPE, ?> command ) {
-		return evaluate(command, callerTracing());
+		return evaluate(command, callerTracing(command.getClass()));
 	}
 
 	// traced variant: a capability takes no tracing; the no-tracing overload binds one
@@ -855,13 +855,22 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		return TracingScope.current().orElseGet(() -> Tracing.init(instance));
 	}
 
+	/**
+	 * The caller's tracing for an operation of the given command or read model, marked as followed when the observer
+	 * asks for that. A flow followed already is not asked about again.
+	 */
+	private Tracing callerTracing ( Class<?> component ) {
+		Tracing tracing = callerTracing();
+		return !tracing.sampled() && observer.follows(tracing, name, component) ? tracing.sampled(true) : tracing;
+	}
+
 	/*
 	 * COMMAND EXECUTION
 	 */
 
 	@Override
 	public Optional<EventReference> execute ( Command<DOMAIN_EVENT_TYPE> command, Execution execution ) {
-		return RetryOnConflict.run(execution.retryPolicy(), ( ) -> execute(command, execution.idempotencyKey(), callerTracing()));
+		return RetryOnConflict.run(execution.retryPolicy(), ( ) -> execute(command, execution.idempotencyKey(), callerTracing(command.getClass())));
 	}
 
 	private Optional<EventReference> execute ( Command<DOMAIN_EVENT_TYPE> command, String idempotencyKey, Tracing tracing ) {
@@ -872,7 +881,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 
 	@Override
 	public <RESPONSE_TYPE> CommandExecutionResult<RESPONSE_TYPE> execute ( CommandWithResult<DOMAIN_EVENT_TYPE, RESPONSE_TYPE> command, Execution execution ) {
-		return RetryOnConflict.run(execution.retryPolicy(), ( ) -> execute(command, execution.idempotencyKey(), callerTracing()));
+		return RetryOnConflict.run(execution.retryPolicy(), ( ) -> execute(command, execution.idempotencyKey(), callerTracing(command.getClass())));
 	}
 
 	private <RESPONSE_TYPE> CommandExecutionResult<RESPONSE_TYPE> execute ( CommandWithResult<DOMAIN_EVENT_TYPE, RESPONSE_TYPE> command, String idempotencyKey, Tracing tracing ) {

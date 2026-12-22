@@ -18,6 +18,7 @@
 package org.sliceworkz.eventmodeling.observability;
 
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
+import org.sliceworkz.eventmodeling.events.Tracing;
 
 /**
  * What a bounded context reports about the work it does, for an application to turn into meters, spans,
@@ -74,6 +75,26 @@ public interface BoundedContextObserver {
 	 * @return the scope of this one operation, never null
 	 */
 	<O extends Outcome> Observation.Scope<O> start ( Observation<O> observation );
+
+	/**
+	 * Whether this observer wants the flow followed that a command, an evaluation or a read is about to be part of
+	 * ({@link Tracing#sampled()}). Answered {@code true}, the operation runs with its tracing marked, so everything
+	 * it raises carries the mark and what reacts to it later, on another thread or another instance, is marked too.
+	 * What the caller did before is not marked in hindsight.
+	 * <p>
+	 * An edge that knows from the request alone that a flow is to be followed binds a tracing that says so, and this
+	 * is not asked. It is for what an edge cannot know: which bounded context, and which command or read model, a
+	 * request ends up in. Asked on the caller's thread before every such operation of a flow not followed already,
+	 * so it is answered from memory. Nothing the framework does depends on the answer.
+	 *
+	 * @param tracing the caller's tracing: actor, channel, agent and correlation id
+	 * @param boundedContext the bounded context's name
+	 * @param component the command's or the read model's class
+	 * @return whether to follow this operation and what it leads to; {@code false} by default
+	 */
+	default boolean follows ( Tracing tracing, String boundedContext, Class<?> component ) {
+		return false;
+	}
 
 	/**
 	 * The bounded context's {@link org.sliceworkz.eventmodeling.boundedcontext.BoundedContextListener}

@@ -2545,6 +2545,16 @@ is containment, so the extra tag changes no existing query and no DCB boundary.
   the binding, and `MonitoredPortTest.aRequestsBoundTracingIsTheFlowOfItsPortCallsAndOfTheCommandItExecutes`
   (with its two neighbours) the port call and the command picking it up, and an inner binding winning
 
+**A flow can be followed: `Tracing.sampled()`, the tag `x-sampled`.** Someone watching a context wants the detail of
+some flows and not of all; the mark says which, and the framework only carries it: `storeOn` writes the flag tag,
+`readFrom` reads it, `Tracing.inFlowOf(event)` takes it over together with the correlation id wherever a component
+reacts to an event (translator, publisher, dispatcher, policy), and `CorrelatedTodoItem.sampled()` hands it across a
+todo list, as `correlationId()` does. No behaviour, query or boundary depends on it, and a flow nobody follows stores
+nothing more. An edge binds a tracing that is marked; `BoundedContextObserver.follows(...)` decides at the start of a
+command, an evaluation or a read, for what an edge cannot know (which context, which command): whoever watches says
+what it wants followed, so there is no setting of its own to pass along. A throwing observer follows nothing. `TracingScope` also puts the bound correlation id in the logging context
+(`MDC_CORRELATION_ID`), so a log line names its flow. `FlowSamplingTest` pins it.
+
 **An instance heartbeat — a killed process says nothing, so liveness is a bookmark, not an event:**
 - **The problem.** A reader of the monitoring stream learns a process is gone when it reports
   `BoundedContextStopping`/`Stopped` (a JVM shutdown hook terminates the context) or a later process
@@ -3087,6 +3097,14 @@ what it answered, which is what an observation is.
   `translate` event counters, the translator and dispatcher counters and timers, the read model
   `ec.*` meters, the live model render meters, the aggregate load meters, the snapshot meters and the
   automation batch meters
+- **What a command decided on is told apart from how it ended: `Scope.decided(Decision)`**, once, before
+  `completed`/`failed`, for an execution and an evaluation alike: its decision models with what each streamed and
+  handled, the boundary its append is checked against and the head it was pinned at, the idempotency key, the
+  events it raised with their tags (and reference, when stored) and the violated rules. No payload and no personal
+  data. The alternative — components on the outcomes — loses because the same facts belong to a rejection, a
+  conflict and a failure too. Skipped for a context nobody observes
+- **A read of a registered read model is a `RegisteredRead`** (answering how far it is projected where the read
+  model says so), and **a todo item an `AutomationItem`** nested in its `AutomationRun`, under the item's own flow
 - **A completion is an answer, not only a success** — the same split the `BoundedContextEvent`s make. A
   command answers `Executed` (raised per type, and what was appended — empty for a swallowed idempotent
   repeat), `Conflicted` (the DCB outcome) or `Rejected` (a `BusinessException`); an aggregate append

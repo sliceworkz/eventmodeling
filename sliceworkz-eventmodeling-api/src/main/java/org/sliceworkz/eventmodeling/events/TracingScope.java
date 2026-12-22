@@ -20,6 +20,8 @@ package org.sliceworkz.eventmodeling.events;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import org.slf4j.MDC;
+
 /**
  * The tracing of the work the calling thread is doing on behalf of an edge — typically the HTTP request it
  * serves — bound once, where that work enters the application, and picked up by everything the framework
@@ -61,6 +63,13 @@ import java.util.function.Supplier;
  */
 public final class TracingScope implements AutoCloseable {
 
+	/**
+	 * The key the bound tracing's correlation id is put under in the logging context (SLF4J's {@code MDC}) for as
+	 * long as it is bound, so a log pattern naming it ({@code %X{correlationId:-}}) ties every line written while
+	 * the flow was at work to its events and its trace.
+	 */
+	public static final String MDC_CORRELATION_ID = "correlationId";
+
 	private static final ThreadLocal<Tracing> BOUND = new ThreadLocal<>();
 
 	private final Tracing previous;
@@ -86,6 +95,7 @@ public final class TracingScope implements AutoCloseable {
 		}
 		TracingScope scope = new TracingScope(BOUND.get());
 		BOUND.set(tracing);
+		logUnder(tracing);
 		return scope;
 	}
 
@@ -141,6 +151,15 @@ public final class TracingScope implements AutoCloseable {
 			BOUND.remove();
 		} else {
 			BOUND.set(previous);
+		}
+		logUnder(previous);
+	}
+
+	private static void logUnder ( Tracing tracing ) {
+		if ( tracing == null || tracing.correlationId() == null ) {
+			MDC.remove(MDC_CORRELATION_ID);
+		} else {
+			MDC.put(MDC_CORRELATION_ID, tracing.correlationId());
 		}
 	}
 

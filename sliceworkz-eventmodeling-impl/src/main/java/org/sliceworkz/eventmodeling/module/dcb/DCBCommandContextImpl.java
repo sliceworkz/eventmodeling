@@ -445,6 +445,11 @@ public class DCBCommandContextImpl<CONSUMED_EVENT_TYPE, PRODUCED_EVENT_TYPE> imp
 		return ruleBook;
 	}
 	
+	/** The command's result when it got as far as having one; {@code null} for a command that failed before deciding. */
+	CommandResultImpl<CONSUMED_EVENT_TYPE, PRODUCED_EVENT_TYPE> commandResultIfAny ( ) {
+		return commandResult;
+	}
+
 	public ProjectorMetrics projectorMetrics ( ) {
 		return projectorMetrics == null?ProjectorMetrics.empty():projectorMetrics;
 	}

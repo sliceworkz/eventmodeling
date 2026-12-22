@@ -339,7 +339,8 @@ public class AutomationProcessor<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> implements Bo
 											outcome = AutomationBatch.handleBatch(
 													automation, AutomationBatch.correlatedContexts(automationContextFactory, tracing), batchSize, partition, processorIdentification.toString(),
 													() -> terminating || processorMode == ProcessorMode.STOPPED || instanceMode == ProcessorInstanceMode.STANDBY,
-													t -> lastFailure = t);
+													t -> lastFailure = t,
+													itemTracing -> observer.start(new Observation.AutomationItem(boundedContext, processorIdentification.id(), itemTracing == null ? tracing : itemTracing)));
 											scope.completed(new Outcome.AutomationRan(outcome.streamed(), outcome.handled(), outcome.failed(), Optional.ofNullable(outcome.lastProducedEvent())));
 										} catch ( RuntimeException | Error e ) {
 											scope.failed(e);

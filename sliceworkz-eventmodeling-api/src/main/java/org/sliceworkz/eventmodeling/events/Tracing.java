@@ -36,13 +36,20 @@ import org.sliceworkz.eventstore.events.Tags;
  * address or an identity provider's id: those identify the person, and a tag cannot be erased. The same holds for
  * {@code agentName}, the name a person gave their agent: it should name no person.
  */
-public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId ) {
+public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled ) {
 
 	/**
 	 * A tracing that names no cause: the one every step that is not a reaction to an event takes.
 	 */
 	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId ) {
-		this(instance, actor, channel, command, agentId, agentName, correlationId, null);
+		this(instance, actor, channel, command, agentId, agentName, correlationId, null, false);
+	}
+
+	/**
+	 * A tracing of a flow nobody asked to follow, which is what a flow is unless {@link #sampled(boolean)} says otherwise.
+	 */
+	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId ) {
+		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, false);
 	}
 
 	public static final String UNKNOWN_ACTOR = null;
@@ -84,6 +91,13 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	public static final String TAG_CAUSED_BY = "x-caused-by";
 
 	/**
+	 * The tag, without a value, on every event raised in a flow that is being followed ({@code x-sampled}): what
+	 * carries {@link #sampled()} across the steps that react to an event later, on another thread or another
+	 * instance. Absent on every other event, so a flow nobody follows stores nothing more.
+	 */
+	public static final String TAG_SAMPLED = "x-sampled";
+
+	/**
 	 * The tag the actor is stored under on every event the framework appends ({@code x-actor}), for a query
 	 * selecting the events one actor caused — for instance the overrides one actor made, through
 	 * {@link org.sliceworkz.eventmodeling.rules.RuleTags#overriddenBy}. The value is stripped, exactly as
@@ -100,15 +114,15 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	}
 
 	public Tracing actor ( String actor ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
 	}
 
 	public Tracing channel ( String channel ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
 	}
 
 	public Tracing command ( String command ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
 	}
 
 	/**
@@ -116,7 +130,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * (MCP). Both values are optional; a {@code null} pair leaves no agent tags on the event.
 	 */
 	public Tracing agent ( String agentId, String agentName ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
 	}
 
 	/**
@@ -127,7 +141,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * by carrying that event's correlation id ({@link #readFrom}) onto everything it raises.
 	 */
 	public Tracing correlationId ( String correlationId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
 	}
 
 	/**
@@ -137,7 +151,31 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * which is what the correlation id names.
 	 */
 	public Tracing causedBy ( String causationId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+	}
+
+	/**
+	 * Returns a copy saying whether this flow is being followed: whether whoever watches the bounded context
+	 * ({@link org.sliceworkz.eventmodeling.observability.BoundedContextObserver}) should keep the detail of what it
+	 * does. The framework decides nothing on it and behaves the same either way; it only carries it along, as it
+	 * carries the correlation id, onto everything the flow raises and every step that reacts to it.
+	 */
+	public Tracing sampled ( boolean sampled ) {
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+	}
+
+	/**
+	 * Returns a copy that is a step of the flow the given event belongs to: its correlation id, when it carries one,
+	 * and whether that flow is being followed. Actor and channel stay this tracing's, since who takes the step is not
+	 * who started the flow.
+	 *
+	 * @param event the event this step reacts to
+	 * @return this tracing, in the event's flow
+	 */
+	public Tracing inFlowOf ( Event<?> event ) {
+		Tracing flow = readFrom(event);
+		Tracing step = flow.correlationId() == null ? this : correlationId(flow.correlationId());
+		return step.sampled(flow.sampled());
 	}
 
 	public static final Tracing init ( Instance instance ) {
@@ -145,7 +183,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	}
 
 	public Tracing instance ( Instance instance ) {
-		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId);
+		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled);
 	}
 
 	public static final Tracing actorAndChannel ( String actor, String channel ) {
@@ -190,8 +228,9 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 		String agentName = tagValue(event, TAG_AGENT_NAME).orElse(null);
 		String correlationId = tagValue(event, TAG_CORRELATION_ID).orElse(null);
 		String causationId = tagValue(event, TAG_CAUSED_BY).orElse(null);
+		boolean sampled = event.tags().tag(TAG_SAMPLED).isPresent();
 
-		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId);
+		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled);
 	}
 
 	private static final Optional<String> tagValue ( Event<?> event, String tagName ) {
@@ -228,6 +267,9 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 		addTag(tags, TAG_AGENT_NAME, agentName);
 		addTag(tags, TAG_CORRELATION_ID, correlationId);
 		addTag(tags, TAG_CAUSED_BY, causationId);
+		if ( sampled ) {
+			tags.add(Tag.of(TAG_SAMPLED));
+		}
 
 		Tags extraTags = new Tags(tags);
 		Tags mergedTags = event.tags().merge(extraTags);

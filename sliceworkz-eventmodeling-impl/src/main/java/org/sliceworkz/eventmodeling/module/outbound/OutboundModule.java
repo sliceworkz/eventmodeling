@@ -215,9 +215,8 @@ public class OutboundModule<OUTBOUND_EVENT_TYPE> implements LifecycleCapability 
 				try {
 					// a dispatcher sends what it is handed through a port; where that port's adapter executes a command
 					// on another bounded context, it runs in the flow of the event dispatched, with the dispatcher as actor
-					Tracing tracing = Tracing.actorAndChannel(dispatcherName, CHANNEL).instance(instance);
-					String correlationId = Tracing.readFrom(eventWithMeta).correlationId();
-					BoundTracing.run(correlationId == null ? tracing : tracing.correlationId(correlationId), ( ) -> dispatcher.when(eventWithMeta));
+					Tracing tracing = Tracing.actorAndChannel(dispatcherName, CHANNEL).instance(instance).inFlowOf(eventWithMeta);
+					BoundTracing.run(tracing, ( ) -> dispatcher.when(eventWithMeta));
 					scope.completed(Outcome.Done.INSTANCE);
 				} catch ( RuntimeException | Error e ) {
 					scope.failed(e);

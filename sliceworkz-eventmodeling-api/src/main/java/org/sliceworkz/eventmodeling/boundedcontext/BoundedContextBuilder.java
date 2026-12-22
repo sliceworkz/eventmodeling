@@ -134,16 +134,6 @@ public interface BoundedContextBuilder<C extends BoundedContext<?,?,?>> {
 	BoundedContextBuilder<C> observer(BoundedContextObserver observer);
 
 	/**
-	 * Asks {@code sampler}, when a command, an evaluation or a read of this context begins, whether to follow the
-	 * flow it belongs to. See {@link org.sliceworkz.eventmodeling.events.TracingSampler}. By default nothing is
-	 * followed that the caller's own tracing does not already say to follow.
-	 *
-	 * @param sampler the sampler; must not be {@code null}
-	 * @return this builder
-	 */
-	BoundedContextBuilder<C> sampler ( org.sliceworkz.eventmodeling.events.TracingSampler sampler );
-
-	/**
 	 * The observer the event store this context builds reports its own operations to — appends, queries,
 	 * bookmarks, projector batches, erasures — taking precedence over the one the storage was built with.
 	 * <p>

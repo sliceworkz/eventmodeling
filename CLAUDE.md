@@ -2550,9 +2550,9 @@ some flows and not of all; the mark says which, and the framework only carries i
 `readFrom` reads it, `Tracing.inFlowOf(event)` takes it over together with the correlation id wherever a component
 reacts to an event (translator, publisher, dispatcher, policy), and `CorrelatedTodoItem.sampled()` hands it across a
 todo list, as `correlationId()` does. No behaviour, query or boundary depends on it, and a flow nobody follows stores
-nothing more. An edge binds a tracing that is marked; `BoundedContextBuilder.sampler(TracingSampler)` decides at the
-start of a command, an evaluation or a read, for what an edge cannot know (which context, which command). A throwing
-sampler follows nothing. `TracingScope` also puts the bound correlation id in the logging context
+nothing more. An edge binds a tracing that is marked; `BoundedContextObserver.follows(...)` decides at the start of a
+command, an evaluation or a read, for what an edge cannot know (which context, which command): whoever watches says
+what it wants followed, so there is no setting of its own to pass along. A throwing observer follows nothing. `TracingScope` also puts the bound correlation id in the logging context
 (`MDC_CORRELATION_ID`), so a log line names its flow. `FlowSamplingTest` pins it.
 
 **An instance heartbeat — a killed process says nothing, so liveness is a bookmark, not an event:**

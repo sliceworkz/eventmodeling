@@ -53,7 +53,6 @@ import org.sliceworkz.eventmodeling.boundedcontext.ProcessorKind;
 import org.sliceworkz.eventmodeling.boundedcontext.ProcessorStatus;
 import org.sliceworkz.eventmodeling.events.Instance;
 import org.sliceworkz.eventmodeling.events.Tracing;
-import org.sliceworkz.eventmodeling.events.TracingSampler;
 import org.sliceworkz.eventmodeling.events.TracingScope;
 import org.sliceworkz.eventmodeling.rules.BusinessRule;
 import org.sliceworkz.eventmodeling.rules.Evaluation;
@@ -185,8 +184,6 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	/** The rulebook declared on the builder, announced on {@code BoundedContextStarting}. */
 	private final List<BusinessRule> businessRules;
 
-	private final TracingSampler sampler;
-
 	public BoundedContextImpl (
 			String name,
 			List<? extends Slice<? extends BoundedContext<?,?,?>>> deployedFeatureSlices,
@@ -220,9 +217,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			List<BusinessRule> businessRules,
 			HealthReporter healthReporter,
 			BoundedContextEvent.ShreddableValueSettings shreddableValues,
-			String applicationVersion,
-			TracingSampler sampler) {
-		this.sampler = sampler;
+			String applicationVersion) {
 		this.name = name;
 		this.shreddableValues = shreddableValues;
 		this.applicationVersion = applicationVersion;
@@ -861,20 +856,12 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	}
 
 	/**
-	 * The caller's tracing for an operation of the given command or read model, marked as followed when the sampler
-	 * says so. A flow followed already is not asked about again.
+	 * The caller's tracing for an operation of the given command or read model, marked as followed when the observer
+	 * asks for that. A flow followed already is not asked about again.
 	 */
 	private Tracing callerTracing ( Class<?> component ) {
 		Tracing tracing = callerTracing();
-		if ( tracing.sampled() || sampler == TracingSampler.NONE ) {
-			return tracing;
-		}
-		try {
-			return sampler.sample(tracing, name, component) ? tracing.sampled(true) : tracing;
-		} catch ( RuntimeException e ) {
-			LOGGER.debug("the sampler of bounded context '{}' failed on {}; not following it", name, component.getSimpleName(), e);
-			return tracing;
-		}
+		return !tracing.sampled() && observer.follows(tracing, name, component) ? tracing.sampled(true) : tracing;
 	}
 
 	/*

@@ -23,6 +23,7 @@ import org.sliceworkz.eventmodeling.ports.Consumption;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
+import org.sliceworkz.eventmodeling.events.Tracing;
 
 /**
  * What {@link BoundedContextObserver#contained(BoundedContextObserver)} returns: the observer, with nothing
@@ -58,6 +59,16 @@ final class ContainedObserver implements BoundedContextObserver {
 	@Override
 	public void listenerFailed ( String boundedContext, BoundedContextEvent event, Exception failure ) {
 		contain("listenerFailed", () -> delegate.listenerFailed(boundedContext, event, failure));
+	}
+
+	@Override
+	public boolean follows ( Tracing tracing, String boundedContext, Class<?> component ) {
+		try {
+			return delegate.follows(tracing, boundedContext, component);
+		} catch ( RuntimeException | LinkageError e ) {
+			report("follows", e);
+			return false;
+		}
 	}
 
 	private void contain ( String method, Runnable call ) {

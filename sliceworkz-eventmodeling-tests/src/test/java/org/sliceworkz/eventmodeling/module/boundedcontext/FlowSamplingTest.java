@@ -60,6 +60,7 @@ import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.FirstDom
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.SecondDomainEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockInboundEvent.SomeInboundEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockPublisher;
+import org.sliceworkz.eventmodeling.observability.BoundedContextObserver;
 import org.sliceworkz.eventmodeling.observability.Decision;
 import org.sliceworkz.eventmodeling.observability.Observation;
 import org.sliceworkz.eventmodeling.observability.Outcome;
@@ -75,7 +76,7 @@ import org.sliceworkz.eventstore.stream.EventStream;
 
 /**
  * Following a flow: the mark on its tracing travels with the correlation id, over every hop and onto every event;
- * nothing is marked that nobody asked to follow; a sampler can start following at the command or the read; and an
+ * nothing is marked that nobody asked to follow; an observer can start following at the command or the read; and an
  * observer is told what a command decided on.
  */
 public class FlowSamplingTest extends AbstractMockDomainTest {
@@ -144,12 +145,20 @@ public class FlowSamplingTest extends AbstractMockDomainTest {
 	}
 
 	@Test
-	void aSamplerFollowsTheCommandItChoosesAndABrokenOneFollowsNothing ( ) {
-		Mock domain = buildBoundedContext(builder().sampler(( tracing, context, component ) -> {
-			if ( "broken".equals(tracing.actor()) ) {
-				throw new IllegalStateException("no");
+	void anObserverFollowsTheCommandItChoosesAndABrokenOneFollowsNothing ( ) {
+		Mock domain = buildBoundedContext(builder().observer(new BoundedContextObserver ( ) {
+			@Override
+			public <O extends Outcome> Observation.Scope<O> start ( Observation<O> observation ) {
+				return observer.start(observation);
 			}
-			return context.equals("UnitTestBoundedContext") && component == DecidingCommand.class;
+
+			@Override
+			public boolean follows ( Tracing tracing, String context, Class<?> component ) {
+				if ( "broken".equals(tracing.actor()) ) {
+					throw new IllegalStateException("no");
+				}
+				return context.equals("UnitTestBoundedContext") && component == DecidingCommand.class;
+			}
 		}));
 
 		domain.execute(new CorrelationPropagationTest.RaiseTwoEventsCommand("a", "b"));

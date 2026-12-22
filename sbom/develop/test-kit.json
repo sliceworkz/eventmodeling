@@ -4,7 +4,7 @@
   "serialNumber" : "urn:uuid:a8759c93-3c8b-3dc3-90aa-db9aa1ce85ad",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-12-21T10:56:39Z",
+    "timestamp" : "2026-12-22T08:04:37Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -110,35 +110,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "fc31ede782df966e388d6cf552d2ab33"
+          "content" : "e3c1d0004f4927e5a13e756fad8cc122"
         },
         {
           "alg" : "SHA-1",
-          "content" : "25a57a747f60ddf1c4179dc44f0fad169270bc0c"
+          "content" : "ee009ff3e2763fa6543a265216d06221bd74747c"
         },
         {
           "alg" : "SHA-256",
-          "content" : "c1f2d9a8b84990d1980fd758044b7ea28316b53e1bd5c3805fa696be35c18181"
+          "content" : "f9e2ca93e20238f358021778ab981917e963a0d497f87df271414b9c7b05f1ce"
         },
         {
           "alg" : "SHA-512",
-          "content" : "613a7447dadf556cf7c8f258fca545e8f42b943e79142e1265dbcca0c849c3ee034cf527f1021fc472237f426a7aa51d0a738ed6683cbc80e62a6024127ac004"
+          "content" : "24099e5fb693d9435ec8ff85a059be0d87ac8647ca441547afdf3ac2c6037beceeca868aa1cad404149aaa7fcb249c9477fab67f11f5be2377e665d17291f7fa"
         },
         {
           "alg" : "SHA-384",
-          "content" : "1d573b66731999a91a05f8424bbc0b729867f2152b55fcd6543d7b22ab3d5d857d8591bd023bd26213c194a4db8042a3"
+          "content" : "09b70cefbdf79e501f3f57a4dd4853cc3a758e23384a550eed7b4c62f69935fc9624cf228c2857b14471b0e5abb2759b"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "93f2cbc438057c5b28c8443e5119c846723f6f3033e26343a1bdd9472727b097fbfa6fafae373b92a47fedd14efbf758"
+          "content" : "a8e2196db2098ad08cce91831f0de00fbd19afd1c943216ab2514510b94b64c7c5083d75385ead936b94a0459acc05e2"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "a4da8c8ffb05f70bebbcf0986f9bb40703203d73ed4a645551e7654de6907ba0"
+          "content" : "db5adbda9b0ec448c6ecee21ed8f85a22ca0dc025aabc7776d08c18d68b489d5"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "d8df4f42aee979c47bc4b3c7eda25410f4a199a6e403a57709996938228059723474156fb6be77b71972418f4c4179c4c55b2d02999272363961502dfd24a020"
+          "content" : "ce8342ce89d62fd9f94b6fda6c8561e7d53cf2fafd97f329ce81270a43f604c0e781fbcceb36b920606a8b318a96584a930d238d8919612c9121a5093d923dee"
         }
       ],
       "licenses" : [
@@ -301,35 +301,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c14f2d8abd93ff53e633cd78e59f5b0b"
+          "content" : "f86015cff04927090ac8f81f757f9dac"
         },
         {
           "alg" : "SHA-1",
-          "content" : "d30716fec6ad6b2afae9fb4a24b0759eb6a32d73"
+          "content" : "32052412cd7caa14b8333f45e9669cf5063e8623"
         },
         {
           "alg" : "SHA-256",
-          "content" : "e5810240ce8a31c283cc3b56e969cf4e1bffa4028f540b2b867399af3256d55e"
+          "content" : "b79faafe857df6f96f9630d973f23c2b2a1bbcfbf1a299bc184e3bacf89caff9"
         },
         {
           "alg" : "SHA-512",
-          "content" : "fb877f72f4445eccf39413dda7bf2d5abfefc4661d083f90b35d12ab0a2ae176285cfcf9b369f5643c77c93049ae4e4f148dbc8b3647ee1ca267f80a8a0e5fa5"
+          "content" : "a20395d5ff4dd0508474a69a48c711f546600f9b4ce3713c112c4532734430b7fc8ae82fbe4b8fc326acfad083d21f9f20ac647bf905af2b5d3799a71d2499ae"
         },
         {
           "alg" : "SHA-384",
-          "content" : "cff33561b8cc277420a0955cbb6fa42db70634fb162f64a20dd32d1a9c499e6a5ca25ba4570ee6d5220673c1f164ee2d"
+          "content" : "66874186ca6f117dbe3cc163ccb2aa7abb194cf27c7875e2b20724e547c62c704ce2b3fcc2848d28d365903fc8011a97"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "cee627bdf1db9cfffd3ec8f02c9c1a15769c6d57354f6e8950cbad9805db6e6c69a3ac6c76f489971cc16cb88f30ac3a"
+          "content" : "eea508288ae5555919f41c8e681a8f0363d18dba4fca70fe9ca530fbbf5fcf9195053a422cd63c4c29132b3a3b5548c7"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "71b61460a30ac1b1babee7d9b5ae3e91cd4fdd657787ef5ba57291afd5746404"
+          "content" : "9b6d205e54158bd644a2c67f6d6d5a8baa84d9d37bf2284aff5d995e045936bb"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "9fc016a0dd17544c81a958966e94d403ab725f2b14816fece67e0d80b716915f2592506e0dde96f0634549364f72ea315069caac0e5fc9303c80bb92988f245a"
+          "content" : "f3ef0aad755446925a152ba79f5ee536bb2d193474a8a5686247eb1116b4e0f02124862fe7e36a4a9f1a733229a6e393cb98e4aeb713c8feeef8f9fb15971787"
         }
       ],
       "licenses" : [
@@ -1676,44 +1676,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.h2database/h2@2.5.252?type=jar",
+      "bom-ref" : "pkg:maven/com.h2database/h2@2.6.260?type=jar",
       "group" : "com.h2database",
       "name" : "h2",
-      "version" : "2.5.252",
+      "version" : "2.6.260",
       "description" : "H2 Database Engine",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "0487a30efd1e588133a3b1e404f30f2d"
+          "content" : "8e7154f5236f61ac1800c8634017b158"
         },
         {
           "alg" : "SHA-1",
-          "content" : "993ba74eafa574df15f4809f8082a12f67cad34b"
+          "content" : "3fa96403ae12b5a62ab2b1b97b5e0a0630f9822a"
         },
         {
           "alg" : "SHA-256",
-          "content" : "90b11dc413da82070ef15fc943282c1408e6ffd34fa68998335fea8603b5ff20"
+          "content" : "f56d88d44918981255857ae400f0df7f81cc4b085dd93b0aedccd76f76b9dbc7"
         },
         {
           "alg" : "SHA-512",
-          "content" : "13fde1ed16eb80f169f204f0d61270f8dc6e98edd01e464d05e74502137d39ed2c712de4d8768d459392fe4b84cf385c161aec26502cfc342bb218596d205f96"
+          "content" : "44df15745bb51923acc31f64d64e389eedaa78e0dd6b2110806b72a6ca9d7675219d485dd0800d4a93fb1ba10ce016b0542dd875b0fcc19423e20face6db6a5c"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2127f0f4d63198deabbd3613f846f4b0f9e3d17cf48be52e7ed2216f978f928f189ba88d58ba86f9f028e513606dbf71"
+          "content" : "1997740a45b334f4dafda08650476af4230c6f2cbe0c7e4b8db82dc95304402a5c3e118cc5926bdc2ad6703c2e6faeb0"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c0844114705418eaba426d8ff5d82901fdf55f30cc2e15c5d338cd677544e3b232c1563743ebae1edb1e1a8cf6bf3a52"
+          "content" : "945d29ca7ad2a0c4f54fadd0f3bfe14b56a9752617b7cb05498c3bf51aa2c617f76ea8d9a208cc6f256fa1edd410b639"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "a6a9a6a9d12eb6d7a01f851d0110d042443d7b2fa5c580508c1b737c157a442b"
+          "content" : "e90640380ab388ed79cb23c7c62d5609df29a86b579748a1afb71a3d998a118e"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "1f239b5aa7759734e7a0449b5baea631239bf6fa3711e214dd6d0edd053b2eff643a5207e0887996b56e00487acd4f53019e66a59e3a9d2bd6b538cf35f06f6b"
+          "content" : "1854243e8b70f44555397db9b24003de6c53b735d9beda0ba41f55b2a3f435f38e15c0254003c8eba79c49da791323ece46a4936d609e0ea7b2cbea770c1d28e"
         }
       ],
       "licenses" : [
@@ -1729,7 +1729,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.h2database/h2@2.5.252?type=jar",
+      "purl" : "pkg:maven/com.h2database/h2@2.6.260?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2896,7 +2896,7 @@
         "pkg:maven/org.junit.jupiter/junit-jupiter-api@6.1.3?type=jar",
         "pkg:maven/tools.jackson.core/jackson-databind@3.3.1?type=jar",
         "pkg:maven/com.tngtech.archunit/archunit-junit5@1.5.1?type=jar",
-        "pkg:maven/com.h2database/h2@2.5.252?type=jar",
+        "pkg:maven/com.h2database/h2@2.6.260?type=jar",
         "pkg:maven/org.postgresql/postgresql@42.7.15?type=jar",
         "pkg:maven/org.testcontainers/testcontainers-postgresql@2.0.5?type=jar",
         "pkg:maven/com.zaxxer/HikariCP@7.1.0?type=jar"
@@ -3069,7 +3069,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/com.h2database/h2@2.5.252?type=jar",
+      "ref" : "pkg:maven/com.h2database/h2@2.6.260?type=jar",
       "dependsOn" : [ ]
     },
     {

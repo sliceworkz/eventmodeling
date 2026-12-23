@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-23T08:06:34+01:00",
+  "runAt": "2026-12-23T08:19:34+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.13",
-  "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
+  "commit": "33fcb3a1402959450aa9ecb0f285eb0969c5a795",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51272408563",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51274635392",
   "dryRun": false,
   "projectVersion": "0.13.1-SNAPSHOT",
   "policy": {
@@ -61,6 +61,10 @@
     "tagDate": "2026-12-13T17:27:35Z",
     "dependencyUpdates": [
       {
+        "commit": "33fcb3a1402959450aa9ecb0f285eb0969c5a795",
+        "subject": "Minor update: maven.maven-source-plugin.version 3.4.0 -> 3.5.0 (#331)"
+      },
+      {
         "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
         "subject": "Minor update: h2.version 2.5.252 -> 2.6.260 (#327)"
       },
@@ -79,16 +83,16 @@
     ],
     "otherChanges": 0,
     "ci": {
-      "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
+      "commit": "33fcb3a1402959450aa9ecb0f285eb0969c5a795",
       "state": "green"
     },
     "readiness": {
       "verdict": "ready",
       "lastTag": "v0.13.0",
-      "commit": "cfd95ac446f1c9c78b9dfae68e330add347b64ca",
+      "commit": "33fcb3a1402959450aa9ecb0f285eb0969c5a795",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 4,
+      "dependencyUpdates": 5,
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
@@ -105,7 +109,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-23T07:13:27+00:00"
+      "at": "2026-12-23T07:21:31+00:00"
     }
   },
   "releaseScan": {
@@ -439,7 +443,7 @@
       "ecosystem": "maven",
       "name": "maven.maven-source-plugin.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.4.0",
+      "current": "3.5.0",
       "kind": "property",
       "artifacts": [
         "org.apache.maven.plugins:maven-source-plugin"
@@ -488,56 +492,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "maven.maven-source-plugin.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.4.0",
-      "kind": "property",
-      "artifacts": [
-        "org.apache.maven.plugins:maven-source-plugin"
-      ],
-      "own": false,
-      "group": null,
-      "level": "minor",
-      "target": "3.5.0",
-      "action": "merge-each",
-      "batch": "minor-maven.maven-source-plugin.version",
-      "published": "2026-12-19",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "minor-maven.maven-source-plugin.version",
-      "branch": "deps/release/0.13/minor-maven.maven-source-plugin.version",
-      "action": "merge-each",
-      "level": "minor",
-      "transitive": false,
-      "commit": "ae0d8b5b6b10141628492b102c3ce08deee4324d",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 331,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "maven.maven-source-plugin.version",
-          "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-          "level": "minor",
-          "from": "3.4.0",
-          "to": "3.5.0",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-23T07:13:13Z"
-    }
-  ],
+  "updates": [],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-23T07:13:27+00:00",
+  "pullRequestsReadAt": "2026-12-23T07:21:30+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -545,8 +503,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-22T06:20:55Z",
-    "sbomOrigin": "ci-artifact (run 51001763319)",
+    "dbBuilt": "2026-12-23T06:20:21Z",
+    "sbomOrigin": "ci-artifact (run 51273639387)",
     "sboms": [
       "library",
       "test-kit"

@@ -268,7 +268,7 @@ public class FlowSamplingTest extends AbstractMockDomainTest {
 	@Test
 	void anObserverFollowsAReactionThatNothingFollowedSetOff ( ) {
 		BoundedContextBuilder<Mock> reacting = following(SecondFromFirstPolicy.class);
-		reacting.policy(new SecondFromFirstPolicy()).fromNowOn().stallOnRejection();
+		reacting.policy(new SecondFromFirstPolicy()).fromTheBeginning().stallOnRejection();
 		Mock domain = buildBoundedContext(reacting);
 		domain.event(new FirstDomainEvent("react"));
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertEquals(1, stored(SecondDomainEvent.class).size()));
@@ -301,7 +301,7 @@ public class FlowSamplingTest extends AbstractMockDomainTest {
 				return false;
 			}
 		});
-		builder.policy(new SecondFromFirstPolicy()).fromNowOn().stallOnRejection();
+		builder.policy(new SecondFromFirstPolicy()).fromTheBeginning().stallOnRejection();
 		Mock domain = buildBoundedContext(builder);
 
 		TracingScope.run(alice("flow-4").sampled(true), ( ) -> domain.event(new FirstDomainEvent("followed")));

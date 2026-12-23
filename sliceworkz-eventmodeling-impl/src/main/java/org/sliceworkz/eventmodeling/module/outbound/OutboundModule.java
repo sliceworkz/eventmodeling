@@ -19,6 +19,7 @@ package org.sliceworkz.eventmodeling.module.outbound;
 
 import org.sliceworkz.eventmodeling.events.Tracing;
 import org.sliceworkz.eventmodeling.module.boundedcontext.BoundTracing;
+import org.sliceworkz.eventmodeling.module.boundedcontext.Following;
 import org.sliceworkz.eventmodeling.module.ports.PortCallerScope;
 import org.sliceworkz.eventmodeling.ports.PortCaller;
 import java.util.ArrayList;
@@ -210,12 +211,13 @@ public class OutboundModule<OUTBOUND_EVENT_TYPE> implements LifecycleCapability 
 
 		@Override
 		public void when(Event<OUTBOUND_EVENT_TYPE> eventWithMeta) {
-			try ( Observation.Scope<Outcome.Done> scope = observer.start(new Observation.Dispatch(boundedContext, dispatcherName, eventWithMeta));
-					PortCallerScope.Scope caller = PortCallerScope.enter(PortCaller.dispatcher(dispatcherName), dispatcher.getClass(), Tracing.readFrom(eventWithMeta)) ) {
+			// a dispatcher sends what it is handed through a port; where that port's adapter executes a command
+			// on another bounded context, it runs in the flow of the event dispatched, with the dispatcher as actor
+			Tracing tracing = Following.ask(observer, boundedContext, dispatcher.getClass(),
+					Tracing.actorAndChannel(dispatcherName, CHANNEL).instance(instance).inFlowOf(eventWithMeta));
+			try ( Observation.Scope<Outcome.Done> scope = observer.start(new Observation.Dispatch(boundedContext, dispatcherName, eventWithMeta, tracing));
+					PortCallerScope.Scope caller = PortCallerScope.enter(PortCaller.dispatcher(dispatcherName), dispatcher.getClass(), tracing) ) {
 				try {
-					// a dispatcher sends what it is handed through a port; where that port's adapter executes a command
-					// on another bounded context, it runs in the flow of the event dispatched, with the dispatcher as actor
-					Tracing tracing = Tracing.actorAndChannel(dispatcherName, CHANNEL).instance(instance).inFlowOf(eventWithMeta);
 					BoundTracing.run(tracing, ( ) -> dispatcher.when(eventWithMeta));
 					scope.completed(Outcome.Done.INSTANCE);
 				} catch ( RuntimeException | Error e ) {

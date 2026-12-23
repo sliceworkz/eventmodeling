@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,9 @@ import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.FirstDomainEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.SecondDomainEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockInboundEvent.SomeInboundEvent;
+import org.sliceworkz.eventmodeling.mock.boundedcontext.MockOutboundEvent;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockPublisher;
+import org.sliceworkz.eventmodeling.outbound.Dispatcher;
 import org.sliceworkz.eventmodeling.observability.BoundedContextObserver;
 import org.sliceworkz.eventmodeling.observability.Decision;
 import org.sliceworkz.eventmodeling.observability.Observation;
@@ -210,6 +213,199 @@ public class FlowSamplingTest extends AbstractMockDomainTest {
 		Recording read = observer.last(Observation.RegisteredRead.class);
 		assertEquals(Names.class, read.observation(Observation.RegisteredRead.class).readModelClass());
 		assertEquals(last, read.outcome(Outcome.HandedOut.class).upTo());
+	}
+
+	@Test
+	void anObserverFollowsAnAutomationsItemThatNothingFollowedSetOff ( ) {
+		FollowedTodoList todoList = new FollowedTodoList();
+		BoundedContextBuilder<Mock> builder = following(FollowingAutomation.class);
+		builder.readmodel(todoList).eventuallyConsistent();
+		builder.automation(new FollowingAutomation(todoList));
+		Mock domain = buildBoundedContext(builder);
+
+		domain.event(new FirstDomainEvent("go"));
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertEquals(1, stored(SecondDomainEvent.class).size()));
+		Tracing raised = Tracing.readFrom(stored(SecondDomainEvent.class).get(0));
+		assertTrue(raised.sampled(), "the item's handling is followed");
+		assertEquals(Tracing.readFrom(stored(FirstDomainEvent.class).get(0)).correlationId(), raised.correlationId(),
+				"in the flow the item names");
+		assertFalse(Tracing.readFrom(stored(FirstDomainEvent.class).get(0)).sampled(), "what set it off is not marked in hindsight");
+		await().atMost(Duration.ofSeconds(30)).until(( ) -> observer.recordings(Observation.AutomationItem.class).stream().anyMatch(Recording::closed));
+		assertTrue(observer.last(Observation.AutomationItem.class).observation(Observation.AutomationItem.class).tracing().sampled());
+	}
+
+	@Test
+	void aFollowedItemThatNamesNoFlowGetsAFlowOfItsOwn ( ) {
+		PlainTodoList todoList = new PlainTodoList();
+		BoundedContextBuilder<Mock> builder = following(PlainAutomation.class);
+		builder.readmodel(todoList).eventuallyConsistent();
+		builder.automation(new PlainAutomation(todoList));
+		Mock domain = buildBoundedContext(builder);
+
+		domain.event(new FirstDomainEvent("one"));
+		domain.event(new FirstDomainEvent("two"));
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertEquals(2, stored(SecondDomainEvent.class).size()));
+		List<Tracing> raised = stored(SecondDomainEvent.class).stream().map(Tracing::readFrom).toList();
+		assertTrue(raised.stream().allMatch(Tracing::sampled));
+		assertFalse(raised.get(0).correlationId().equals(raised.get(1).correlationId()), "each item is a flow of its own");
+		String run = observer.last(Observation.AutomationRun.class).observation(Observation.AutomationRun.class).tracing().correlationId();
+		assertTrue(raised.stream().noneMatch(t -> t.correlationId().equals(run)), "not the run's, which the other items share");
+	}
+
+	@Test
+	void anObserverFollowsATranslationThatNothingFollowedSetOff ( ) {
+		BoundedContextBuilder<Mock> builder = following(CorrelationPropagationTest.SomeInboundTranslator.class);
+		builder.inbound().translator(new CorrelationPropagationTest.SomeInboundTranslator());
+		Mock domain = buildBoundedContext(builder);
+		domain.inbound().incoming(new SomeInboundEvent("from outside"));
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertEquals(1, stored(FirstDomainEvent.class).size()));
+		assertTrue(Tracing.readFrom(stored(FirstDomainEvent.class).get(0)).sampled());
+		assertTrue(observer.last(Observation.TranslatorInvocation.class).observation(Observation.TranslatorInvocation.class).tracing().sampled());
+	}
+
+	@Test
+	void anObserverFollowsAReactionThatNothingFollowedSetOff ( ) {
+		BoundedContextBuilder<Mock> reacting = following(SecondFromFirstPolicy.class);
+		reacting.policy(new SecondFromFirstPolicy()).fromNowOn().stallOnRejection();
+		Mock domain = buildBoundedContext(reacting);
+		domain.event(new FirstDomainEvent("react"));
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertEquals(1, stored(SecondDomainEvent.class).size()));
+		assertTrue(Tracing.readFrom(stored(SecondDomainEvent.class).get(0)).sampled());
+		assertTrue(observer.last(Observation.PolicyReaction.class).observation(Observation.PolicyReaction.class).tracing().sampled());
+	}
+
+	@Test
+	void anObserverFollowsAPublicationAndADispatchThatNothingFollowedSetOff ( ) {
+		ListeningDispatcher dispatcher = new ListeningDispatcher();
+		BoundedContextBuilder<Mock> builder = builder().observer(new FollowingObserver(Set.of(MockPublisher.class, ListeningDispatcher.class)));
+		builder.outbound().publisher(new MockPublisher()).dispatcher(dispatcher);
+		Mock domain = buildBoundedContext(builder);
+
+		domain.event(new FirstDomainEvent("publish"));
+
+		await().atMost(Duration.ofSeconds(30)).until(( ) -> dispatcher.bound.size() == 1);
+		assertTrue(observer.last(Observation.Publication.class).observation(Observation.Publication.class).tracing().sampled());
+		assertTrue(observer.last(Observation.Dispatch.class).observation(Observation.Dispatch.class).tracing().sampled());
+		assertTrue(dispatcher.bound.get(0).sampled(), "bound around the dispatcher's own code, for the ports it calls");
+	}
+
+	@Test
+	void workThatIsFollowedAlreadyIsNotAskedAboutAgain ( ) {
+		List<Class<?>> asked = Collections.synchronizedList(new ArrayList<>());
+		BoundedContextBuilder<Mock> builder = builder().observer(new FollowingObserver(Set.of()) {
+			@Override
+			public boolean follows ( Tracing tracing, String context, Class<?> component ) {
+				asked.add(component);
+				return false;
+			}
+		});
+		builder.policy(new SecondFromFirstPolicy()).fromNowOn().stallOnRejection();
+		Mock domain = buildBoundedContext(builder);
+
+		TracingScope.run(alice("flow-4").sampled(true), ( ) -> domain.event(new FirstDomainEvent("followed")));
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertEquals(1, stored(SecondDomainEvent.class).size()));
+		assertFalse(asked.contains(SecondFromFirstPolicy.class));
+
+		domain.event(new FirstDomainEvent("not followed"));
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(( ) -> assertTrue(asked.contains(SecondFromFirstPolicy.class)));
+	}
+
+	private BoundedContextBuilder<Mock> following ( Class<?> component ) {
+		return builder().observer(new FollowingObserver(Set.of(component)));
+	}
+
+	/** Records every scope, and follows the components it names. */
+	private class FollowingObserver implements BoundedContextObserver {
+
+		private final Set<Class<?>> components;
+
+		FollowingObserver ( Set<Class<?>> components ) {
+			this.components = components;
+		}
+
+		@Override
+		public <O extends Outcome> Observation.Scope<O> start ( Observation<O> observation ) {
+			return observer.start(observation);
+		}
+
+		@Override
+		public boolean follows ( Tracing tracing, String context, Class<?> component ) {
+			return components.contains(component);
+		}
+	}
+
+	static class ListeningDispatcher implements Dispatcher<MockOutboundEvent> {
+
+		final List<Tracing> bound = Collections.synchronizedList(new ArrayList<>());
+
+		@Override
+		public EventFilter eventFilter ( ) {
+			return EventFilter.forTypes(MockOutboundEvent.SomeOutboundEvent.class);
+		}
+
+		@Override
+		public void when ( Event<MockOutboundEvent> event ) {
+			bound.add(TracingScope.current().orElseThrow());
+		}
+	}
+
+	record PlainItem ( String value ) { }
+
+	static class PlainTodoList implements TodoListReadModel<MockDomainEvent,PlainItem> {
+
+		private final List<PlainItem> items = Collections.synchronizedList(new ArrayList<>());
+		private volatile EventReference lastEventReference;
+
+		@Override
+		public ReadModelStorage storage ( ) {
+			return ReadModelStorage.EPHEMERAL;
+		}
+
+		@Override
+		public EventFilter eventFilter ( ) {
+			return EventFilter.forTypes(FirstDomainEvent.class, SecondDomainEvent.class);
+		}
+
+		@Override
+		public void when ( Event<MockDomainEvent> event ) {
+			switch ( event.data() ) {
+				case FirstDomainEvent f -> items.add(new PlainItem(f.value()));
+				case SecondDomainEvent s -> items.removeIf(item -> item.value().equals(s.value()));
+				default -> { }
+			}
+			lastEventReference = event.reference();
+		}
+
+		@Override
+		public Stream<PlainItem> streamItems ( Limit limit ) {
+			return List.copyOf(items).stream().limit(limit.isSet() ? limit.value() : Long.MAX_VALUE);
+		}
+
+		@Override
+		public Optional<EventReference> lastEventReference ( ) {
+			return Optional.ofNullable(lastEventReference);
+		}
+	}
+
+	static class PlainAutomation implements Automation<PlainItem,MockDomainEvent> {
+
+		private final PlainTodoList todoList;
+
+		PlainAutomation ( PlainTodoList todoList ) {
+			this.todoList = todoList;
+		}
+
+		@Override
+		public TodoListReadModel<MockDomainEvent,PlainItem> getTodoList ( ) {
+			return todoList;
+		}
+
+		@Override
+		public Optional<EventReference> handle ( PlainItem todoItem, AutomationContext<MockDomainEvent> context ) {
+			return context.event(EphemeralEvent.of(new SecondDomainEvent(todoItem.value()), Tags.none()).withIdempotencyKey("plain:" + todoItem.value()));
+		}
 	}
 
 	private static Tracing alice ( String flow ) {

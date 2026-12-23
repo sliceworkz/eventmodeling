@@ -18,6 +18,7 @@
 package org.sliceworkz.eventmodeling.module.inbound;
 
 import org.sliceworkz.eventmodeling.module.boundedcontext.BoundTracing;
+import org.sliceworkz.eventmodeling.module.boundedcontext.Following;
 import org.sliceworkz.eventmodeling.module.ports.PortCallerScope;
 import org.sliceworkz.eventmodeling.ports.PortCaller;
 import java.time.Instant;
@@ -224,7 +225,8 @@ public class InboundModule<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EVENT_T
 			// one translation is one step of one flow: the tracing is derived per inbound event, and the
 			// correlation id is the inbound event's when it carries one - the translation continues that
 			// flow - or freshly minted when it does not (a legacy event's translation starts its own)
-			Tracing eventTracing = Tracing.actorAndChannel(translatorName, "translation").instance(instance).inFlowOf(eventWithMeta);
+			Tracing eventTracing = Following.ask(observer, boundedContext, translator.getClass(),
+					Tracing.actorAndChannel(translatorName, "translation").instance(instance).inFlowOf(eventWithMeta));
 			TranslatorContext<INBOUND_EVENT_TYPE,DOMAIN_EVENT_TYPE> tracedContext = new TracingTranslatorContext<>(context.get(), eventTracing);
 
 			invoke(translator, translatorName, eventWithMeta.type(), eventTracing, () -> translator.translate(eventWithMeta, tracedContext));

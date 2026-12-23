@@ -21,9 +21,11 @@ import org.sliceworkz.eventmodeling.module.ports.PortCallerScope;
 import org.sliceworkz.eventmodeling.ports.PortCaller;
 import java.util.Iterator;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -120,13 +122,33 @@ public final class AutomationBatch {
 	public static <TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> Function<TODO_ITEM_TYPE,AutomationContext<DOMAIN_EVENT_TYPE>> correlatedContexts (
 			Function<Tracing,AutomationContext<DOMAIN_EVENT_TYPE>> contextFactory,
 			Tracing batchTracing ) {
+		return correlatedContexts(contextFactory, batchTracing, UnaryOperator.identity());
+	}
+
+	/**
+	 * The context to hand each item of a batch, as {@link #correlatedContexts(Function, Tracing)} derives it, with each
+	 * item's tracing put to {@code follow} first: the observer's say on whether the item is to be followed
+	 * ({@link org.sliceworkz.eventmodeling.observability.BoundedContextObserver#follows}). An item followed that names no
+	 * flow of its own gets a correlation id of its own, so following it does not take the rest of the batch along.
+	 *
+	 * @param contextFactory builds a context for a tracing
+	 * @param batchTracing the batch-level tracing
+	 * @param follow answers the tracing to handle an item under, marked as followed when it is to be followed
+	 */
+	public static <TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> Function<TODO_ITEM_TYPE,AutomationContext<DOMAIN_EVENT_TYPE>> correlatedContexts (
+			Function<Tracing,AutomationContext<DOMAIN_EVENT_TYPE>> contextFactory,
+			Tracing batchTracing,
+			UnaryOperator<Tracing> follow ) {
 		AutomationContext<DOMAIN_EVENT_TYPE> batchContext = contextFactory.apply(batchTracing);
 		return item -> {
 			if ( item instanceof CorrelatedTodoItem correlated ) {
 				String correlationId = correlated.correlationId();
 				if ( correlationId != null && !correlationId.isBlank() ) {
-					return contextFactory.apply(batchTracing.correlationId(correlationId.strip()).sampled(correlated.sampled()));
+					return contextFactory.apply(follow.apply(batchTracing.correlationId(correlationId.strip()).sampled(correlated.sampled())));
 				}
+			}
+			if ( !batchTracing.sampled() && follow.apply(batchTracing).sampled() ) {
+				return contextFactory.apply(batchTracing.correlationId(UUID.randomUUID().toString()).sampled(true));
 			}
 			return batchContext;
 		};

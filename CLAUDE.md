@@ -2556,7 +2556,7 @@ reacts to an event (translator, publisher, dispatcher, policy), and `CorrelatedT
 todo list, as `correlationId()` does. No behaviour, query or boundary depends on it, and a flow nobody follows stores
 nothing more. An edge binds a tracing that is marked; `BoundedContextObserver.follows(...)` decides at the start of a
 command, an evaluation or a read, for what an edge cannot know (which context, which command): whoever watches says
-what it wants followed, so there is no setting of its own to pass along. A throwing observer follows nothing. `TracingScope` also puts the bound correlation id in the logging context
+what it wants followed, so there is no setting of its own to pass along. A throwing observer follows nothing. The observer is asked the same before work a component starts on its own (`Following`, impl): an automation's item, a translator's inbound event, a policy's reaction, a publication and a dispatch, each with the component's class, so work nothing followed set off (a time-driven automation's item, an event from outside) is followed when the observer wants it. An automation's item that names no flow gets a correlation id of its own when followed, so it does not take its batch along; `Dispatch`, `Publication` and `PolicyReaction` carry the tracing the work runs under, as `TranslatorInvocation` and `AutomationItem` do. `TracingScope` also puts the bound correlation id in the logging context
 (`MDC_CORRELATION_ID`), so a log line names its flow. `FlowSamplingTest` pins it.
 
 **An instance heartbeat — a killed process says nothing, so liveness is a bookmark, not an event:**

@@ -119,7 +119,8 @@ public sealed interface Observation<O extends Outcome> {
 	 * @param boundedContext the bounded context
 	 * @param translator the translator's name
 	 * @param eventType the inbound event's type
-	 * @param tracing the tracing the translator's raised events carry, continuing the inbound event's flow
+	 * @param tracing the tracing the translator's raised events carry, continuing the inbound event's flow, marked as
+	 *        followed when the observer asked for it ({@link BoundedContextObserver#follows})
 	 */
 	record TranslatorInvocation ( String boundedContext, String translator, EventType eventType, Tracing tracing ) implements Observation<Outcome.Done> { }
 
@@ -129,8 +130,21 @@ public sealed interface Observation<O extends Outcome> {
 	 * @param boundedContext the bounded context
 	 * @param dispatcher the dispatcher's name
 	 * @param event the outbound event
+	 * @param tracing the tracing the dispatcher runs under: the event's flow, marked as followed when the observer
+	 *        asked for it ({@link BoundedContextObserver#follows})
 	 */
-	record Dispatch ( String boundedContext, String dispatcher, Event<?> event ) implements Observation<Outcome.Done> {
+	record Dispatch ( String boundedContext, String dispatcher, Event<?> event, Tracing tracing ) implements Observation<Outcome.Done> {
+
+		/**
+		 * The work in the flow of the event it is handed, as the event says.
+		 *
+		 * @param boundedContext the bounded context
+		 * @param dispatcher the dispatcher's name
+		 * @param event the event
+		 */
+		public Dispatch ( String boundedContext, String dispatcher, Event<?> event ) {
+			this(boundedContext, dispatcher, event, event == null ? null : Tracing.readFrom(event));
+		}
 
 		/**
 		 * @return the type of the event dispatched
@@ -148,8 +162,21 @@ public sealed interface Observation<O extends Outcome> {
 	 * @param boundedContext the bounded context
 	 * @param publisher the publisher's name
 	 * @param event the domain event published
+	 * @param tracing the tracing the publisher runs under: the event's flow, marked as followed when the observer
+	 *        asked for it ({@link BoundedContextObserver#follows})
 	 */
-	record Publication ( String boundedContext, String publisher, Event<?> event ) implements Observation<Outcome.PublicationResult> {
+	record Publication ( String boundedContext, String publisher, Event<?> event, Tracing tracing ) implements Observation<Outcome.PublicationResult> {
+
+		/**
+		 * The work in the flow of the event it is handed, as the event says.
+		 *
+		 * @param boundedContext the bounded context
+		 * @param publisher the publisher's name
+		 * @param event the event
+		 */
+		public Publication ( String boundedContext, String publisher, Event<?> event ) {
+			this(boundedContext, publisher, event, event == null ? null : Tracing.readFrom(event));
+		}
 
 		/**
 		 * @return the type of the domain event published
@@ -167,8 +194,21 @@ public sealed interface Observation<O extends Outcome> {
 	 * @param boundedContext the bounded context
 	 * @param policy the policy's name
 	 * @param event the domain event reacted to
+	 * @param tracing the tracing the reaction runs under: the event's flow, marked as followed when the observer
+	 *        asked for it ({@link BoundedContextObserver#follows})
 	 */
-	record PolicyReaction ( String boundedContext, String policy, Event<?> event ) implements Observation<Outcome.ReactionResult> {
+	record PolicyReaction ( String boundedContext, String policy, Event<?> event, Tracing tracing ) implements Observation<Outcome.ReactionResult> {
+
+		/**
+		 * The work in the flow of the event it is handed, as the event says.
+		 *
+		 * @param boundedContext the bounded context
+		 * @param policy the policy's name
+		 * @param event the event
+		 */
+		public PolicyReaction ( String boundedContext, String policy, Event<?> event ) {
+			this(boundedContext, policy, event, event == null ? null : Tracing.readFrom(event));
+		}
 
 		/**
 		 * @return the type of the domain event reacted to
@@ -321,7 +361,8 @@ public sealed interface Observation<O extends Outcome> {
 	 * @param boundedContext the bounded context
 	 * @param automation the automation's name
 	 * @param tracing the tracing the item is handled under: the flow it belongs to when it says which one
-	 *        ({@link org.sliceworkz.eventmodeling.automation.CorrelatedTodoItem}), the run's own otherwise
+	 *        ({@link org.sliceworkz.eventmodeling.automation.CorrelatedTodoItem}), the run's own otherwise; marked as
+	 *        followed, with a correlation id of its own, when the observer asked for it ({@link BoundedContextObserver#follows})
 	 */
 	record AutomationItem ( String boundedContext, String automation, Tracing tracing ) implements Observation<Outcome.Done> { }
 

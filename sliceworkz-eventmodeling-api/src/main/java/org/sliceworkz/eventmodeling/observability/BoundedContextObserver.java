@@ -86,10 +86,20 @@ public interface BoundedContextObserver {
 	 * is not asked. It is for what an edge cannot know: which bounded context, and which command or read model, a
 	 * request ends up in. Asked on the caller's thread before every such operation of a flow not followed already,
 	 * so it is answered from memory. Nothing the framework does depends on the answer.
+	 * <p>
+	 * Asked too before work a component starts on its own, on its processor's thread: an automation handling a todo
+	 * item, a translator translating an inbound event, a policy reacting, a publisher publishing and a dispatcher
+	 * dispatching, each with its own class as {@code component}. Such work continues the flow of what set it off, and
+	 * is followed when that flow is; this is how work nothing followed set off — a todo item of a time-driven
+	 * automation, an event from outside — comes to be followed. Answered {@code true}, the work runs with its tracing
+	 * marked: an automation's item that names no flow of its own gets a correlation id of its own, so one item
+	 * followed does not take the rest of its batch along.
 	 *
-	 * @param tracing the caller's tracing: actor, channel, agent and correlation id
+	 * @param tracing the caller's tracing, or the tracing the component's work would run under: actor, channel, agent
+	 *        and correlation id
 	 * @param boundedContext the bounded context's name
-	 * @param component the command's or the read model's class
+	 * @param component the class of the command or read model, or of the automation, translator, policy, publisher
+	 *        or dispatcher
 	 * @return whether to follow this operation and what it leads to; {@code false} by default
 	 */
 	default boolean follows ( Tracing tracing, String boundedContext, Class<?> component ) {

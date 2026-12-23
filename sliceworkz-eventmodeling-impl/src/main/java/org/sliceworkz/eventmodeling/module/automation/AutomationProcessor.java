@@ -34,6 +34,7 @@ import org.sliceworkz.eventmodeling.automation.AutomationStatus;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
 import org.sliceworkz.eventmodeling.events.Instance;
 import org.sliceworkz.eventmodeling.events.Tracing;
+import org.sliceworkz.eventmodeling.module.boundedcontext.Following;
 import org.sliceworkz.eventmodeling.module.boundedcontext.BoundedContextEventEmitter;
 import org.sliceworkz.eventmodeling.module.threading.Parking;
 import org.sliceworkz.eventmodeling.module.threading.ProcessorIdentification;
@@ -337,7 +338,8 @@ public class AutomationProcessor<TODO_ITEM_TYPE,DOMAIN_EVENT_TYPE> implements Bo
 									try ( Observation.Scope<Outcome.AutomationRan> scope = observer.start(new Observation.AutomationRun(boundedContext, processorIdentification.id(), tracing)) ) {
 										try {
 											outcome = AutomationBatch.handleBatch(
-													automation, AutomationBatch.correlatedContexts(automationContextFactory, tracing), batchSize, partition, processorIdentification.toString(),
+													automation, AutomationBatch.correlatedContexts(automationContextFactory, tracing,
+															itemTracing -> Following.ask(observer, boundedContext, automation.getClass(), itemTracing)), batchSize, partition, processorIdentification.toString(),
 													() -> terminating || processorMode == ProcessorMode.STOPPED || instanceMode == ProcessorInstanceMode.STANDBY,
 													t -> lastFailure = t,
 													itemTracing -> observer.start(new Observation.AutomationItem(boundedContext, processorIdentification.id(), itemTracing == null ? tracing : itemTracing)));

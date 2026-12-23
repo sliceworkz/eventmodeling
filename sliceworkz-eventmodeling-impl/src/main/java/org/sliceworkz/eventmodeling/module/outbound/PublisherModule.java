@@ -27,6 +27,7 @@ import org.sliceworkz.eventmodeling.boundedcontext.ProcessorKind;
 import org.sliceworkz.eventmodeling.boundedcontext.ProcessorStatus;
 import org.sliceworkz.eventmodeling.events.Instance;
 import org.sliceworkz.eventmodeling.module.boundedcontext.BoundedContextEventEmitter;
+import org.sliceworkz.eventmodeling.module.boundedcontext.Following;
 import org.sliceworkz.eventmodeling.module.eventdispatching.ProjectorProcessor;
 import org.sliceworkz.eventmodeling.module.eventdispatching.ProjectorProcessorAdmin;
 import org.sliceworkz.eventmodeling.module.readmodels.ReadModelModule;
@@ -224,12 +225,13 @@ public class PublisherModule<DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> implements L
 
 		@Override
 		public void when ( Event<DOMAIN_EVENT_TYPE> event ) {
-			try ( Observation.Scope<Outcome.PublicationResult> scope = observer.start(new Observation.Publication(boundedContext, publisherName, event)) ) {
+			Tracing tracing = Following.ask(observer, boundedContext, publisher.getClass(), Publication.tracing(publisherName, event, instance));
+			try ( Observation.Scope<Outcome.PublicationResult> scope = observer.start(new Observation.Publication(boundedContext, publisherName, event, tracing)) ) {
 				try {
 					// "latest" is pinned once, before anything is read, so every readLatest of this
 					// publication sees the same moment; the event being published is at or before it
 					EventReference head = domainEventStream.head().orElse(event.reference());
-					scope.completed(Publication.publish(publisher, publisherName, event, head, instance,
+					scope.completed(Publication.publish(publisher, publisherName, event, head, tracing,
 							reader, outboundEventStream));
 				} catch ( RuntimeException | Error e ) {
 					scope.failed(e);

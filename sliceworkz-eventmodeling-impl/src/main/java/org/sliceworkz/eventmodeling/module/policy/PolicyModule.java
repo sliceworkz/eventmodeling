@@ -35,7 +35,9 @@ import org.sliceworkz.eventmodeling.boundedcontext.ProcessorKind;
 import org.sliceworkz.eventmodeling.boundedcontext.ProcessorStatus;
 import org.sliceworkz.eventmodeling.commands.CommandExecutionCapability;
 import org.sliceworkz.eventmodeling.events.Instance;
+import org.sliceworkz.eventmodeling.events.Tracing;
 import org.sliceworkz.eventmodeling.module.boundedcontext.BoundedContextEventEmitter;
+import org.sliceworkz.eventmodeling.module.boundedcontext.Following;
 import org.sliceworkz.eventmodeling.module.eventdispatching.ProjectorProcessor;
 import org.sliceworkz.eventmodeling.module.eventdispatching.ProjectorProcessorAdmin;
 import org.sliceworkz.eventmodeling.module.threading.ProcessorIdentification;
@@ -282,7 +284,8 @@ public class PolicyModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 
 		@Override
 		public void when ( Event<DOMAIN_EVENT_TYPE> event ) {
-			try ( Observation.Scope<Outcome.ReactionResult> scope = observer.start(new Observation.PolicyReaction(boundedContext, policyName, event)) ) {
+			Tracing tracing = Following.ask(observer, boundedContext, policy.getClass(), Reaction.tracing(policyName, event, instance));
+			try ( Observation.Scope<Outcome.ReactionResult> scope = observer.start(new Observation.PolicyReaction(boundedContext, policyName, event, tracing)) ) {
 				try {
 					if ( skipRequested.remove(event.reference().id()) ) {
 						stalledOn = null;
@@ -293,7 +296,7 @@ public class PolicyModule<DOMAIN_EVENT_TYPE> implements LifecycleCapability {
 					if ( executor == null ) {
 						throw new IllegalStateException("policy module of bounded context '%s' has no command executor yet".formatted(boundedContext));
 					}
-					Outcome.ReactionResult result = Reaction.react(policy, policyName, event, onRejection, instance, executor, domainEventStream);
+					Outcome.ReactionResult result = Reaction.react(policy, policyName, event, onRejection, tracing, executor, domainEventStream);
 					stalledOn = null;
 					if ( result instanceof Outcome.ReactionRejected rejected ) {
 						emitSkipped(event, BoundedContextEvent.PolicySkipReason.REJECTED, rejected.reason());

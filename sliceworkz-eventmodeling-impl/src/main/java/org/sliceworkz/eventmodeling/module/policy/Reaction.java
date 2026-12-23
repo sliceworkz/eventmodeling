@@ -121,6 +121,40 @@ public final class Reaction {
 			Policy<DOMAIN_EVENT_TYPE> policy, String policyName, Event<DOMAIN_EVENT_TYPE> event,
 			PolicyRejectionHandling onRejection, Instance instance, CommandExecutionCapability<DOMAIN_EVENT_TYPE> executor,
 			EventSource<DOMAIN_EVENT_TYPE> domainStream ) {
+		return react(policy, policyName, event, onRejection, tracing(policyName, event, instance), executor, domainStream);
+	}
+
+	/**
+	 * The tracing a reaction runs under: the policy as actor, in the flow of the event it reacts to, naming that event as
+	 * its cause.
+	 *
+	 * @param policyName the policy's name
+	 * @param event the event reacted to
+	 * @param instance the instance reacting
+	 * @return the tracing
+	 */
+	public static Tracing tracing ( String policyName, Event<?> event, Instance instance ) {
+		return Tracing.actorAndChannel(policyName, CHANNEL).instance(instance).causedBy(event.reference().id().value()).inFlowOf(event);
+	}
+
+	/**
+	 * Reacts to one domain event under a given tracing: the one {@link #tracing} answers, marked as followed when the
+	 * observer asked for that.
+	 *
+	 * @param policy the policy
+	 * @param policyName the name it is known by, {@link Policy#policyName()}
+	 * @param event the domain event, as stored
+	 * @param onRejection what a business rejection of the command does
+	 * @param tracing the tracing the command is executed under
+	 * @param executor what executes the command
+	 * @param domainStream the domain stream the command appends to, where a previous reaction left its trace
+	 * @return what the reaction answered
+	 * @throws BusinessException when the command was rejected and the policy stalls on rejections
+	 */
+	public static <DOMAIN_EVENT_TYPE> Outcome.ReactionResult react (
+			Policy<DOMAIN_EVENT_TYPE> policy, String policyName, Event<DOMAIN_EVENT_TYPE> event,
+			PolicyRejectionHandling onRejection, Tracing tracing, CommandExecutionCapability<DOMAIN_EVENT_TYPE> executor,
+			EventSource<DOMAIN_EVENT_TYPE> domainStream ) {
 
 		Optional<Command<DOMAIN_EVENT_TYPE>> answer = policy.react(event);
 		if ( answer == null ) {
@@ -139,12 +173,8 @@ public final class Reaction {
 		}
 
 		// the reaction continues the flow of the event it reacts to, and names that event as its cause
-		Tracing tracing = Tracing.actorAndChannel(policyName, CHANNEL).instance(instance)
-				.causedBy(event.reference().id().value()).inFlowOf(event);
-
 		try {
-			Tracing reacting = tracing;
-			Optional<EventReference> appended = BoundTracing.call(reacting, ( ) -> executor.execute(command, Execution.idempotent(idempotencyKey(policyName, event)).withRetry()));
+			Optional<EventReference> appended = BoundTracing.call(tracing, ( ) -> executor.execute(command, Execution.idempotent(idempotencyKey(policyName, event)).withRetry()));
 			return new Outcome.Reacted(commandName, appended);
 		} catch ( IdempotencyKeyConflictException reactedBefore ) {
 			// some keys stored, some not: the command decided otherwise than the first time, for an event

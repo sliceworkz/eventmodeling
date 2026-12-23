@@ -90,10 +90,38 @@ public final class Publication {
 	public static <DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> Outcome.PublicationResult publish (
 			Publisher<DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> publisher, String publisherName, Event<DOMAIN_EVENT_TYPE> event,
 			EventReference head, Instance instance, BoundedReader<DOMAIN_EVENT_TYPE> reader, EventStream<OUTBOUND_EVENT_TYPE> outboundEventStream ) {
+		return publish(publisher, publisherName, event, head, tracing(publisherName, event, instance), reader, outboundEventStream);
+	}
 
-		// the publication continues the flow of the domain event it publishes: same correlation id, so
-		// "everything of this flow" finds the outbound events too
-		Tracing tracing = Tracing.actorAndChannel(publisherName, "publication").instance(instance).inFlowOf(event);
+	/**
+	 * The tracing a publication runs under: the publisher as actor, in the flow of the domain event it publishes — same
+	 * correlation id, so "everything of this flow" finds the outbound events too.
+	 *
+	 * @param publisherName the name the publisher is reported under
+	 * @param event the domain event, as stored
+	 * @param instance the instance publishing
+	 * @return the tracing
+	 */
+	public static Tracing tracing ( String publisherName, Event<?> event, Instance instance ) {
+		return Tracing.actorAndChannel(publisherName, "publication").instance(instance).inFlowOf(event);
+	}
+
+	/**
+	 * Publishes one domain event under a given tracing: the one {@link #tracing} answers, marked as followed when the
+	 * observer asked for that.
+	 *
+	 * @param publisher the publisher
+	 * @param publisherName the name it is reported under
+	 * @param event the domain event, as stored
+	 * @param head the head of the domain stream, pinned before the publication: what {@code readLatest} reads up to
+	 * @param tracing the tracing the outbound events and the reads carry
+	 * @param reader how a live read model is read up to an event
+	 * @param outboundEventStream where the outbound events go
+	 * @return what the publication answered
+	 */
+	public static <DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> Outcome.PublicationResult publish (
+			Publisher<DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> publisher, String publisherName, Event<DOMAIN_EVENT_TYPE> event,
+			EventReference head, Tracing tracing, BoundedReader<DOMAIN_EVENT_TYPE> reader, EventStream<OUTBOUND_EVENT_TYPE> outboundEventStream ) {
 
 		Context<DOMAIN_EVENT_TYPE,OUTBOUND_EVENT_TYPE> context = new Context<>(publisher, event, head, tracing, reader);
 		publisher.publish(event, context);

@@ -2501,6 +2501,7 @@ is containment, so the extra tag changes no existing query and no DCB boundary.
   run. `OrdersReadyToDispatch`/`DispatchOrderAutomation` in the benchmark module is the worked example
 - **A component's tracing is bound for as long as its own code runs, not only around the calls its context
   forwards.** `AutomationBatch` binds the item's tracing (`TracingScope`) around `handle` and `onFailure`,
+  and around what it logs of a failing item, so the line carries the item's correlation id,
   `InboundModule` binds the translation's around `translate`, and `OutboundModule` binds a dispatcher's — the
   dispatcher as actor, channel `dispatch` (`OutboundModule.CHANNEL`), the dispatched event's correlation id —
   around `when`. That is what keeps a call the component makes *itself* in its flow: a port whose adapter

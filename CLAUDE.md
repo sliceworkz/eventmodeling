@@ -207,6 +207,12 @@ Key concepts:
   where `Object.wait(0)` waits forever. `ParkingTest` pins the thread count both ways, the second as
   the control that the measurement sees pinning at all; `IdleProcessorsHoldNoPlatformThreadsTest`
   pins it through a started bounded context full of idle read models and automations
+- **What a background thread holds while it waits is a `ReentrantLock`, never a monitor**, for the same
+  reason: the elector holds one over a round of lease requests, `AutomationLayoutWatch` while it reads the
+  leases, `CachedReadModelReporter` while its listener writes. In a monitor the thread keeps its carrier,
+  and on one processor whatever it waits for cannot run: an election round stopped every virtual thread for
+  its whole budget, half of every heartbeat. A monitor stays fine around a few fields.
+  `BackgroundThreadsKeepNoCarrierTest` and `AutomationLayoutWatchTest` pin it by recording pinned threads
 - **The processors are started before their threads are submitted**, which is load bearing rather than
   incidental. `Processor.start()` signals a thread that may not be parked yet, and the stopped branch of
   each loop re-checks only its terminating flag before waiting — so a signal arriving first is lost and

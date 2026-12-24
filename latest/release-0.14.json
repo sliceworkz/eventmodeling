@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-24T16:41:57+01:00",
+  "runAt": "2026-12-24T16:44:36+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.14",
   "commit": "89f209a6530eeb748ef7f82d477b02d18c814b1c",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51617069501",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51617497460",
   "dryRun": false,
   "projectVersion": "0.14.1-SNAPSHOT",
   "policy": {
@@ -75,9 +75,7 @@
       "otherChanges": 0,
       "fixes": [],
       "reasons": [],
-      "notes": [
-        "v0.14.0 is not scanned: what a patch would fix is not known"
-      ],
+      "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
@@ -90,15 +88,33 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-24T15:44:04+00:00"
+      "at": "2026-12-24T15:46:13+00:00"
     }
   },
   "releaseScan": {
     "tag": "v0.14.0",
     "tagDate": "2026-12-24T15:35:21Z",
-    "origin": null,
-    "assets": [],
-    "reason": "the release SBOMs could not be downloaded: release not found\n"
+    "origin": "attached to the release",
+    "assets": [
+      "sliceworkz-eventmodeling-0.14.0.cdx.json",
+      "sliceworkz-eventmodeling-testing-0.14.0.cdx.json"
+    ],
+    "reason": null,
+    "sboms": [
+      "sliceworkz-eventmodeling-0.14.0",
+      "sliceworkz-eventmodeling-testing-0.14.0"
+    ],
+    "notScanned": [],
+    "findings": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "negligible": 0,
+      "unknown": 0,
+      "blocking": 0
+    }
   },
   "inventory": [
     {
@@ -458,7 +474,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-24T15:44:03+00:00",
+  "pullRequestsReadAt": "2026-12-24T15:46:12+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],

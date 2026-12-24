@@ -30,7 +30,7 @@ Every capability a bounded context carries is filed under one of these. `AllCapa
 | **operator** — an admin endpoint, a dashboard | `OperationsCapabilities` | `automations`, `restartAutomation`, `stopAutomation`, `processors`, `restartProcessor`, `stopProcessor`, `skipStalledEvent`, `state`, `health` |
 | **erasure requests** | `PrivacyCapability` | `erase`, `eraseCategory` |
 | **the escape hatch** | `ProvidedEventCapability<D>` | `event` |
-| **owner** — whatever built the context | `BoundedContext<D,I,O>` | all of the above, plus `start`/`stop`/`terminate`, `port`, the slice inventory, and `inbound()`/`outbound()`, whose results it narrows for the two audiences above |
+| **owner** — whatever built the context | `BoundedContext<D,I,O>` | all of the above, plus `start`/`stop`/`terminate`, `port`, the slice inventory with [what the slices offer outside](BUSINESS-CAPABILITIES.md), and `inbound()`/`outbound()`, whose results it narrows for the two audiences above |
 
 `UnboundedReadModelCapability<D>` sits outside this table: it reads across every stream regardless of
 context boundaries, is not part of `AllCapabilities`, and is reached by naming it on a context

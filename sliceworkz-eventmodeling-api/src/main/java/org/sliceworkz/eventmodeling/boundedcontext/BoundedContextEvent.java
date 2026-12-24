@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.sliceworkz.eventmodeling.capabilities.BusinessCapability;
 import org.sliceworkz.eventmodeling.automation.AutomationStatus;
 import org.sliceworkz.eventmodeling.ports.Consumption;
 import org.sliceworkz.eventmodeling.ports.PortCaller;
@@ -127,7 +128,8 @@ public sealed interface BoundedContextEvent {
 			List<BusinessRule> businessRules,
 			List<PortBinding> ports,
 			ShreddableValueSettings shreddableValues,
-			String applicationVersion ) implements BoundedContextEvent {
+			String applicationVersion,
+			List<BusinessCapability> businessCapabilities ) implements BoundedContextEvent {
 
 		public BoundedContextStarting {
 			// null is kept, and means "written before a deployment announced its aspects" - which is not
@@ -137,6 +139,14 @@ public sealed interface BoundedContextEvent {
 			businessRules = businessRules == null ? null : List.copyOf(businessRules);
 			// and for the ports: null is an event written before contexts announced their bindings
 			ports = ports == null ? null : List.copyOf(ports);
+			// and for what the slices offer outside: null is an event written before slices could say so
+			businessCapabilities = businessCapabilities == null ? null : List.copyOf(businessCapabilities);
+		}
+
+		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,
+				Set<FeatureSlice> enabledFeatures, Set<FeatureSlice> disabledFeatures, Set<Aspect> aspects,
+				List<BusinessRule> businessRules, List<PortBinding> ports, ShreddableValueSettings shreddableValues, String applicationVersion ) {
+			this(boundedContext, logical, physical, process, enabledFeatures, disabledFeatures, aspects, businessRules, ports, shreddableValues, applicationVersion, null);
 		}
 
 		public BoundedContextStarting ( String boundedContext, String logical, String physical, String process,

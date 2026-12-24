@@ -2425,6 +2425,30 @@ one nobody checks, agreeing with the code only by luck; the reported descriptor
 - `SliceTypeTest` in the api module pins the rule and the mapping; `BoundedContextListenerTest.
   commandExecutedIsAttributedToOwningSlice` a derived type and context on a real descriptor.
 
+### Business capabilities — what a slice offers outside the application's own screens
+
+[BUSINESS-CAPABILITIES.md](BUSINESS-CAPABILITIES.md) is the user-facing guide; keep it in step via links. A slice declares
+`builder.capability().forPersons(API).forAgents(API, MCP)` (package `org.sliceworkz.eventmodeling.capabilities`);
+`BusinessCapabilities` (impl) collects the declarations and `build()` checks them.
+- **It records and checks, and opens nothing.** Endpoints, keys and MCP servers belong to what is built on it: the
+  framework has no network. `businessCapabilities()`, `businessCapabilityOf(Class)` are on `FeatureSliceCapabilities`, the
+  owner's, beside the slice inventory
+- **`BusinessCapability`, not `Capability`**: the framework's own `*Capability` types are what the holder of a context may
+  call
+- **A component is resolved by its exact package**, as `SliceRegistry` attributes a command, so a sub-package or a helper
+  elsewhere belongs to none and stays closed. Therefore a slice sharing its package with another of the context, deployed
+  or not, may declare nothing: `SliceRegistry`'s first-one-wins is harmless for a report and an open door here
+- **The id is `<context interface>/<slice>` in kebab case and wire format** (keys name it); `.id(...)` keeps a renamed
+  slice's. The context's part is the interface being built, not the `C` the slice declares, so a slice over a supertype has
+  the id of the context deploying it
+- Announced once, on `BoundedContextStarting.businessCapabilities` (`null` on an event from before), rather than on the
+  `FeatureSlice` descriptor, which rides on every work event
+- **`Tracing.keyId` (`x-key-id`) is a call made with a key**, and `RuleBook` blocks every override for it (`NOT_WITH_A_KEY`),
+  after the command's own refusal, whose reason is more specific. The key's name is deliberately not on it: it is free
+  text a person typed, on a tag no erasure reaches. `inFlowOf` does not carry it: a later step is not made with the key
+- `BusinessCapabilityTest`, `BusinessRuleEnforcementTest.aCallMadeWithAKeyOverridesNoRule` (with its neighbours) and
+  `TracingTest` pin it
+
 ### Component names are bookmark keys
 
 **A read model, an automation, a translator and a dispatcher are each identified by a name**, which

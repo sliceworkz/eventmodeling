@@ -35,21 +35,31 @@ import org.sliceworkz.eventstore.events.Tags;
  * account), or the name of a component (an automation, a policy). Never the name a person signs in with, an e-mail
  * address or an identity provider's id: those identify the person, and a tag cannot be erased. The same holds for
  * {@code agentName}, the name a person gave their agent: it should name no person.
+ * <p>
+ * {@code keyId} names the key a call was made with, for a program calling an API or an agent working for an organisation;
+ * {@code null} for a person on a screen and for a person's own agent. A call made with a key overrides no business rule.
  */
-public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled ) {
+public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled, String keyId ) {
 
 	/**
 	 * A tracing that names no cause: the one every step that is not a reaction to an event takes.
 	 */
 	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId ) {
-		this(instance, actor, channel, command, agentId, agentName, correlationId, null, false);
+		this(instance, actor, channel, command, agentId, agentName, correlationId, null, false, null);
 	}
 
 	/**
 	 * A tracing of a flow nobody asked to follow, which is what a flow is unless {@link #sampled(boolean)} says otherwise.
 	 */
 	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId ) {
-		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, false);
+		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, false, null);
+	}
+
+	/**
+	 * A tracing of a call made without a key.
+	 */
+	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled ) {
+		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, null);
 	}
 
 	public static final String UNKNOWN_ACTOR = null;
@@ -98,6 +108,12 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	public static final String TAG_SAMPLED = "x-sampled";
 
 	/**
+	 * The tag naming the key a call was made with ({@code x-key-id}), so "what did this key do" is a tag query. The id
+	 * alone: the name a person gave a key may name a person, and a tag cannot be erased.
+	 */
+	public static final String TAG_KEY_ID = "x-key-id";
+
+	/**
 	 * The tag the actor is stored under on every event the framework appends ({@code x-actor}), for a query
 	 * selecting the events one actor caused — for instance the overrides one actor made, through
 	 * {@link org.sliceworkz.eventmodeling.rules.RuleTags#overriddenBy}. The value is stripped, exactly as
@@ -114,15 +130,15 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	}
 
 	public Tracing actor ( String actor ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	public Tracing channel ( String channel ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	public Tracing command ( String command ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	/**
@@ -130,7 +146,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * (MCP). Both values are optional; a {@code null} pair leaves no agent tags on the event.
 	 */
 	public Tracing agent ( String agentId, String agentName ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	/**
@@ -141,7 +157,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * by carrying that event's correlation id ({@link #readFrom}) onto everything it raises.
 	 */
 	public Tracing correlationId ( String correlationId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	/**
@@ -151,7 +167,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * which is what the correlation id names.
 	 */
 	public Tracing causedBy ( String causationId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	/**
@@ -161,7 +177,19 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * carries the correlation id, onto everything the flow raises and every step that reacts to it.
 	 */
 	public Tracing sampled ( boolean sampled ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+	}
+
+	/**
+	 * Returns a copy of a call made with the given key: its id, never the key itself. It belongs to the call and what
+	 * that call raises; a step reacting to it later is made by a component and not with the key, so
+	 * {@link #inFlowOf} does not carry it.
+	 * <p>
+	 * <strong>A call made with a key overrides no business rule</strong>: that is a person's deliberate decision. A person's
+	 * own agent, which can ask that person, is named with {@link #agent} and no key.
+	 */
+	public Tracing key ( String keyId ) {
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
 	}
 
 	/**
@@ -183,7 +211,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	}
 
 	public Tracing instance ( Instance instance ) {
-		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled);
+		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId);
 	}
 
 	public static final Tracing actorAndChannel ( String actor, String channel ) {
@@ -229,8 +257,9 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 		String correlationId = tagValue(event, TAG_CORRELATION_ID).orElse(null);
 		String causationId = tagValue(event, TAG_CAUSED_BY).orElse(null);
 		boolean sampled = event.tags().tag(TAG_SAMPLED).isPresent();
+		String keyId = tagValue(event, TAG_KEY_ID).orElse(null);
 
-		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled);
+		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId);
 	}
 
 	private static final Optional<String> tagValue ( Event<?> event, String tagName ) {
@@ -267,6 +296,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 		addTag(tags, TAG_AGENT_NAME, agentName);
 		addTag(tags, TAG_CORRELATION_ID, correlationId);
 		addTag(tags, TAG_CAUSED_BY, causationId);
+		addTag(tags, TAG_KEY_ID, keyId);
 		if ( sampled ) {
 			tags.add(Tag.of(TAG_SAMPLED));
 		}

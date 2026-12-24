@@ -79,7 +79,7 @@ public class DCBCommandContextImpl<CONSUMED_EVENT_TYPE, PRODUCED_EVENT_TYPE> imp
 	}
 
 	public DCBCommandContextImpl ( String boundedContext, ReadModelModule<CONSUMED_EVENT_TYPE> readModelModule, EventStream<CONSUMED_EVENT_TYPE> queryEventStream, EventStream<PRODUCED_EVENT_TYPE> targetEventStream, Tracing tracing, Overrides overrides ) {
-		this.ruleBook = new RuleBook(overrides);
+		this.ruleBook = new RuleBook(overrides, tracing != null && tracing.keyId() != null && !tracing.keyId().isBlank());
 		this.boundedContext = boundedContext;
 		this.readModelModule = readModelModule;
 		this.queryEventStream = queryEventStream;

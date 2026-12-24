@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.sliceworkz.eventmodeling.capabilities.BusinessCapability;
 import org.sliceworkz.eventmodeling.module.timing.Elapsed;
 import org.sliceworkz.eventmodeling.aggregates.Aggregate;
 import org.sliceworkz.eventmodeling.automation.AutomationStatus;
@@ -183,6 +184,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 
 	/** The rulebook declared on the builder, announced on {@code BoundedContextStarting}. */
 	private final List<BusinessRule> businessRules;
+	private final BusinessCapabilities businessCapabilities;
 
 	public BoundedContextImpl (
 			String name,
@@ -215,6 +217,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			PortReporter portReporter,
 			boolean summarizingPorts,
 			List<BusinessRule> businessRules,
+			BusinessCapabilities businessCapabilities,
 			HealthReporter healthReporter,
 			BoundedContextEvent.ShreddableValueSettings shreddableValues,
 			String applicationVersion) {
@@ -252,6 +255,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		this.portReporter = portReporter;
 		this.summarizingPorts = summarizingPorts;
 		this.businessRules = List.copyOf(businessRules);
+		this.businessCapabilities = businessCapabilities;
 		this.healthReporter = healthReporter;
 		this.instance = instance;
 		this.eventEmitter = eventEmitter;
@@ -359,7 +363,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 		long startedAt = Elapsed.start();
 		try {
 			eventEmitter.emit(new BoundedContextStarting(name, instance.logical(), instance.physical(), instance.process(),
-					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), shreddableValues, applicationVersion));
+					map(deployedFeatureSlices), map(undeployedFeatureSlices), deployedAspects(), businessRules, adapterRegistry.describe(), shreddableValues, applicationVersion, businessCapabilities.all()));
 			if (summarizingPorts) {
 				portReporter.start();
 			}
@@ -915,6 +919,16 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	@Override
 	public <T> List<T> getUndeployedFeatureSlices() {
 		return (List<T>)undeployedFeatureSlices;
+	}
+
+	@Override
+	public List<BusinessCapability> businessCapabilities ( ) {
+		return businessCapabilities.all();
+	}
+
+	@Override
+	public Optional<BusinessCapability> businessCapabilityOf ( Class<?> component ) {
+		return businessCapabilities.of(component);
 	}
 
 	@Override

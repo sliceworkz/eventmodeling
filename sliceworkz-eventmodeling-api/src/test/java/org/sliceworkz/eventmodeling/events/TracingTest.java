@@ -185,6 +185,20 @@ public class TracingTest {
 	}
 
 	@Test
+	void theKeyOfACallIsStoredWithItAndNotCarriedToALaterStep ( ) {
+		Tracing call = Tracing.actorAndChannel("integration-1", "api-key").key("key-1").agent("agent-1", "Planner").sampled(true);
+		EphemeralEvent<String> stored = call.storeOn(Event.of("hello", Tags.none()));
+		Event<String> persisted = Event.of(EventStreamId.forContext("unittests"), EventReference.create(1, 1),
+				stored.type(), stored.type(), stored.data(), stored.tags(), Instant.now());
+
+		assertEquals("key-1", Tracing.readFrom(persisted).keyId());
+		assertEquals("agent-1", call.agentId(), "a copy keeps what it does not change");
+		assertEquals("key-1", call.keyId());
+		assertNull(Tracing.automation(INSTANCE).inFlowOf(persisted).keyId());
+		assertEquals(call.correlationId(), Tracing.automation(INSTANCE).inFlowOf(persisted).correlationId());
+	}
+
+	@Test
 	void automationFactoryHasNoCommand ( ) {
 		Tracing tracing = Tracing.automation(INSTANCE);
 		assertNull(tracing.command());

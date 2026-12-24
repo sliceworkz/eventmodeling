@@ -294,6 +294,8 @@ against every event storage you register, PostgreSQL included. See the
   uniqueness and the edges, sorted by one rule: a validation runs before events exist, or never.
 - [Business rules and enforcement levels](BUSINESS-RULES.md) — rules people may break under conditions,
   who may override them, what gets recorded, and how a user sees it before submitting.
+- [What a slice offers the outside world](BUSINESS-CAPABILITIES.md) — to people, integrations and AI agents, through an
+  API or MCP, and what a call made with a key may not do.
 - [Who may do what](WHO-MAY-DO-WHAT.md) — the audiences a bounded context's capabilities are filed under,
   and how each caller holds only its own.
 - [`CLAUDE.md`](CLAUDE.md) — the design record: why each mechanism is what it is, and the alternatives

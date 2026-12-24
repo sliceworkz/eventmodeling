@@ -35,6 +35,8 @@ import org.sliceworkz.eventmodeling.automation.Automation;
 import org.sliceworkz.eventmodeling.automation.AutomationContext;
 import org.sliceworkz.eventmodeling.automation.AutomationFailureAction;
 import org.sliceworkz.eventmodeling.automation.TodoListReadModel;
+import org.sliceworkz.eventmodeling.events.Tracing;
+import org.sliceworkz.eventmodeling.events.TracingScope;
 import org.sliceworkz.eventstore.events.Event;
 import org.sliceworkz.eventstore.events.EventId;
 import org.sliceworkz.eventstore.events.EventReference;
@@ -134,6 +136,42 @@ public class AutomationBatchTest {
 
 	private AutomationBatch.Outcome runBatch ( ScriptedAutomation automation ) {
 		return AutomationBatch.handleBatch(automation, null, AutomationBatch.batchSizeOf(automation), "scripted", () -> false, null);
+	}
+
+	/** An exception noting the flow bound to the thread whenever its message is read, which is when it is logged. */
+	private static class NotingTheFlow extends RuntimeException {
+
+		private static final long serialVersionUID = 1L;
+
+		private final transient List<String> flows;
+
+		NotingTheFlow ( List<String> flows ) {
+			this.flows = flows;
+		}
+
+		@Override
+		public String getMessage ( ) {
+			flows.add(TracingScope.current().map(Tracing::correlationId).orElse("none"));
+			return "no luck";
+		}
+	}
+
+	/** The scope the item was handled in has closed by then: without one of its own, the line names no flow. */
+	@Test
+	void whatIsLoggedOfAFailureIsInTheFlowOfItsItem ( ) {
+		for ( AutomationFailureAction action : AutomationFailureAction.values() ) {
+			List<String> flows = new ArrayList<>();
+			ScriptedAutomation automation = automation(List.of("a"), item -> { throw new NotingTheFlow(flows); }, (item, cause) -> action);
+			runBatchInFlows(automation);
+			assertFalse(flows.isEmpty());
+			assertEquals(List.of("flow-a"), flows.stream().distinct().toList(), action.name());
+		}
+		assertTrue(TracingScope.current().isEmpty(), "nothing is left bound to the thread");
+	}
+
+	private AutomationBatch.Outcome runBatchInFlows ( ScriptedAutomation automation ) {
+		Function<String,AutomationContext<Object>> contexts = item -> new AutomationContextImpl<>(null, Tracing.actorAndChannel("scripted", "automation").correlationId("flow-" + item));
+		return AutomationBatch.handleBatch(automation, contexts, AutomationBatch.batchSizeOf(automation), "scripted", () -> false, null);
 	}
 
 	@Test

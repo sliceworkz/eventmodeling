@@ -249,26 +249,29 @@ public final class AutomationBatch {
 				} catch ( Throwable t ) {
 					failed++;
 					lastFailure = t;
-					if ( onItemFailure != null ) {
-						onItemFailure.accept(t);
-					}
-					AutomationFailureAction action = determineFailureAction(automation, item, t, context, automationName);
-					Throwable r = rootCauseOf(t);
-
-					// An item is never handled twice within one batch: a failure worth retrying in milliseconds is
-					// about whatever the handler called rather than about the item, and belongs inside handle().
-					// What is useful here is backing the whole batch off, which is what happens between batches --
-					// immediately when the todo list has moved in the meantime, after the poll interval when it has
-					// not, so a conflict with another writer comes straight back and a dead dependency does not spin
-					switch ( action ) {
-						case CONTINUE_AND_RETRY_ITEM_LATER -> LOGGER.error("automation '{}' failed on a todo item, leaving it for a later batch and carrying on: rootcause {} : {}", automationName, r.getClass(), r.getMessage(), t);
-						case RETRY_ITEM -> {
-							LOGGER.error("automation '{}' failed on a todo item, abandoning the rest of this batch so it is retried first: rootcause {} : {}", automationName, r.getClass(), r.getMessage(), t);
-							return new Outcome(streamed, handled, failed, lastProducedEvent, false, lastFailure);
+					// the scope handle ran in is closed by now, and what is logged of the failure belongs to the flow too
+					try ( TracingScope flow = bindTracing(context) ) {
+						if ( onItemFailure != null ) {
+							onItemFailure.accept(t);
 						}
-						case STOP_AUTOMATION -> {
-							LOGGER.error("automation '{}' failed on a todo item: rootcause {} : {}", automationName, r.getClass(), r.getMessage(), t);
-							return new Outcome(streamed, handled, failed, lastProducedEvent, true, lastFailure);
+						AutomationFailureAction action = determineFailureAction(automation, item, t, context, automationName);
+						Throwable r = rootCauseOf(t);
+
+						// An item is never handled twice within one batch: a failure worth retrying in milliseconds is
+						// about whatever the handler called rather than about the item, and belongs inside handle().
+						// What is useful here is backing the whole batch off, which is what happens between batches --
+						// immediately when the todo list has moved in the meantime, after the poll interval when it has
+						// not, so a conflict with another writer comes straight back and a dead dependency does not spin
+						switch ( action ) {
+							case CONTINUE_AND_RETRY_ITEM_LATER -> LOGGER.error("automation '{}' failed on a todo item, leaving it for a later batch and carrying on: rootcause {} : {}", automationName, r.getClass(), r.getMessage(), t);
+							case RETRY_ITEM -> {
+								LOGGER.error("automation '{}' failed on a todo item, abandoning the rest of this batch so it is retried first: rootcause {} : {}", automationName, r.getClass(), r.getMessage(), t);
+								return new Outcome(streamed, handled, failed, lastProducedEvent, false, lastFailure);
+							}
+							case STOP_AUTOMATION -> {
+								LOGGER.error("automation '{}' failed on a todo item: rootcause {} : {}", automationName, r.getClass(), r.getMessage(), t);
+								return new Outcome(streamed, handled, failed, lastProducedEvent, true, lastFailure);
+							}
 						}
 					}
 				}

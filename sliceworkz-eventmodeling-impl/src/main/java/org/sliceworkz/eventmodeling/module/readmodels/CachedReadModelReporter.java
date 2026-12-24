@@ -21,6 +21,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 import org.slf4j.Logger;
@@ -58,6 +59,11 @@ final class CachedReadModelReporter {
 	private final String stream;
 	private final Clock clock;
 
+	/**
+	 * Guards the windows. A lock and never a monitor: the listener an event is emitted to may write it to a database, and on
+	 * Java 21 through 23 a virtual thread waiting inside {@code synchronized} keeps its carrier.
+	 */
+	private final ReentrantLock windows = new ReentrantLock();
 	private Thread thread;
 	private volatile boolean running;
 
@@ -86,27 +92,35 @@ final class CachedReadModelReporter {
 		this.reported = readModels.stream().map(rm -> new Reported(rm, now)).toList();
 	}
 
-	synchronized void start ( ) {
-		if ( reported.isEmpty() || thread != null ) {
-			return;
+	void start ( ) {
+		windows.lock();
+		try {
+			if ( reported.isEmpty() || thread != null ) {
+				return;
+			}
+			running = true;
+			Instant now = clock.instant();
+			for ( Reported r : reported ) {
+				// what happened while stopped was reported by the stop's flush, or not at all: start a window afresh
+				r.last = r.readModel.statistics();
+				r.windowStart = windowStart(now, r.window);
+			}
+			thread = Thread.ofVirtual().name("cached-readmodel-reports-" + boundedContext).start(this::run);
+		} finally {
+			windows.unlock();
 		}
-		running = true;
-		Instant now = clock.instant();
-		for ( Reported r : reported ) {
-			// what happened while stopped was reported by the stop's flush, or not at all: start a window afresh
-			r.last = r.readModel.statistics();
-			r.windowStart = windowStart(now, r.window);
-		}
-		thread = Thread.ofVirtual().name("cached-readmodel-reports-" + boundedContext).start(this::run);
 	}
 
 	/** Reports the unfinished windows and ends the thread; {@link #start()} begins again. */
 	void stop ( ) {
 		Thread ended;
-		synchronized ( this ) {
+		windows.lock();
+		try {
 			running = false;
 			ended = thread;
 			thread = null;
+		} finally {
+			windows.unlock();
 		}
 		if ( ended != null ) {
 			ended.interrupt();
@@ -120,10 +134,15 @@ final class CachedReadModelReporter {
 	}
 
 	/** Reports every window that had activity, up to now, the unfinished ones included. */
-	synchronized void flush ( ) {
-		Instant now = clock.instant();
-		for ( Reported r : reported ) {
-			report(r, now, true);
+	void flush ( ) {
+		windows.lock();
+		try {
+			Instant now = clock.instant();
+			for ( Reported r : reported ) {
+				report(r, now, true);
+			}
+		} finally {
+			windows.unlock();
 		}
 	}
 
@@ -135,13 +154,16 @@ final class CachedReadModelReporter {
 				return;
 			}
 			try {
-				synchronized ( this ) {
+				windows.lock();
+				try {
 					Instant now = clock.instant();
 					for ( Reported r : reported ) {
 						if ( !windowStart(now, r.window).equals(r.windowStart) ) {
 							report(r, now, false);
 						}
 					}
+				} finally {
+					windows.unlock();
 				}
 			} catch ( RuntimeException e ) {
 				LOGGER.error("could not report the caching read models of bounded context '{}'", boundedContext, e);
@@ -149,7 +171,7 @@ final class CachedReadModelReporter {
 		}
 	}
 
-	// guarded by this: reports the window r is in and moves r on to the window now is in
+	// guarded by windows: reports the window r is in and moves r on to the window now is in
 	private void report ( Reported r, Instant now, boolean partial ) {
 		CacheStatistics current = r.readModel.statistics();
 		CacheStatistics before = r.last;

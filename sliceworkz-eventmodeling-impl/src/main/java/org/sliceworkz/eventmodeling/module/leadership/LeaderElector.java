@@ -31,6 +31,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -178,12 +179,19 @@ public class LeaderElector implements Runnable {
 	// A virtual thread per call: nothing is held while no call is outstanding, and a call abandoned at
 	// the round's budget ends its own thread when the storage finally answers or times out.
 	private final ExecutorService storageCalls;
+	/**
+	 * Keeps the election rounds, start, stop and terminate from interleaving. A lock and never a monitor: a round waits
+	 * for the storage's answers while holding it, and on Java 21 through 23 a virtual thread waiting inside
+	 * {@code synchronized} keeps its carrier (see {@link Parking}). On one processor the requests it waits for then cannot
+	 * run either, so every round sits out its whole budget with every other virtual thread standing still.
+	 */
+	private final ReentrantLock rounds = new ReentrantLock();
 	private volatile boolean terminating;
 	private volatile boolean paused;
 	private volatile boolean leasesUnsupported;
-	private boolean threadStarted; // guarded by synchronized(this)
+	private boolean threadStarted; // guarded by rounds
 	// until when a won lease is held without promoting its processor: the startup hold-back, set by
-	// start(); 0 for no hold-back. Guarded by synchronized(this), as are the election rounds
+	// start(); 0 for no hold-back. Guarded by rounds, as are the election rounds
 	private long promoteFromMs;
 
 	/**
@@ -264,18 +272,23 @@ public class LeaderElector implements Runnable {
 	 * other, so a storage that is not answering delays the start by half a heartbeat rather than by a
 	 * connection timeout per lease.
 	 */
-	public synchronized void start ( ) {
-		paused = false;
-		long holdBackMs = distribution.startupHoldBack().toMillis();
-		promoteFromMs = holdBackMs > 0 ? System.currentTimeMillis() + holdBackMs : 0;
-		if ( holdBackMs > 0 && !leases.isEmpty() ) {
-			LOGGER.info("'{}' holds the leases it wins back for {} before running their processors, so instances starting together settle who leads what first",
-					boundedContext, distribution.startupHoldBack());
-		}
-		electOnce();
-		if ( !threadStarted && !leasesUnsupported && !leases.isEmpty() ) {
-			threadStarted = true;
-			Thread.ofVirtual().name("leader-elector/" + boundedContext).start(this);
+	public void start ( ) {
+		rounds.lock();
+		try {
+			paused = false;
+			long holdBackMs = distribution.startupHoldBack().toMillis();
+			promoteFromMs = holdBackMs > 0 ? System.currentTimeMillis() + holdBackMs : 0;
+			if ( holdBackMs > 0 && !leases.isEmpty() ) {
+				LOGGER.info("'{}' holds the leases it wins back for {} before running their processors, so instances starting together settle who leads what first",
+						boundedContext, distribution.startupHoldBack());
+			}
+			electOnce();
+			if ( !threadStarted && !leasesUnsupported && !leases.isEmpty() ) {
+				threadStarted = true;
+				Thread.ofVirtual().name("leader-elector/" + boundedContext).start(this);
+			}
+		} finally {
+			rounds.unlock();
 		}
 	}
 
@@ -284,9 +297,14 @@ public class LeaderElector implements Runnable {
 	 * elector pauses until the next {@link #start()}. This is what a stopped bounded context must do —
 	 * parked processors holding leases would stall the whole deployment.
 	 */
-	public synchronized void stop ( ) {
-		paused = true;
-		releaseEverything(LeadershipReleaseReason.STOPPED);
+	public void stop ( ) {
+		rounds.lock();
+		try {
+			paused = true;
+			releaseEverything(LeadershipReleaseReason.STOPPED);
+		} finally {
+			rounds.unlock();
+		}
 	}
 
 	/**
@@ -297,8 +315,11 @@ public class LeaderElector implements Runnable {
 	public void terminate ( ) {
 		terminating = true;
 		sleeper.wake();
-		synchronized ( this ) {
+		rounds.lock();
+		try {
 			releaseEverything(null);
+		} finally {
+			rounds.unlock();
 		}
 		// interrupts whatever calls are still outstanding rather than waiting them out: this runs from
 		// a JVM shutdown hook too, where a storage that has stopped answering must not hold up the exit
@@ -322,8 +343,11 @@ public class LeaderElector implements Runnable {
 				break;
 			}
 			if ( !terminating && !paused ) {
-				synchronized ( this ) {
+				rounds.lock();
+				try {
 					electOnce();
+				} finally {
+					rounds.unlock();
 				}
 			}
 		}
@@ -332,7 +356,7 @@ public class LeaderElector implements Runnable {
 
 	/**
 	 * One election round: judge every local deadline, then request (or release) every lease and apply
-	 * the outcome to its processor. Guarded by {@code synchronized(this)} at every caller, so a round
+	 * the outcome to its processor. Guarded by {@link #rounds} at every caller, so a round
 	 * from the heartbeat thread and one from {@code start()}/{@code stop()} never interleave.
 	 */
 	private void electOnce ( ) {

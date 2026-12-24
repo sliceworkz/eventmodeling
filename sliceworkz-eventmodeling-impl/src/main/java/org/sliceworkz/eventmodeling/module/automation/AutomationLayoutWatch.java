@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -66,6 +67,12 @@ final class AutomationLayoutWatch implements Runnable {
 	private final Supplier<List<Lease>> leases;
 	private final Duration interval;
 	private final BoundedContextEventEmitter eventEmitter;
+	/**
+	 * A lock and never a monitor: it is held while the leases are read from the storage, and on Java 21 through 23 a
+	 * virtual thread waiting inside {@code synchronized} keeps its carrier (see {@link Parking}). On one processor
+	 * nothing else then runs, the thread this one waits for included.
+	 */
+	private final ReentrantLock lock = new ReentrantLock();
 	private final Parking parking = new Parking();
 	private final Map<String, List<Integer>> reported = new LinkedHashMap<>();
 
@@ -82,18 +89,28 @@ final class AutomationLayoutWatch implements Runnable {
 		this.eventEmitter = eventEmitter;
 	}
 
-	synchronized void start ( ) {
-		if ( running || unsupported ) {
-			return;
+	void start ( ) {
+		lock.lock();
+		try {
+			if ( running || unsupported ) {
+				return;
+			}
+			running = true;
+			thread = Thread.ofVirtual().name("automation-layout-watch/" + boundedContext).start(this);
+		} finally {
+			lock.unlock();
 		}
-		running = true;
-		thread = Thread.ofVirtual().name("automation-layout-watch/" + boundedContext).start(this);
 	}
 
-	synchronized void stop ( ) {
-		running = false;
-		parking.wake();
-		thread = null;
+	void stop ( ) {
+		lock.lock();
+		try {
+			running = false;
+			parking.wake();
+			thread = null;
+		} finally {
+			lock.unlock();
+		}
 	}
 
 	@Override
@@ -110,42 +127,47 @@ final class AutomationLayoutWatch implements Runnable {
 	}
 
 	/** Reads the leases once and reports what changed. */
-	synchronized void lookOnce ( ) {
-		if ( unsupported ) {
-			return;
-		}
-		List<Lease> all;
+	void lookOnce ( ) {
+		lock.lock();
 		try {
-			all = leases.get();
-		} catch ( UnsupportedOperationException noLeases ) {
-			// a storage without leases elects nobody: every instance runs everything, whatever its layout
-			unsupported = true;
-			return;
-		} catch ( RuntimeException e ) {
-			LOGGER.debug("could not read the leases to watch the automations' partition layouts of '{}': {}", boundedContext, e.getMessage());
-			return;
-		}
-		Map<String, TreeSet<Integer>> others = otherLayouts(all);
-		processorsByAutomation.forEach(( automation, processors ) -> {
-			List<Integer> now = List.copyOf(others.getOrDefault(automation, new TreeSet<>()));
-			List<Integer> before = reported.getOrDefault(automation, List.of());
-			processors.forEach(p -> p.conflictingLayouts(now));
-			if ( now.equals(before) ) {
+			if ( unsupported ) {
 				return;
 			}
-			reported.put(automation, now);
-			AutomationProcessor<?,?> any = processors.get(0);
-			int partitions = any.partition().count();
-			BoundedContextEvent.FeatureSlice slice = eventEmitter.sliceFor(any.automation().getClass());
-			if ( now.isEmpty() ) {
-				LOGGER.info("automation '{}' of '{}' no longer sees another partition layout running", automation, boundedContext);
-				eventEmitter.emit(new BoundedContextEvent.AutomationLayoutConflictResolved(boundedContext, automation, partitions, slice));
-			} else {
-				LOGGER.warn("automation '{}' of '{}' runs in {} partition(s) here, and is also running as {} partition(s) elsewhere: both handle the same items until the instances of one layout are stopped",
-						automation, boundedContext, partitions, now);
-				eventEmitter.emit(new BoundedContextEvent.AutomationLayoutConflictDetected(boundedContext, automation, partitions, now, slice));
+			List<Lease> all;
+			try {
+				all = leases.get();
+			} catch ( UnsupportedOperationException noLeases ) {
+				// a storage without leases elects nobody: every instance runs everything, whatever its layout
+				unsupported = true;
+				return;
+			} catch ( RuntimeException e ) {
+				LOGGER.debug("could not read the leases to watch the automations' partition layouts of '{}': {}", boundedContext, e.getMessage());
+				return;
 			}
-		});
+			Map<String, TreeSet<Integer>> others = otherLayouts(all);
+			processorsByAutomation.forEach(( automation, processors ) -> {
+				List<Integer> now = List.copyOf(others.getOrDefault(automation, new TreeSet<>()));
+				List<Integer> before = reported.getOrDefault(automation, List.of());
+				processors.forEach(p -> p.conflictingLayouts(now));
+				if ( now.equals(before) ) {
+					return;
+				}
+				reported.put(automation, now);
+				AutomationProcessor<?,?> any = processors.get(0);
+				int partitions = any.partition().count();
+				BoundedContextEvent.FeatureSlice slice = eventEmitter.sliceFor(any.automation().getClass());
+				if ( now.isEmpty() ) {
+					LOGGER.info("automation '{}' of '{}' no longer sees another partition layout running", automation, boundedContext);
+					eventEmitter.emit(new BoundedContextEvent.AutomationLayoutConflictResolved(boundedContext, automation, partitions, slice));
+				} else {
+					LOGGER.warn("automation '{}' of '{}' runs in {} partition(s) here, and is also running as {} partition(s) elsewhere: both handle the same items until the instances of one layout are stopped",
+							automation, boundedContext, partitions, now);
+					eventEmitter.emit(new BoundedContextEvent.AutomationLayoutConflictDetected(boundedContext, automation, partitions, now, slice));
+				}
+			});
+		} finally {
+			lock.unlock();
+		}
 	}
 
 	/** Per automation of ours, the partition counts other than ours that a live lease names. */

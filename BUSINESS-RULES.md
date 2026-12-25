@@ -156,9 +156,9 @@ command, with `overridableWhen(authorized, whyNot)`:
 - **Defaults when the command takes no decision:** nobody may make a pre-authorized override; anybody
   who asks may make a post-justified override or an override with explanation, and `overridableWhen`
   narrows that. On the other levels there is nothing to decide.
-- **A call made with a key overrides nothing**, whatever the command decides: `Tracing.keyId` is set for a program or an
-  organisation's agent, and an override is a person's deliberate decision. The rule blocks, with a reason saying so
-  (`not-with-a-key`), in an execution and an evaluation alike. A person's own agent carries no key and may ask them.
+- **A call made with a key overrides nothing**, whatever the command decides: an override is a person's
+  deliberate decision. The rule blocks, with a reason saying so (`not-with-a-key`), in an execution and an evaluation
+  alike. Only a person's own agent (`Caller.PERSONS_AGENT`) may override with its key: it can ask that person.
 
 The history a quota counts is written by the kernel, not by the domain: every event raised with an
 override carries `x-rule-overridden:<rule>`, and every event carries `x-actor`. So a per-actor count

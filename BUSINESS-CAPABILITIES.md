@@ -65,16 +65,21 @@ in motion there without changing the keys too.
 Whoever checks the key binds a tracing naming it for the time of the call:
 
 ```java
-TracingScope.run(Tracing.actorAndChannel(serviceAccountId, "api-key").key(keyId), () -> ...);
+TracingScope.run(Tracing.actorAndChannel(serviceAccountId, null)
+        .through(Entry.api("fleet-data/v1")).key(keyId, Caller.INTEGRATION), () -> ...);
 ```
 
 - **Every event it raises carries `x-key-id`**, so "what did this key do" is a tag query. The id only, never the key, and
   not its name either: people write their own name in it, and a tag cannot be erased.
 - **It overrides no business rule**, whatever the command allows. The violated rule comes back as blocking, with a reason
   saying a person has to do it, from `execute` and `evaluate` alike. See [Business rules](BUSINESS-RULES.md), section 5.
-- **A person's own agent is not such a call.** It can ask that person before it overrides, so it is named with
-  `.agent(id, name)` and no key.
+- **A person's own agent may override with its key** (`Caller.PERSONS_AGENT`): it can ask that person first.
+- **`x-caller` says who called**: a person's own program, a person's agent, an integration or an organisation's agent.
 - A step that reacts to such an event later, an automation or a policy, is not made with the key and does not carry it.
+- **`x-entered-through` names the application it came in through**, `API/fleet-data/v1`, `MCP/fines-desk` or
+  `UI/back-office` for a screen, and every later step of the flow does carry that: "what came in through this API, and
+  what came of it" is one tag query. A to-do item hands it on as it hands on the correlation id
+  (`CorrelatedTodoItem.enteredThrough()`).
 
 ## Not the capabilities of a bounded context
 

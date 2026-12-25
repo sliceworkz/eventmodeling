@@ -36,30 +36,34 @@ import org.sliceworkz.eventstore.events.Tags;
  * address or an identity provider's id: those identify the person, and a tag cannot be erased. The same holds for
  * {@code agentName}, the name a person gave their agent: it should name no person.
  * <p>
- * {@code keyId} names the key a call was made with, for a program calling an API or an agent working for an organisation;
- * {@code null} for a person on a screen and for a person's own agent. A call made with a key overrides no business rule.
+ * {@code enteredThrough} names the application the flow came in through, and every later step of it says the same, while
+ * {@code channel} says how this step came about: {@code UI}, {@code API} or {@code MCP} for the call itself,
+ * {@code automation}, {@code policy} and the like for what follows.
+ * <p>
+ * {@code keyId} names the key a call was made with, over an API or by an agent, and {@code caller} who made it; both
+ * {@code null} for a person on a screen. A call made with a key overrides no business rule, unless a person can be asked.
  */
-public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled, String keyId ) {
+public record Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled, String keyId, Entry enteredThrough, Caller caller ) {
 
 	/**
 	 * A tracing that names no cause: the one every step that is not a reaction to an event takes.
 	 */
 	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId ) {
-		this(instance, actor, channel, command, agentId, agentName, correlationId, null, false, null);
+		this(instance, actor, channel, command, agentId, agentName, correlationId, null, false, null, null, null);
 	}
 
 	/**
 	 * A tracing of a flow nobody asked to follow, which is what a flow is unless {@link #sampled(boolean)} says otherwise.
 	 */
 	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId ) {
-		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, false, null);
+		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, false, null, null, null);
 	}
 
 	/**
 	 * A tracing of a call made without a key.
 	 */
 	public Tracing ( Instance instance, String actor, String channel, String command, String agentId, String agentName, String correlationId, String causationId, boolean sampled ) {
-		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, null);
+		this(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, null, null, null);
 	}
 
 	public static final String UNKNOWN_ACTOR = null;
@@ -114,6 +118,15 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	public static final String TAG_KEY_ID = "x-key-id";
 
 	/**
+	 * The tag naming the application a flow came in through ({@code x-entered-through}), as {@link Entry} is written, so
+	 * "what came in through this API, and what came of it" is a tag query. Absent on what nobody outside set off.
+	 */
+	public static final String TAG_ENTERED_THROUGH = "x-entered-through";
+
+	/** The tag naming the kind of {@link Caller} ({@code x-caller}). Absent for a person on a screen. */
+	public static final String TAG_CALLER = "x-caller";
+
+	/**
 	 * The tag the actor is stored under on every event the framework appends ({@code x-actor}), for a query
 	 * selecting the events one actor caused — for instance the overrides one actor made, through
 	 * {@link org.sliceworkz.eventmodeling.rules.RuleTags#overriddenBy}. The value is stripped, exactly as
@@ -130,15 +143,15 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	}
 
 	public Tracing actor ( String actor ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	public Tracing channel ( String channel ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	public Tracing command ( String command ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	/**
@@ -146,7 +159,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * (MCP). Both values are optional; a {@code null} pair leaves no agent tags on the event.
 	 */
 	public Tracing agent ( String agentId, String agentName ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	/**
@@ -157,7 +170,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * by carrying that event's correlation id ({@link #readFrom}) onto everything it raises.
 	 */
 	public Tracing correlationId ( String correlationId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	/**
@@ -167,7 +180,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * which is what the correlation id names.
 	 */
 	public Tracing causedBy ( String causationId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	/**
@@ -177,24 +190,49 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	 * carries the correlation id, onto everything the flow raises and every step that reacts to it.
 	 */
 	public Tracing sampled ( boolean sampled ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	/**
-	 * Returns a copy of a call made with the given key: its id, never the key itself. It belongs to the call and what
+	 * Returns a copy of a call made with the given key: its id, never the key itself. Both belong to the call and what
 	 * that call raises; a step reacting to it later is made by a component and not with the key, so
-	 * {@link #inFlowOf} does not carry it.
+	 * {@link #inFlowOf} does not carry them.
 	 * <p>
-	 * <strong>A call made with a key overrides no business rule</strong>: that is a person's deliberate decision. A person's
-	 * own agent, which can ask that person, is named with {@link #agent} and no key.
+	 * <strong>A call made with a key overrides no business rule</strong>: that is a person's deliberate decision. Only a
+	 * person's own agent may, which can ask that person.
+	 *
+	 * @param keyId the key's id
+	 * @param caller who calls with it
 	 */
-	public Tracing key ( String keyId ) {
-		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId );
+	public Tracing key ( String keyId, Caller caller ) {
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
+	}
+
+	/** Whether this is a call no person can be asked about, which therefore overrides no business rule. */
+	public boolean nobodyToAsk ( ) {
+		return keyId != null && !keyId.isBlank() && ( caller == null || !caller.canAskAPerson() );
+	}
+
+	/**
+	 * Returns a copy of a call that comes in here: its channel is the entry's, and so is that of the whole flow.
+	 *
+	 * @param entry the application it comes in through
+	 */
+	public Tracing through ( Entry entry ) {
+		return channel(entry.channel().name()).enteredThrough(entry);
+	}
+
+	/**
+	 * Returns a copy that is a step of a flow which came in there, keeping its own channel; {@code null} for a flow nobody
+	 * outside set off. For the call itself, see {@link #through}.
+	 */
+	public Tracing enteredThrough ( Entry enteredThrough ) {
+		return new Tracing ( instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller );
 	}
 
 	/**
 	 * Returns a copy that is a step of the flow the given event belongs to: its correlation id, when it carries one,
-	 * and whether that flow is being followed. Actor and channel stay this tracing's, since who takes the step is not
+	 * where that flow came in, and whether it is being followed. Actor and channel stay this tracing's, since who takes the step is not
 	 * who started the flow.
 	 *
 	 * @param event the event this step reacts to
@@ -203,6 +241,9 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	public Tracing inFlowOf ( Event<?> event ) {
 		Tracing flow = readFrom(event);
 		Tracing step = flow.correlationId() == null ? this : correlationId(flow.correlationId());
+		if ( flow.enteredThrough() != null ) {
+			step = step.enteredThrough(flow.enteredThrough());
+		}
 		return step.sampled(flow.sampled());
 	}
 
@@ -211,7 +252,7 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 	}
 
 	public Tracing instance ( Instance instance ) {
-		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId);
+		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller);
 	}
 
 	public static final Tracing actorAndChannel ( String actor, String channel ) {
@@ -258,8 +299,10 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 		String causationId = tagValue(event, TAG_CAUSED_BY).orElse(null);
 		boolean sampled = event.tags().tag(TAG_SAMPLED).isPresent();
 		String keyId = tagValue(event, TAG_KEY_ID).orElse(null);
+		Entry enteredThrough = tagValue(event, TAG_ENTERED_THROUGH).flatMap(Entry::parse).orElse(null);
+		Caller caller = tagValue(event, TAG_CALLER).flatMap(Caller::named).orElse(null);
 
-		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId);
+		return new Tracing(instance, actor, channel, command, agentId, agentName, correlationId, causationId, sampled, keyId, enteredThrough, caller);
 	}
 
 	private static final Optional<String> tagValue ( Event<?> event, String tagName ) {
@@ -297,6 +340,8 @@ public record Tracing ( Instance instance, String actor, String channel, String 
 		addTag(tags, TAG_CORRELATION_ID, correlationId);
 		addTag(tags, TAG_CAUSED_BY, causationId);
 		addTag(tags, TAG_KEY_ID, keyId);
+		addTag(tags, TAG_ENTERED_THROUGH, enteredThrough == null ? null : enteredThrough.toString());
+		addTag(tags, TAG_CALLER, caller == null ? null : caller.name());
 		if ( sampled ) {
 			tags.add(Tag.of(TAG_SAMPLED));
 		}

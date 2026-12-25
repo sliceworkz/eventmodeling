@@ -17,6 +17,7 @@
  */
 package org.sliceworkz.eventmodeling.automation;
 
+import org.sliceworkz.eventmodeling.events.Entry;
 import org.sliceworkz.eventmodeling.events.Tracing;
 
 /**
@@ -71,6 +72,17 @@ public interface CorrelatedTodoItem {
 	 */
 	default boolean sampled ( ) {
 		return false;
+	}
+
+	/**
+	 * The application the flow this item belongs to came in through, so what its handling raises says so too — normally
+	 * read off the event that put the item on the todo list, via {@code Tracing.readFrom(event).enteredThrough()}. An
+	 * item that does not say leaves it off.
+	 *
+	 * @return the application, or {@code null} when unknown or when nobody outside set the flow off
+	 */
+	default Entry enteredThrough ( ) {
+		return null;
 	}
 
 }

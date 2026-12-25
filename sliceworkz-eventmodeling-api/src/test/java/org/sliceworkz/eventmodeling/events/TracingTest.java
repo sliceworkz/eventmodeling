@@ -185,17 +185,45 @@ public class TracingTest {
 	}
 
 	@Test
-	void theKeyOfACallIsStoredWithItAndNotCarriedToALaterStep ( ) {
-		Tracing call = Tracing.actorAndChannel("integration-1", "api-key").key("key-1").agent("agent-1", "Planner").sampled(true);
+	void whereAFlowCameInIsCarriedToALaterStepAndTheKeyIsNot ( ) {
+		Tracing call = Tracing.actorAndChannel("integration-1", null).through(Entry.api("fleet-data/v1")).key("key-1", Caller.INTEGRATION).agent("agent-1", "Planner").sampled(true);
 		EphemeralEvent<String> stored = call.storeOn(Event.of("hello", Tags.none()));
 		Event<String> persisted = Event.of(EventStreamId.forContext("unittests"), EventReference.create(1, 1),
 				stored.type(), stored.type(), stored.data(), stored.tags(), Instant.now());
 
-		assertEquals("key-1", Tracing.readFrom(persisted).keyId());
-		assertEquals("agent-1", call.agentId(), "a copy keeps what it does not change");
-		assertEquals("key-1", call.keyId());
-		assertNull(Tracing.automation(INSTANCE).inFlowOf(persisted).keyId());
-		assertEquals(call.correlationId(), Tracing.automation(INSTANCE).inFlowOf(persisted).correlationId());
+		Tracing read = Tracing.readFrom(persisted);
+		assertEquals("API", read.channel());
+		assertEquals(Entry.api("fleet-data/v1"), read.enteredThrough());
+		assertEquals("key-1", read.keyId());
+		assertEquals(Caller.INTEGRATION, read.caller());
+		assertTrue(stored.tags().tags().contains(org.sliceworkz.eventstore.events.Tag.of(Tracing.TAG_ENTERED_THROUGH, "API/fleet-data/v1")));
+
+		Tracing later = Tracing.automation(INSTANCE).inFlowOf(persisted);
+		assertEquals("automation", later.channel(), "how this step came about");
+		assertEquals(Entry.api("fleet-data/v1"), later.enteredThrough(), "where its flow came in");
+		assertNull(later.keyId());
+		assertNull(later.caller());
+		assertEquals(call.correlationId(), later.correlationId());
+	}
+
+	@Test
+	void anEntryIsReadBackAsItWasWrittenAndAnythingElseIsNone ( ) {
+		for ( Entry entry : new Entry[] { Entry.ui("back-office"), Entry.api("fleet-data/v1"), Entry.mcp(null), Entry.ui(" ") } ) {
+			assertEquals(entry, Entry.parse(entry.toString()).orElseThrow());
+		}
+		assertEquals("MCP", Entry.mcp(null).toString());
+		assertTrue(Entry.parse("api/x").isEmpty());
+		assertTrue(Entry.parse(null).isEmpty());
+	}
+
+	@Test
+	void onlyAPersonsOwnAgentHasSomebodyToAsk ( ) {
+		Tracing call = Tracing.actorAndChannel("someone", "UI");
+		assertFalse(call.nobodyToAsk());
+		assertFalse(call.key("key-1", Caller.PERSONS_AGENT).nobodyToAsk());
+		for ( Caller caller : new Caller[] { Caller.PERSON, Caller.INTEGRATION, Caller.AGENT, null } ) {
+			assertTrue(call.key("key-1", caller).nobodyToAsk(), "" + caller);
+		}
 	}
 
 	@Test

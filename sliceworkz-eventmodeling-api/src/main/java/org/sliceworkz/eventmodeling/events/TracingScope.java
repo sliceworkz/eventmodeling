@@ -29,7 +29,7 @@ import org.slf4j.MDC;
  * <p>
  * An edge binds it upfront, as it authenticates the caller, and closes it when the request is done:
  * <pre>{@code
- * try ( TracingScope scope = TracingScope.bind(Tracing.actorAndChannel(user, "api").correlationId(fromHeader)) ) {
+ * try ( TracingScope scope = TracingScope.bind(Tracing.actorAndChannel(user, null).through(Entry.ui("shop")).correlationId(fromHeader)) ) {
  *     handle(request);
  * }
  * }</pre>

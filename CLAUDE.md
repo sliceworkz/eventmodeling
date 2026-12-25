@@ -2443,8 +2443,9 @@ one nobody checks, agreeing with the code only by luck; the reported descriptor
   the id of the context deploying it
 - Announced once, on `BoundedContextStarting.businessCapabilities` (`null` on an event from before), rather than on the
   `FeatureSlice` descriptor, which rides on every work event
-- **`Tracing.keyId` (`x-key-id`) is a call made with a key**, and `RuleBook` blocks every override for it (`NOT_WITH_A_KEY`),
-  after the command's own refusal, whose reason is more specific. The key's name is deliberately not on it: it is free
+- **`Tracing.keyId` (`x-key-id`) is a call made with a key and `caller` (`x-caller`) who made it**; `RuleBook` blocks every
+  override of one with nobody to ask (`Tracing.nobodyToAsk()`, `NOT_WITH_A_KEY`: all but `Caller.PERSONS_AGENT`), after the
+  command's own refusal, whose reason is more specific. The key's name is deliberately not on it: it is free
   text a person typed, on a tag no erasure reaches. `inFlowOf` does not carry it: a later step is not made with the key
 - `BusinessCapabilityTest`, `BusinessRuleEnforcementTest.aCallMadeWithAKeyOverridesNoRule` (with its neighbours) and
   `TracingTest` pin it
@@ -2579,6 +2580,14 @@ is containment, so the extra tag changes no existing query and no DCB boundary.
   that a legacy event without the tag reads back as a null id (never a minted one); `TracingScopeTest`
   the binding, and `MonitoredPortTest.aRequestsBoundTracingIsTheFlowOfItsPortCallsAndOfTheCommandItExecutes`
   (with its two neighbours) the port call and the command picking it up, and an inner binding winning
+
+**A flow says where it came in: `Tracing.enteredThrough()`, the tag `x-entered-through`.** An `Entry` is a channel (`UI`,
+`API`, `MCP`) and the application on it, written `API/fleet-data/v1`. An edge binds `tracing.through(entry)`, which sets the
+step's own `channel` to the entry's too; `inFlowOf` hands the entry on with the correlation id and leaves the channel, so an
+automation's event says `x-channel:automation` and `x-entered-through:API/fleet-data/v1`; `CorrelatedTodoItem.enteredThrough()`
+hands it across a todo list. The two are one tag because a name alone is ambiguous (an API and an MCP server may share it).
+The key and the caller are the call's alone and go no further, but the monitoring events of that call carry all of them.
+`CorrelationPropagationTest` and `TracingTest` pin it.
 
 **A flow can be followed: `Tracing.sampled()`, the tag `x-sampled`.** Someone watching a context wants the detail of
 some flows and not of all; the mark says which, and the framework only carries it: `storeOn` writes the flag tag,

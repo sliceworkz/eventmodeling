@@ -156,6 +156,9 @@ command, with `overridableWhen(authorized, whyNot)`:
 - **Defaults when the command takes no decision:** nobody may make a pre-authorized override; anybody
   who asks may make a post-justified override or an override with explanation, and `overridableWhen`
   narrows that. On the other levels there is nothing to decide.
+- **A call made with a key overrides nothing**, whatever the command decides: an override is a person's
+  deliberate decision. The rule blocks, with a reason saying so (`not-with-a-key`), in an execution and an evaluation
+  alike. Only a person's own agent (`Caller.PERSONS_AGENT`) may override with its key: it can ask that person.
 
 The history a quota counts is written by the kernel, not by the domain: every event raised with an
 override carries `x-rule-overridden:<rule>`, and every event carries `x-actor`. So a per-actor count
@@ -514,6 +517,8 @@ as they are then.
 - **Overrides carried on `Tracing`.** `Tracing` continues down a flow — into translators and correlated
   automations — and an override must never reach a later step the user did not see. An override is part
   of the request, so it is part of the command.
+- **Refusing a key's overrides where the call comes in.** The edge would have to search every request for them, once per
+  channel, and could not say so in a preview. The kernel has the rule, the request and the caller in hand.
 - **A `check` that throws at the first violation.** It could report only one rule at a time, and it
   would make evaluating a command impossible without executing it.
 

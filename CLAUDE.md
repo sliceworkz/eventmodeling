@@ -1830,7 +1830,7 @@ assembles it.
 - **`processorLag` is the age of the oldest unread event**, per projector-driven processor running here
   (running, and leading where leader-only — a standby's shared bookmark is the leader's to keep): the
   first stored event after its bookmark's read position, against this instance's clock, `DEGRADED`
-  beyond the builder's `processorLagTolerance` (default 1 minute). Raw SPI reads — one head per stream,
+  beyond the builder's `processorLagTolerance` (default 1 minute), naming the ones behind in its `components` detail. Raw SPI reads — one head per stream,
   one bookmark per processor, one event for a processor that is behind — so a poison event is not a lag.
   The alternative — counting events past the bookmark, as the dashboard does — loses for a probe: a
   capped count says nothing about time, which is what a tolerance is set in. Automations are not
@@ -2425,6 +2425,31 @@ one nobody checks, agreeing with the code only by luck; the reported descriptor
 - `SliceTypeTest` in the api module pins the rule and the mapping; `BoundedContextListenerTest.
   commandExecutedIsAttributedToOwningSlice` a derived type and context on a real descriptor.
 
+### Business capabilities — what a slice offers outside the application's own screens
+
+[BUSINESS-CAPABILITIES.md](BUSINESS-CAPABILITIES.md) is the user-facing guide; keep it in step via links. A slice declares
+`builder.capability().forPersons(API).forAgents(API, MCP)` (package `org.sliceworkz.eventmodeling.capabilities`);
+`BusinessCapabilities` (impl) collects the declarations and `build()` checks them.
+- **It records and checks, and opens nothing.** Endpoints, keys and MCP servers belong to what is built on it: the
+  framework has no network. `businessCapabilities()`, `businessCapabilityOf(Class)` are on `FeatureSliceCapabilities`, the
+  owner's, beside the slice inventory
+- **`BusinessCapability`, not `Capability`**: the framework's own `*Capability` types are what the holder of a context may
+  call
+- **A component is resolved by its exact package**, as `SliceRegistry` attributes a command, so a sub-package or a helper
+  elsewhere belongs to none and stays closed. Therefore a slice sharing its package with another of the context, deployed
+  or not, may declare nothing: `SliceRegistry`'s first-one-wins is harmless for a report and an open door here
+- **The id is `<context interface>/<slice>` in kebab case and wire format** (keys name it); `.id(...)` keeps a renamed
+  slice's. The context's part is the interface being built, not the `C` the slice declares, so a slice over a supertype has
+  the id of the context deploying it
+- Announced once, on `BoundedContextStarting.businessCapabilities` (`null` on an event from before), rather than on the
+  `FeatureSlice` descriptor, which rides on every work event
+- **`Tracing.keyId` (`x-key-id`) is a call made with a key and `caller` (`x-caller`) who made it**; `RuleBook` blocks every
+  override of one with nobody to ask (`Tracing.nobodyToAsk()`, `NOT_WITH_A_KEY`: all but `Caller.PERSONS_AGENT`), after the
+  command's own refusal, whose reason is more specific. The key's name is deliberately not on it: it is free
+  text a person typed, on a tag no erasure reaches. `inFlowOf` does not carry it: a later step is not made with the key
+- `BusinessCapabilityTest`, `BusinessRuleEnforcementTest.aCallMadeWithAKeyOverridesNoRule` (with its neighbours) and
+  `TracingTest` pin it
+
 ### Component names are bookmark keys
 
 **A read model, an automation, a translator and a dispatcher are each identified by a name**, which
@@ -2555,6 +2580,14 @@ is containment, so the extra tag changes no existing query and no DCB boundary.
   that a legacy event without the tag reads back as a null id (never a minted one); `TracingScopeTest`
   the binding, and `MonitoredPortTest.aRequestsBoundTracingIsTheFlowOfItsPortCallsAndOfTheCommandItExecutes`
   (with its two neighbours) the port call and the command picking it up, and an inner binding winning
+
+**A flow says where it came in: `Tracing.enteredThrough()`, the tag `x-entered-through`.** An `Entry` is a channel (`UI`,
+`API`, `MCP`) and the application on it, written `API/fleet-data/v1`. An edge binds `tracing.through(entry)`, which sets the
+step's own `channel` to the entry's too; `inFlowOf` hands the entry on with the correlation id and leaves the channel, so an
+automation's event says `x-channel:automation` and `x-entered-through:API/fleet-data/v1`; `CorrelatedTodoItem.enteredThrough()`
+hands it across a todo list. The two are one tag because a name alone is ambiguous (an API and an MCP server may share it).
+The key and the caller are the call's alone and go no further, but the monitoring events of that call carry all of them.
+`CorrelationPropagationTest` and `TracingTest` pin it.
 
 **A flow can be followed: `Tracing.sampled()`, the tag `x-sampled`.** Someone watching a context wants the detail of
 some flows and not of all; the mark says which, and the framework only carries it: `storeOn` writes the flag tag,

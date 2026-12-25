@@ -42,6 +42,8 @@ import org.sliceworkz.eventmodeling.commands.Command;
 import org.sliceworkz.eventmodeling.commands.CommandContext;
 import org.sliceworkz.eventmodeling.commands.DecisionModel;
 import org.sliceworkz.eventmodeling.events.InstanceFactory;
+import org.sliceworkz.eventmodeling.events.TracingScope;
+import org.sliceworkz.eventmodeling.events.Caller;
 import org.sliceworkz.eventmodeling.events.Tracing;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.AbstractMockDomainTest;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.Mock;
@@ -226,6 +228,45 @@ public class BusinessRuleEnforcementTest extends AbstractMockDomainTest {
 		assertEquals(Verdict.BLOCKS, judgement.verdict());
 		assertEquals("only managers may", judgement.reason());
 		assertFalse(judgement.overridable());
+	}
+
+	/** The levels a person may override, each allowed by the command: a call made with a key still overrides none. */
+	@Test
+	void aCallMadeWithAKeyOverridesNoRule ( ) {
+		Mock domain = domain();
+		Tracing withAKey = Tracing.actorAndChannel("integration-1", "API").key("key-1", Caller.INTEGRATION);
+		for ( BusinessRule rule: List.of(PRE_AUTHORIZED, POST_JUSTIFIED, EXPLAINED) ) {
+			RuledCommand allowed = new RuledCommand(Overrides.none().with(rule, "because"),
+					(context, command) -> context.check(rule, true, "violated").overridableWhen(true, (String) null));
+
+			RuleViolationException rejected = assertThrows(RuleViolationException.class, () -> TracingScope.run(withAKey, () -> domain.execute(allowed)));
+			var judgement = rejected.evaluation().judgementOf(rule).orElseThrow();
+			assertEquals(Verdict.BLOCKS, judgement.verdict());
+			assertEquals("only a person can override this rule, not a call made with a key", judgement.reason());
+			assertEquals("not-with-a-key", judgement.reasonMessage().code());
+			assertFalse(TracingScope.call(withAKey, () -> domain.evaluate(allowed)).judgementOf(rule).orElseThrow().overridable(), "the preview says so too");
+			assertTrue(stored().isEmpty());
+		}
+	}
+
+	@Test
+	void aCallMadeWithAKeyIsJudgedAsAnyOtherWhereNothingIsOverridden ( ) {
+		Mock domain = domain();
+		Tracing withAKey = Tracing.actorAndChannel("integration-1", "API").key("key-1", Caller.INTEGRATION);
+
+		TracingScope.run(withAKey, () -> domain.execute(violating(Overrides.of("strict"), GUIDELINE, DEFERRED)));
+
+		assertEquals("key-1", Tracing.readFrom(stored().getFirst()).keyId());
+		assertTrue(stored().getFirst().tags().tags().contains(Tag.of(Tracing.TAG_KEY_ID, "key-1")));
+	}
+
+	/** A person's own agent can ask that person, so its key stands in no way. */
+	@Test
+	void aPersonsOwnAgentStillOverrides ( ) {
+		Mock domain = domain();
+		TracingScope.run(Tracing.actorAndChannel("alice", "MCP").agent("agent-1", "Planner").key("key-1", Caller.PERSONS_AGENT),
+				() -> domain.execute(violating(Overrides.of("post-justified"), POST_JUSTIFIED)));
+		assertEquals(1, stored().size());
 	}
 
 	@Test

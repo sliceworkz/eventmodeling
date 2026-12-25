@@ -18,11 +18,30 @@
 package org.sliceworkz.eventmodeling.boundedcontext;
 
 import java.util.List;
+import java.util.Optional;
+
+import org.sliceworkz.eventmodeling.capabilities.BusinessCapability;
 
 public interface FeatureSliceCapabilities {
 
 	<T> List<T> getDeployedFeatureSlices ( );
 
 	<T> List<T> getUndeployedFeatureSlices ( );
+
+	/**
+	 * What the slices configured on this instance offer outside the application's own screens, by id. A slice declares it
+	 * with {@link BoundedContextBuilder#capability()}, in the aspect that serves it, so an instance running other aspects
+	 * does not know it.
+	 */
+	List<BusinessCapability> businessCapabilities ( );
+
+	/**
+	 * The capability a component is part of, by the convention that a slice is a package: {@code handler.getClass()} of
+	 * an endpoint written as {@code this::get}, or the class of a tool.
+	 *
+	 * @param component the class of the component
+	 * @return the capability of the slice in that very package; empty when that slice declared none, or there is no slice
+	 */
+	Optional<BusinessCapability> businessCapabilityOf ( Class<?> component );
 
 }

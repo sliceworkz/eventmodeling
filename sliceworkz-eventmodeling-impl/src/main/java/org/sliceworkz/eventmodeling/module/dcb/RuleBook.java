@@ -48,11 +48,16 @@ final class RuleBook {
 	/** Why nobody may override a pre-authorized rule the command took no decision on. */
 	static final BusinessMessage NO_PRE_AUTHORIZATION = BusinessMessage.of("no-pre-authorization", "no pre-authorization to override this rule");
 
+	/** Why a call made with a key overrides nothing, whatever the command allows. */
+	static final BusinessMessage NOT_WITH_A_KEY = BusinessMessage.of("not-with-a-key", "only a person can override this rule, not a call made with a key");
+
 	private final Overrides overrides;
+	private final boolean madeWithAKey;
 	private final List<Check> checks = new ArrayList<>();
 	private boolean violationsRead;
 
-	RuleBook ( Overrides overrides ) {
+	RuleBook ( Overrides overrides, boolean madeWithAKey ) {
+		this.madeWithAKey = madeWithAKey;
 		this.overrides = ( overrides == null ) ? Overrides.none() : overrides;
 	}
 
@@ -113,6 +118,9 @@ final class RuleBook {
 				if ( !authorized ) {
 					BusinessMessage whyNot = ( check.whyNot != null ) ? check.whyNot : NO_PRE_AUTHORIZATION;
 					yield judgement(check, Verdict.BLOCKS, whyNot, null);
+				}
+				if ( madeWithAKey ) {
+					yield judgement(check, Verdict.BLOCKS, NOT_WITH_A_KEY, null);
 				}
 				boolean accepted = request != null && ( !level.requiresExplanation() || request.hasExplanation() );
 				yield accepted

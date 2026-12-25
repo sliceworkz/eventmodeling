@@ -37,12 +37,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.sliceworkz.eventmodeling.capabilities.CapabilityDeclaration;
 import org.sliceworkz.eventmodeling.Banner;
 import org.sliceworkz.eventmodeling.EventTypes; // retained for javadoc/logging
 import org.sliceworkz.eventmodeling.aggregates.Aggregate;
@@ -204,6 +206,10 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 
 	/** The declared rulebook, by id, in declaration order. */
 	private final Map<String, BusinessRule> businessRules = new LinkedHashMap<>();
+
+	/** What the slices say they offer outside the application's own screens. */
+	private final BusinessCapabilities.Declarations capabilityDeclarations = new BusinessCapabilities.Declarations();
+
 	private Duration leadershipHeartbeat = Duration.ofSeconds(5);
 	private Duration leadershipTtl = Duration.ofSeconds(20);
 	private LeadershipDistribution leadershipDistribution = LeadershipDistribution.BALANCED;
@@ -416,6 +422,14 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 	public BoundedContextBuilder<C> eventStorage ( EventStorage eventStorage ) {
 		this.eventStorage = eventStorage;
 		return this;
+	}
+
+	@Override
+	public CapabilityDeclaration capability ( ) {
+		if ( configuringSlice == null ) {
+			throw new IllegalStateException("capability() says what a feature slice offers: call it from the slice's configure... method");
+		}
+		return capabilityDeclarations.of(configuringSlice);
 	}
 
 	@Override
@@ -1482,6 +1496,9 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 		rejectPublishersWhoseReadModelsAreNotLiveHere();
 		rejectPoliciesOutsideTheAutomationAspect();
 		rejectPoliciesWithoutTheirChoices();
+		BusinessCapabilities businessCapabilities = capabilityDeclarations.build(
+				contextType == null ? name : contextType.getSimpleName(),
+				Stream.concat(deployedFeatureSlices.stream(), undeployedFeatureSlices.stream()).toList());
 
 		// contained once, here, so no module has to: whatever the observer throws never reaches the work
 		BoundedContextObserver observer = BoundedContextObserver.contained(this.observer);
@@ -1602,7 +1619,7 @@ public class BoundedContextBuilderImpl<C extends BoundedContext<?,?,?>> implemen
 						featuresSpecification.mustDeployAutomations(),
 						featuresSpecification.mustDeployProjections(),
 						eventStore,
-						domainEventStream, inboundEventStream, outboundEventStream, eventEmitter, dcb, aggregateModule, rmm, inboundRmm, outboundRmm, am, im, om, pm, policyModule, leaderElector, managementModule, instance, observer, adapterRegistry, portReporter, summarizingPorts, List.copyOf(businessRules.values()), healthReporter,
+						domainEventStream, inboundEventStream, outboundEventStream, eventEmitter, dcb, aggregateModule, rmm, inboundRmm, outboundRmm, am, im, om, pm, policyModule, leaderElector, managementModule, instance, observer, adapterRegistry, portReporter, summarizingPorts, List.copyOf(businessRules.values()), businessCapabilities, healthReporter,
 						new BoundedContextEvent.ShreddableValueSettings(
 								shreddingCodec != null || eventStorage.shreddingCodec().isPresent(),
 								eventStorage.shreddableValuePlacement().name()),

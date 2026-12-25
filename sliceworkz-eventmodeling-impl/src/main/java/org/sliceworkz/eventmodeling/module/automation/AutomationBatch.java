@@ -144,7 +144,7 @@ public final class AutomationBatch {
 			if ( item instanceof CorrelatedTodoItem correlated ) {
 				String correlationId = correlated.correlationId();
 				if ( correlationId != null && !correlationId.isBlank() ) {
-					return contextFactory.apply(follow.apply(batchTracing.correlationId(correlationId.strip()).sampled(correlated.sampled())));
+					return contextFactory.apply(follow.apply(batchTracing.correlationId(correlationId.strip()).enteredThrough(correlated.enteredThrough()).sampled(correlated.sampled())));
 				}
 			}
 			if ( !batchTracing.sampled() && follow.apply(batchTracing).sampled() ) {

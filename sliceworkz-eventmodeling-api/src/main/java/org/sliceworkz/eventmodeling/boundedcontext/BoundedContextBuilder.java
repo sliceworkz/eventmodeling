@@ -19,6 +19,7 @@ package org.sliceworkz.eventmodeling.boundedcontext;
 
 import java.time.Duration;
 
+import org.sliceworkz.eventmodeling.capabilities.CapabilityDeclaration;
 import org.sliceworkz.eventmodeling.EventTypes; // retained for javadoc reference
 import org.sliceworkz.eventmodeling.aggregates.Aggregate;
 import org.sliceworkz.eventmodeling.aggregates.AggregateSpecification;
@@ -229,6 +230,19 @@ public interface BoundedContextBuilder<C extends BoundedContext<?,?,?>> {
 	 * @return this builder
 	 */
 	BoundedContextBuilder<C> businessRules ( BusinessRule... rules );
+
+	/**
+	 * Says what the feature slice being configured offers outside the application's own screens: to people, integrations
+	 * and agents, through an API or an MCP server. Without it a slice is offered to nobody.
+	 * <p>
+	 * {@code build()} refuses a declaration that offers nothing, two slices with one id, and one by a slice sharing its
+	 * package with another: a package is how an endpoint or tool is told to be a slice's
+	 * ({@link FeatureSliceCapabilities#businessCapabilityOf}), so what one offers would open the other too.
+	 *
+	 * @return the slice's declaration, the same one on every call
+	 * @throws IllegalStateException outside a slice's {@code configure...} methods
+	 */
+	CapabilityDeclaration capability ( );
 
 	/**
 	 * This deployment's priority in leader election, default {@code 0}.

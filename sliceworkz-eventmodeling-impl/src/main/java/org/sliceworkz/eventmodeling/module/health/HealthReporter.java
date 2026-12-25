@@ -195,6 +195,8 @@ public final class HealthReporter {
 		if ( state != BoundedContextState.RUNNING || outstanding.isEmpty() ) {
 			return Optional.of(HealthCheck.up(BoundedContextHealth.IN_MEMORY_READ_MODELS, details));
 		}
+		details = new LinkedHashMap<>(details);
+		details.put(BoundedContextHealth.COMPONENTS, String.join(",", outstanding));
 		return Optional.of(HealthCheck.of(BoundedContextHealth.IN_MEMORY_READ_MODELS, HealthStatus.DEGRADED,
 			"started before these were projected, still catching up in the background: " + String.join(", ", outstanding), details));
 	}
@@ -337,6 +339,8 @@ public final class HealthReporter {
 		if ( beyond.isEmpty() ) {
 			return HealthCheck.up(BoundedContextHealth.PROCESSOR_LAG, details);
 		}
+		// by name, so whoever relies on one processor can tell whether it is that one
+		details.put(BoundedContextHealth.COMPONENTS, String.join(",", beyond.stream().map(b -> b.target().name()).toList()));
 		return HealthCheck.of(BoundedContextHealth.PROCESSOR_LAG, HealthStatus.DEGRADED,
 			"behind for longer than %ds: %s".formatted(lagTolerance.toSeconds(), String.join(", ", beyond.stream()
 				.map(b -> "%s %s (oldest unread event waiting %ds)".formatted(b.target().kind().name().toLowerCase(), b.target().name(), b.oldestUnreadWaited().toSeconds()))

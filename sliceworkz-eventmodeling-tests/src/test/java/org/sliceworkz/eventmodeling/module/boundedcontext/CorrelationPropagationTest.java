@@ -44,6 +44,8 @@ import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextStreams;
 import org.sliceworkz.eventmodeling.commands.Command;
 import org.sliceworkz.eventmodeling.commands.CommandContext;
 import org.sliceworkz.eventmodeling.events.InstanceFactory;
+import org.sliceworkz.eventmodeling.events.Caller;
+import org.sliceworkz.eventmodeling.events.Entry;
 import org.sliceworkz.eventmodeling.events.Tracing;
 import org.sliceworkz.eventmodeling.inbound.Translator;
 import org.sliceworkz.eventmodeling.inbound.TranslatorContext;
@@ -117,7 +119,7 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 	void anExplicitTracingsCorrelationIdIsReusedNotReplaced ( ) {
 		Mock domain = buildBoundedContext(baseBuilder());
 
-		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-42"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
+		BoundTracing.call(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-42"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
 
 		assertEquals("flow-42", correlationIdOf(domainEvents().get(0)));
 	}
@@ -126,8 +128,9 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 	void interactiveTranslationCarriesTheCallersCorrelationId ( ) {
 		Mock domain = buildBoundedContext(baseBuilder().inbound().translator(new SomeInboundTranslator()).done());
 
-		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-t"), ( ) -> domain.inbound().translate(new SomeInboundEvent("hello")));
+		BoundTracing.call(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-t"), ( ) -> domain.inbound().translate(new SomeInboundEvent("hello")));
 
+		assertEquals(IN, Tracing.readFrom(domainEvents().get(0)).enteredThrough());
 		assertEquals("flow-t", correlationIdOf(domainEvents().get(0)),
 				"the domain event a translator raises continues the caller's flow");
 	}
@@ -136,10 +139,11 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 	void asyncTranslationCarriesTheInboundEventsCorrelationId ( ) {
 		Mock domain = buildBoundedContext(baseBuilder().inbound().translator(new SomeInboundTranslator()).done());
 
-		BoundTracing.run(Tracing.actorAndChannel("alice", "api").correlationId("flow-in"),
+		BoundTracing.run(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-in"),
 				() -> domain.inbound().incoming(new SomeInboundEvent("hello")));
 
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(1, domainEvents().size()));
+		assertEquals(IN, Tracing.readFrom(domainEvents().get(0)).enteredThrough());
 		assertEquals("flow-in", correlationIdOf(domainEvents().get(0)),
 				"the translation of an inbound event continues the flow the inbound event carries");
 	}
@@ -152,11 +156,12 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		builder.automation(new RecordingAutomation(todoList));
 		Mock domain = buildBoundedContext(builder);
 
-		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-auto"), ( ) -> domain.execute(new RaiseTwoEventsCommand("go", "on")));
+		BoundTracing.call(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-auto"), ( ) -> domain.execute(new RaiseTwoEventsCommand("go", "on")));
 
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(
 				() -> assertEquals(2, stored(SecondDomainEvent.class).size()));
 		for ( Event<MockDomainEvent> raised : stored(SecondDomainEvent.class) ) {
+			assertEquals(IN, Tracing.readFrom(raised).enteredThrough());
 			assertEquals("flow-auto", correlationIdOf(raised),
 					"the event an automation raises for an item carries the flow of the event that caused the item");
 		}
@@ -180,12 +185,13 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		Mock domain = buildBoundedContext(builder);
 		port.set(domain);
 
-		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-port"), ( ) -> domain.execute(new RaiseTwoEventsCommand("go", "on")));
+		BoundTracing.call(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-port"), ( ) -> domain.execute(new RaiseTwoEventsCommand("go", "on")));
 
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(2, stored(SecondDomainEvent.class).size()));
 		assertEquals(2, stored(ThirdDomainEvent.class).size());
 		for ( Event<MockDomainEvent> caused : stored(ThirdDomainEvent.class) ) {
 			Tracing tracing = Tracing.readFrom(caused);
+			assertEquals(IN, tracing.enteredThrough());
 			assertEquals("flow-port", tracing.correlationId(), "the command the port ran belongs to the item's flow");
 			assertEquals("PortCallingAutomation", tracing.actor(), "and the automation is who caused it");
 			assertEquals("automation", tracing.channel());
@@ -198,11 +204,12 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		Mock domain = buildBoundedContext(baseBuilder().inbound().translator(new PortCallingTranslator(port)).done());
 		port.set(domain);
 
-		BoundTracing.run(Tracing.actorAndChannel("alice", "api").correlationId("flow-in-port"),
+		BoundTracing.run(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-in-port"),
 				() -> domain.inbound().incoming(new SomeInboundEvent("hello")));
 
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(1, stored(ThirdDomainEvent.class).size()));
 		Tracing tracing = Tracing.readFrom(stored(ThirdDomainEvent.class).get(0));
+		assertEquals(IN, tracing.enteredThrough());
 		assertEquals("flow-in-port", tracing.correlationId());
 		assertEquals("PortCallingTranslator", tracing.actor());
 		assertEquals("translation", tracing.channel());
@@ -217,11 +224,12 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		Mock domain = buildBoundedContext(builder);
 		port.set(domain);
 
-		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-out-port"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
+		BoundTracing.call(Tracing.actorAndChannel("alice", null).through(IN).correlationId("flow-out-port"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
 
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertEquals(2, stored(ThirdDomainEvent.class).size()));
 		for ( Event<MockDomainEvent> caused : stored(ThirdDomainEvent.class) ) {
 			Tracing tracing = Tracing.readFrom(caused);
+			assertEquals(IN, tracing.enteredThrough());
 			assertEquals("flow-out-port", tracing.correlationId());
 			assertEquals("PortCallingDispatcher", tracing.actor());
 			assertEquals("dispatch", tracing.channel());
@@ -233,7 +241,7 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		List<EphemeralEvent<BoundedContextEvent>> observed = Collections.synchronizedList(new ArrayList<>());
 		Mock domain = buildBoundedContext(baseBuilder().listener(observed::add));
 
-		BoundTracing.call(Tracing.actorAndChannel("alice", "api").correlationId("flow-mon"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
+		BoundTracing.call(Tracing.actorAndChannel("alice", null).through(IN).key("key-1", Caller.INTEGRATION).correlationId("flow-mon"), ( ) -> domain.execute(new RaiseTwoEventsCommand("a", "b")));
 
 		EphemeralEvent<BoundedContextEvent> commandExecuted = observed.stream()
 				.filter(e -> e.data() instanceof BoundedContextEvent.CommandExecuted)
@@ -241,11 +249,17 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		assertEquals("flow-mon",
 				commandExecuted.tags().tag(Tracing.TAG_CORRELATION_ID).orElseThrow().value(),
 				"the observability record of a command is correlated with the domain events it reports on");
+		assertEquals("key-1", commandExecuted.tags().tag(Tracing.TAG_KEY_ID).orElseThrow().value());
+		assertEquals("INTEGRATION", commandExecuted.tags().tag(Tracing.TAG_CALLER).orElseThrow().value());
+		assertEquals("UI/back-office", commandExecuted.tags().tag(Tracing.TAG_ENTERED_THROUGH).orElseThrow().value());
 	}
 
 	// ════════════════════════════════════════════════════════════════════
 	// helpers
 	// ════════════════════════════════════════════════════════════════════
+
+	/** Where every flow of these tests came in: each step of it says so. */
+	private static final Entry IN = Entry.ui("back-office");
 
 	private String correlationIdOf ( Event<?> event ) {
 		return event.tags().tag(Tracing.TAG_CORRELATION_ID).map(t -> t.value()).orElse(null);
@@ -378,7 +392,7 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 	}
 
 	/** The item carries the flow of the event that put it on the list. */
-	record CorrelatedItem ( String value, String correlationId ) implements CorrelatedTodoItem { }
+	record CorrelatedItem ( String value, String correlationId, Entry enteredThrough ) implements CorrelatedTodoItem { }
 
 	static class CorrelatedTodoList implements TodoListReadModel<MockDomainEvent,CorrelatedItem> {
 
@@ -404,7 +418,7 @@ public class CorrelationPropagationTest extends AbstractMockDomainTest {
 		public void when ( Event<MockDomainEvent> event ) {
 			switch ( event.data() ) {
 				// the flow an item belongs to is visible exactly here, on the triggering event's tags
-				case FirstDomainEvent f -> items.add(new CorrelatedItem(f.value(), Tracing.readFrom(event).correlationId()));
+				case FirstDomainEvent f -> items.add(new CorrelatedItem(f.value(), Tracing.readFrom(event).correlationId(), Tracing.readFrom(event).enteredThrough()));
 				case SecondDomainEvent s -> items.removeIf(item -> item.value().equals(s.value()));
 				default -> { }
 			}

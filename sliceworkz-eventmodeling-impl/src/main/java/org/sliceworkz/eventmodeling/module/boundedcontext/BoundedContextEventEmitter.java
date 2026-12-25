@@ -155,11 +155,14 @@ public final class BoundedContextEventEmitter {
 			Tracing kernelTracing = ( tracing == null || tracing.actor() == null )
 					? Tracing.kernel(instance)
 					: Tracing.init(instance).actor(tracing.actor()).channel(tracing.channel()).command(tracing.command())
-							.agent(tracing.agentId(), tracing.agentName());
+							.agent(tracing.agentId(), tracing.agentName()).key(tracing.keyId(), tracing.caller());
 			if ( tracing != null && tracing.correlationId() != null ) {
 				// keep the triggering operation's flow id, so the observability record of a command
 				// or automation run is correlated with the domain events it reports on
 				kernelTracing = kernelTracing.correlationId(tracing.correlationId());
+			}
+			if ( tracing != null ) {
+				kernelTracing = kernelTracing.enteredThrough(tracing.enteredThrough());
 			}
 			EphemeralEvent<BoundedContextEvent> ephemeralEvent =
 					kernelTracing.storeOn(EphemeralEvent.of(event, Tags.none()));

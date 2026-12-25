@@ -205,6 +205,7 @@ public class BoundedContextHealthTest extends AbstractMockDomainTest {
 				assertEquals(HealthStatus.DEGRADED, lag.status(), lag.toString());
 				assertTrue(lag.message().contains("behind-readmodel"), lag.message());
 				assertEquals(1, lag.details().get("beyondTolerance"));
+				assertTrue(lag.message().contains(lag.details().get(BoundedContextHealth.COMPONENTS).toString()), "named apart from the message");
 			});
 		} finally {
 			hold.countDown();

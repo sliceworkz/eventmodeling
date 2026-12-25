@@ -1830,7 +1830,7 @@ assembles it.
 - **`processorLag` is the age of the oldest unread event**, per projector-driven processor running here
   (running, and leading where leader-only — a standby's shared bookmark is the leader's to keep): the
   first stored event after its bookmark's read position, against this instance's clock, `DEGRADED`
-  beyond the builder's `processorLagTolerance` (default 1 minute). Raw SPI reads — one head per stream,
+  beyond the builder's `processorLagTolerance` (default 1 minute), naming the ones behind in its `components` detail. Raw SPI reads — one head per stream,
   one bookmark per processor, one event for a processor that is behind — so a poison event is not a lag.
   The alternative — counting events past the bookmark, as the dashboard does — loses for a probe: a
   capped count says nothing about time, which is what a tolerance is set in. Automations are not

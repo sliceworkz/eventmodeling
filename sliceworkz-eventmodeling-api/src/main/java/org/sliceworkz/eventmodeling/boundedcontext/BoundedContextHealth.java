@@ -94,6 +94,12 @@ public record BoundedContextHealth ( String boundedContext, BoundedContextState 
 	 */
 	public static final String PROCESSOR_LAG = "processorLag";
 
+	/**
+	 * The detail of a {@link #PROCESSOR_LAG} or {@link #IN_MEMORY_READ_MODELS} check that is not up naming the components it is
+	 * about, comma-separated: whoever relies on one read model tells by it whether that one is behind, or another of the context.
+	 */
+	public static final String COMPONENTS = "components";
+
 	/** Whether this instance takes part in leader election: {@link HealthStatus#DEGRADED} while the storage does not answer its lease requests. */
 	public static final String LEADERSHIP = "leadership";
 

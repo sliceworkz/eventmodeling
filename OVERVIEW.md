@@ -6,7 +6,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-12-25T09:05:45+01:00 | `c7f3b6e51c` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 51614484087) |
 | [`release/0.14`](#release014) | 2026-12-25T08:36:06+01:00 | `89f209a653` | 0 | 0 | 0 | 0 | 0 | v0.14.0: none critical/high | 0 | none since v0.14.0 | ci-artifact (run 51616089551) |
-| [`release/0.13`](#release013) | 2026-12-25T08:36:10+01:00 | `33fcb3a140` | 0 | 0 | 0 | 0 | 0 | v0.13.0: none critical/high | 0 | **5 since v0.13.0**, can be released | ci-artifact (run 51273639387) |
+| [`release/0.13`](#release013) | 2026-12-26T08:10:49+01:00 | `33fcb3a140` | 0 | 0 | 0 | 0 | 0 | v0.13.0: none critical/high | 0 | **5 since v0.13.0**, can be released | ci-artifact (run 51273639387) |
 
 ## develop
 

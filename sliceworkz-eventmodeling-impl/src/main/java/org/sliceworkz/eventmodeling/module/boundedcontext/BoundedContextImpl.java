@@ -168,6 +168,12 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	 */
 	private CompletableFuture<Void> startInProgress;
 	private long startGeneration;
+	/**
+	 * Whether the slices' {@code start...} methods have run. They run at the first start only: nothing undoes
+	 * what they wire (routes, schedulers, subscriptions), so it all outlives a stop, and running them again
+	 * would register it twice. Guarded by this object's monitor.
+	 */
+	private boolean slicesWired;
 	private final HealthReporter healthReporter;
 	private final Thread shutdownHook;
 	/** How this context writes Shreddable values, announced on {@code BoundedContextStarting}. */
@@ -334,6 +340,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private Starting beginStart ( ) {
 		long generation;
+		boolean wireSlices;
 		CompletableFuture<Void> done = new CompletableFuture<>();
 		synchronized (this) {
 			if (lifecycleState == BoundedContextState.TERMINATED) {
@@ -358,6 +365,7 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			lifecycleState = BoundedContextState.STARTING;
 			generation = ++startGeneration;
 			startInProgress = done;
+			wireSlices = !slicesWired;
 		}
 		LOGGER.info("starting bounded context '{}' ...", name);
 		long startedAt = Elapsed.start();
@@ -367,13 +375,19 @@ public class BoundedContextImpl<DOMAIN_EVENT_TYPE,INBOUND_EVENT_TYPE,OUTBOUND_EV
 			if (summarizingPorts) {
 				portReporter.start();
 			}
-			for (var slice : deployedFeatureSlices) {
-				Slice raw = (Slice) slice;
-				BoundedContext<?,?,?> view = sliceView(raw);
-				if (startCommands) raw.startCommand(view);
-				if (startQueries) raw.startQuery(view);
-				if (startAutomations) raw.startAutomation(view);
-				if (startProjections) raw.startProjection(view);
+			if (wireSlices) {
+				for (var slice : deployedFeatureSlices) {
+					Slice raw = (Slice) slice;
+					BoundedContext<?,?,?> view = sliceView(raw);
+					if (startCommands) raw.startCommand(view);
+					if (startQueries) raw.startQuery(view);
+					if (startAutomations) raw.startAutomation(view);
+					if (startProjections) raw.startProjection(view);
+				}
+				// only once all of them ran: a start after a failed one must not skip what was never wired
+				synchronized (this) {
+					slicesWired = true;
+				}
 			}
 			// one synchronous election round before any processor takes its first loop pass, so a single
 			// instance -- or the preferred one on a quiet deployment -- leads from the start instead of a

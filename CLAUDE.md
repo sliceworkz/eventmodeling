@@ -219,6 +219,15 @@ Key concepts:
   the processor sits out a full poll interval (10s, or 30s while stopped) before noticing it was started.
   Starting first means the loop's very first pass reads a processor that is already running. The threads
   are submitted once, so the `stop()` → `start()` restart path still just signals the parked ones
+- **The slices' `start...` methods run at the first start only** (`BoundedContextImpl.slicesWired`). Nothing
+  undoes what they wire — routes, schedulers, bus subscriptions — so it all outlives a `stop()`, and a restart
+  that ran them again would register it twice: a web server refuses the duplicate route, which fails the start
+  and leaves the context `STARTING`, and a scheduler or a subscription silently runs double. The alternative —
+  a `stop...` counterpart per aspect — loses because a web server cannot take a route back while it serves. A
+  first start whose wiring threw leaves the flag unset, so the next one fails as loudly rather than running a
+  context half wired. The elector's thread likewise waits for the next `start()` while its context is stopped,
+  instead of for a heartbeat after a last round that no longer moves, which is a busy loop per stopped context.
+  `BoundedContextLifecycleTest` and `StoppedElectorIsIdleTest` pin both
 - **A build that fails releases what it had made.** `build()` hands the caller nothing when it throws —
   no context, so no `terminate()` and no shutdown hook — so anything constructed by then is unreachable.
   This is an ordinary path, not a corner: all four registries reject a duplicate or anonymous component

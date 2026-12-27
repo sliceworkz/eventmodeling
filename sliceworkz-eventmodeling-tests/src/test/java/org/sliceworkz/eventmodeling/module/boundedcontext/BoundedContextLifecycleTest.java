@@ -30,12 +30,14 @@ import org.junit.jupiter.api.Test;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContext;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent;
 import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextEvent.BoundedContextStarted;
+import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextState;
 import org.sliceworkz.eventmodeling.boundedcontext.LifecycleCapability;
 import org.sliceworkz.eventmodeling.events.InstanceFactory;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.AbstractMockDomainTest;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.Mock;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockCommand;
 import org.sliceworkz.eventmodeling.mock.boundedcontext.MockDomainEvent.FirstDomainEvent;
+import org.sliceworkz.eventmodeling.mock.wiredonce.WiredOnceFeatureSlice;
 
 /**
  * Pins the {@link LifecycleCapability} state machine down: built → started ⇄ stopped → terminated.
@@ -93,6 +95,66 @@ public class BoundedContextLifecycleTest extends AbstractMockDomainTest {
 				"a restart is a real start and is announced as one");
 		assertTrue(domain.execute(new MockCommand(List.of(new FirstDomainEvent("after-restart")))).isPresent(),
 				"a stopped context must be startable again, and work afterwards");
+	}
+
+	/** A slice registered as a web server's routes are: what is there already is refused. */
+	private static class RefusingDuplicates implements WiredOnceFeatureSlice.Routes {
+
+		private final List<String> routes = new ArrayList<>();
+		private String refused;
+
+		@Override
+		public void add ( String route ) {
+			if ( route.equals(refused) || routes.contains(route) ) {
+				throw new IllegalArgumentException("refused: " + route);
+			}
+			routes.add(route);
+		}
+
+		@Override
+		public List<String> all ( ) {
+			return List.copyOf(routes);
+		}
+	}
+
+	private Mock wired ( RefusingDuplicates routes ) {
+		Mock domain = (Mock) BoundedContext.newBuilder(Mock.class)
+				.name("LifecycleTestBoundedContext")
+				.eventStorage(eventStorage())
+				.instance(InstanceFactory.determine("unittests"))
+				.adapter(routes).forPort(WiredOnceFeatureSlice.Routes.class)
+				.features().rootPackage(WiredOnceFeatureSlice.class.getPackage()).done()
+				.build();
+		this.boundedContext = domain;
+		return domain;
+	}
+
+	@Test
+	void theSlicesAreWiredOnceHoweverOftenTheContextIsStarted ( ) {
+		RefusingDuplicates routes = new RefusingDuplicates();
+		Mock domain = wired(routes);
+		domain.start();
+		assertEquals(4, routes.all().size());
+
+		domain.stop();
+		domain.start();
+		domain.stop();
+		domain.start();
+
+		assertEquals(BoundedContextState.RUNNING, domain.state());
+		assertEquals(4, routes.all().size(), "what a slice wired outlives a stop, so a restart wires nothing again");
+	}
+
+	@Test
+	void aContextWhoseWiringFailedIsNotStartedHalfWired ( ) {
+		RefusingDuplicates routes = new RefusingDuplicates();
+		routes.refused = "GET /query";
+		Mock domain = wired(routes);
+		assertThrows(IllegalArgumentException.class, domain::start);
+
+		domain.stop();
+		assertThrows(IllegalArgumentException.class, domain::start,
+				"skipping the wiring now would run a context without part of its slices, with nothing to say so");
 	}
 
 	@Test

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-26T08:10:54+01:00",
+  "runAt": "2026-12-27T08:02:08+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.14",
   "commit": "89f209a6530eeb748ef7f82d477b02d18c814b1c",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51913633070",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52072318589",
   "dryRun": false,
   "projectVersion": "0.14.1-SNAPSHOT",
   "policy": {
@@ -88,7 +88,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-26T07:13:10+00:00"
+      "at": "2026-12-27T07:08:41+00:00"
     }
   },
   "releaseScan": {
@@ -141,7 +141,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "3.7.0"
+      "newest": "3.8.0"
     },
     {
       "ecosystem": "maven",
@@ -471,10 +471,56 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [],
-  "batches": [],
+  "updates": [
+    {
+      "ecosystem": "maven",
+      "name": "maven.maven-enforcer-plugin.version",
+      "where": "pom.xml",
+      "current": "3.7.0",
+      "kind": "property",
+      "artifacts": [
+        "org.apache.maven.plugins:maven-enforcer-plugin"
+      ],
+      "own": false,
+      "group": null,
+      "level": "minor",
+      "target": "3.8.0",
+      "action": "merge-each",
+      "batch": "minor-maven.maven-enforcer-plugin.version",
+      "published": "2026-12-21",
+      "outcome": "planned"
+    }
+  ],
+  "batches": [
+    {
+      "key": "minor-maven.maven-enforcer-plugin.version",
+      "branch": "deps/release/0.14/minor-maven.maven-enforcer-plugin.version",
+      "action": "merge-each",
+      "level": "minor",
+      "transitive": false,
+      "commit": "8cf8e0473213eb7aa0c2a8a5d4bd037e72e0d210",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 339,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.maven-enforcer-plugin.version",
+          "where": "pom.xml",
+          "level": "minor",
+          "from": "3.7.0",
+          "to": "3.8.0",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": [],
+      "mergedAt": "2026-12-27T07:08:15Z"
+    }
+  ],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-26T07:13:09+00:00",
+  "pullRequestsReadAt": "2026-12-27T07:08:40+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -482,7 +528,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-25T06:20:05Z",
+    "dbBuilt": "2026-12-26T06:18:44Z",
     "sbomOrigin": "ci-artifact (run 51616089551)",
     "sboms": [
       "library",

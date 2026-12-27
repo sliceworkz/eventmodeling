@@ -26,6 +26,10 @@ import org.sliceworkz.eventmodeling.boundedcontext.BoundedContextBuilder;
  * wires whatever runs beside them — REST endpoints, schedulers — once it is started ({@code start...}).
  * Each pair is called only for the {@link Aspect}s the deployment runs.
  * <p>
+ * The {@code start...} methods run once per context, at its first start, and not again when a stopped context
+ * is started: what they wire outlives a stop. So an endpoint keeps answering and a scheduler keeps running while
+ * the context is stopped.
+ * <p>
  * {@code C} is the slice's bounded context, and the only place it is said: a context deploys the slices
  * it can be handed to, so a slice declared over a sibling context is none of its business and one declared
  * over a supertype is deployed by every context that fits. What a slice is — its {@link SliceType} — is

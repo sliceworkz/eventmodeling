@@ -275,7 +275,6 @@ public class LeaderElector implements Runnable {
 	public void start ( ) {
 		rounds.lock();
 		try {
-			paused = false;
 			long holdBackMs = distribution.startupHoldBack().toMillis();
 			promoteFromMs = holdBackMs > 0 ? System.currentTimeMillis() + holdBackMs : 0;
 			if ( holdBackMs > 0 && !leases.isEmpty() ) {
@@ -283,6 +282,10 @@ public class LeaderElector implements Runnable {
 						boundedContext, distribution.startupHoldBack());
 			}
 			electOnce();
+			// after the round, so the heartbeat thread, waiting while paused, takes up its rounds a
+			// heartbeat after this one
+			paused = false;
+			sleeper.wake();
 			if ( !threadStarted && !leasesUnsupported && !leases.isEmpty() ) {
 				threadStarted = true;
 				Thread.ofVirtual().name("leader-elector/" + boundedContext).start(this);
@@ -337,6 +340,12 @@ public class LeaderElector implements Runnable {
 		// a lease they won would be demoted by the round that promotes it
 		while ( !terminating && !leasesUnsupported ) {
 			try {
+				if ( paused ) {
+					// no round runs until start(), which wakes this: the last one's start stands still meanwhile,
+					// and waiting for a heartbeat after it would be no wait at all once that has passed
+					sleeper.park(heartbeatInterval.toMillis(), () -> terminating || !paused);
+					continue;
+				}
 				sleeper.park(lastRoundStartedAtMs + heartbeatInterval.toMillis() - System.currentTimeMillis(), () -> terminating);
 			} catch ( InterruptedException e ) {
 				Thread.currentThread().interrupt();

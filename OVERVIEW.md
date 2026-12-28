@@ -5,7 +5,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 | Branch | Last run | Head | Critical | High | Medium | Low | Blocking | Released version | Open PRs | Unreleased updates | SBOMs |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-12-28T11:36:12+01:00 | `1bf302c161` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 52276177640) |
-| [`release/0.15`](#release015) | 2026-12-28T11:49:34+01:00 | `73dede51e2` | 0 | 0 | 0 | 0 | 0 | v0.15.0: none critical/high | 1 | none since v0.15.0 | ci-artifact (run 52278177925) |
+| [`release/0.15`](#release015) | 2026-12-28T11:56:03+01:00 | `96bc6661f1` | 0 | 0 | 0 | 0 | 0 | v0.15.0: none critical/high | 0 | **1 since v0.15.0**, not ready | built by this run |
 | [`release/0.14`](#release014) | 2026-12-28T08:58:14+01:00 | `bc637e80c1` | 0 | 0 | 0 | 0 | 0 | v0.14.0: none critical/high | 0 | **1 since v0.14.0**, can be released | ci-artifact (run 52073047190) |
 
 ## develop
@@ -14,19 +14,17 @@ No critical or high findings on the branch head.
 
 ## release/0.15
 
-No dependency updates since v0.15.0 (2026-12-28).
+**1 dependency update(s) merged since v0.15.0 (2026-12-28), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Nothing to release: no changes since v0.15.0.**
+**Not ready to release: 1 thing to settle first.**
 
-- not ready: pipeline PR #343 is about to merge: release after it, so its updates are in
+- not ready: CI is still running on 96bc6661f1
 
 Automatic release: off (`release.automatic: never` in the policy).
 
 No critical or high findings in the released v0.15.0 (scanned from the SBOMs attached to it).
 
 No critical or high findings on the branch head.
-
-Pipeline PRs open: [#343](https://github.com/sliceworkz/eventmodeling/pull/343) (auto-merge, CI green)
 
 ## release/0.14
 

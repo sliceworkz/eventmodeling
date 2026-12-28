@@ -1,10 +1,10 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:a56e947a-f215-381b-91e3-e5ebb9702728",
+  "serialNumber" : "urn:uuid:83ba2614-6f74-3b5b-a2b9-9674e41d05d7",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-12-13T17:33:34Z",
+    "timestamp" : "2026-12-28T10:48:57Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -58,10 +58,10 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling@0.13.0?type=pom",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling@0.15.0?type=pom",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling",
-      "version" : "0.13.0",
+      "version" : "0.15.0",
       "description" : "An opinionated Event Modeling framework in Java",
       "licenses" : [
         {
@@ -71,7 +71,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling@0.13.0?type=pom",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling@0.15.0?type=pom",
       "externalReferences" : [
         {
           "type" : "website",
@@ -97,10 +97,10 @@
   "components" : [
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.13.0?type=pom",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.15.0?type=pom",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-bom",
-      "version" : "0.13.0",
+      "version" : "0.15.0",
       "description" : "An opinionated Event Modeling framework in Java",
       "licenses" : [
         {
@@ -110,7 +110,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.13.0?type=pom",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.15.0?type=pom",
       "externalReferences" : [
         {
           "type" : "website",
@@ -124,10 +124,10 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.13.0?type=pom",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.15.0?type=pom",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-parent-pom",
-      "version" : "0.13.0",
+      "version" : "0.15.0",
       "description" : "An opinionated Event Modeling framework in Java",
       "licenses" : [
         {
@@ -137,7 +137,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.13.0?type=pom",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.15.0?type=pom",
       "externalReferences" : [
         {
           "type" : "website",
@@ -218,10 +218,10 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0?type=jar",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.15.0?type=jar",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-api",
-      "version" : "0.13.0",
+      "version" : "0.15.0",
       "description" : "An opinionated Event Modeling framework in Java",
       "licenses" : [
         {
@@ -231,7 +231,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0?type=jar",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.15.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -377,10 +377,10 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0?type=jar",
+      "bom-ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.15.0?type=jar",
       "group" : "org.sliceworkz",
       "name" : "sliceworkz-eventmodeling-impl",
-      "version" : "0.13.0",
+      "version" : "0.15.0",
       "description" : "An opinionated Event Modeling framework in Java",
       "licenses" : [
         {
@@ -390,7 +390,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0?type=jar",
+      "purl" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.15.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -405,25 +405,25 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling@0.13.0?type=pom",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling@0.15.0?type=pom",
       "dependsOn" : [
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.13.0?type=pom",
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.13.0?type=pom"
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.15.0?type=pom",
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.15.0?type=pom"
       ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.13.0?type=pom",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-bom@0.15.0?type=pom",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.13.0?type=pom",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-parent-pom@0.15.0?type=pom",
       "dependsOn" : [
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0?type=jar",
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0?type=jar"
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.15.0?type=jar",
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.15.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0?type=jar",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.15.0?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0?type=jar",
@@ -445,11 +445,11 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.13.0?type=jar",
+      "ref" : "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-impl@0.15.0?type=jar",
       "dependsOn" : [
         "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
         "pkg:maven/org.sliceworkz/sliceworkz-eventstore-api@0.16.0?type=jar",
-        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.13.0?type=jar"
+        "pkg:maven/org.sliceworkz/sliceworkz-eventmodeling-api@0.15.0?type=jar"
       ]
     }
   ]

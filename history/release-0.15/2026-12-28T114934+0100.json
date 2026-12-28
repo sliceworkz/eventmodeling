@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "runAt": "2026-12-19T07:18:46+01:00",
+  "runAt": "2026-12-28T11:49:34+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
-  "branch": "release/0.13",
-  "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
+  "branch": "release/0.15",
+  "commit": "73dede51e232dbe7e099163121e38ca750f8fc4d",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/50453521110",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52279185843",
   "dryRun": false,
-  "projectVersion": "0.13.1-SNAPSHOT",
+  "projectVersion": "0.15.1-SNAPSHOT",
   "policy": {
     "pattern": "release/*",
     "schedule": "10 1 * * *",
@@ -57,39 +57,32 @@
     ]
   },
   "release": {
-    "lastTag": "v0.13.0",
-    "tagDate": "2026-12-13T17:27:35Z",
-    "dependencyUpdates": [
-      {
-        "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
-        "subject": "Dependency updates (#316)"
-      },
-      {
-        "commit": "655601547d4cb38c073891d9a1871ebdba641029",
-        "subject": "Dependency updates (#310)"
-      }
-    ],
+    "lastTag": "v0.15.0",
+    "tagDate": "2026-12-28T10:42:24Z",
+    "dependencyUpdates": [],
     "otherChanges": 0,
     "ci": {
-      "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
+      "commit": "73dede51e232dbe7e099163121e38ca750f8fc4d",
       "state": "green"
     },
     "readiness": {
-      "verdict": "ready",
-      "lastTag": "v0.13.0",
-      "commit": "0c9cffb07a53546489021ddaadcfb5d1f3a52a49",
+      "verdict": "nothing",
+      "lastTag": "v0.15.0",
+      "commit": "73dede51e232dbe7e099163121e38ca750f8fc4d",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 2,
+      "dependencyUpdates": 0,
       "otherChanges": 0,
       "fixes": [],
-      "reasons": [],
+      "reasons": [
+        "pipeline PR #343 is about to merge: release after it, so its updates are in"
+      ],
       "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
         "file": "create-release-tag-and-bump.yaml",
         "url": "https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml",
-        "command": "gh workflow run create-release-tag-and-bump.yaml --ref release/0.13 -R sliceworkz/eventmodeling"
+        "command": "gh workflow run create-release-tag-and-bump.yaml --ref release/0.15 -R sliceworkz/eventmodeling"
       }
     },
     "automatic": {
@@ -97,21 +90,21 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-19T06:21:34+00:00"
+      "at": "2026-12-28T10:55:29+00:00"
     }
   },
   "releaseScan": {
-    "tag": "v0.13.0",
-    "tagDate": "2026-12-13T17:27:35Z",
+    "tag": "v0.15.0",
+    "tagDate": "2026-12-28T10:42:24Z",
     "origin": "attached to the release",
     "assets": [
-      "sliceworkz-eventmodeling-0.13.0.cdx.json",
-      "sliceworkz-eventmodeling-testing-0.13.0.cdx.json"
+      "sliceworkz-eventmodeling-0.15.0.cdx.json",
+      "sliceworkz-eventmodeling-testing-0.15.0.cdx.json"
     ],
     "reason": null,
     "sboms": [
-      "sliceworkz-eventmodeling-0.13.0",
-      "sliceworkz-eventmodeling-testing-0.13.0"
+      "sliceworkz-eventmodeling-0.15.0",
+      "sliceworkz-eventmodeling-testing-0.15.0"
     ],
     "notScanned": [],
     "findings": [],
@@ -143,14 +136,14 @@
       "ecosystem": "maven",
       "name": "maven.maven-enforcer-plugin.version",
       "where": "pom.xml",
-      "current": "3.7.0",
+      "current": "3.8.0",
       "kind": "property",
       "artifacts": [
         "org.apache.maven.plugins:maven-enforcer-plugin"
       ],
       "own": false,
       "group": null,
-      "newest": "3.7.0"
+      "newest": "3.8.0"
     },
     {
       "ecosystem": "maven",
@@ -202,7 +195,7 @@
       ],
       "own": false,
       "group": null,
-      "newest": "1.10.1"
+      "newest": "1.10.2"
     },
     {
       "ecosystem": "maven",
@@ -326,14 +319,14 @@
       "ecosystem": "maven",
       "name": "h2.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "2.5.252",
+      "current": "2.6.260",
       "kind": "property",
       "artifacts": [
         "com.h2database:h2"
       ],
       "own": false,
       "group": null,
-      "newest": "2.5.252"
+      "newest": "2.6.260"
     },
     {
       "ecosystem": "maven",
@@ -365,7 +358,7 @@
       "ecosystem": "maven",
       "name": "awaitility.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "4.4.0",
+      "current": "4.4.1",
       "kind": "property",
       "artifacts": [
         "org.awaitility:awaitility"
@@ -431,14 +424,14 @@
       "ecosystem": "maven",
       "name": "maven.maven-source-plugin.version",
       "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "3.4.0",
+      "current": "3.5.0",
       "kind": "property",
       "artifacts": [
         "org.apache.maven.plugins:maven-source-plugin"
       ],
       "own": false,
       "group": null,
-      "newest": "3.4.0"
+      "newest": "3.5.0"
     },
     {
       "ecosystem": "maven",
@@ -483,25 +476,61 @@
   "updates": [
     {
       "ecosystem": "maven",
-      "name": "awaitility.version",
-      "where": "sliceworkz-eventmodeling-parent-pom/pom.xml",
-      "current": "4.4.0",
+      "name": "maven.flatten-plugin.version",
+      "where": "pom.xml",
+      "current": "1.10.1",
       "kind": "property",
       "artifacts": [
-        "org.awaitility:awaitility"
+        "org.codehaus.mojo:flatten-maven-plugin"
       ],
       "own": false,
       "group": null,
       "level": "patch",
-      "target": "4.4.1",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-19T07:21:04+00:00",
-      "reason": "cooldown"
+      "target": "1.10.2",
+      "action": "merge",
+      "batch": "auto",
+      "published": "2026-12-27",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
-  "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-19T06:21:34+00:00",
+  "batches": [
+    {
+      "key": "auto",
+      "branch": "deps/release/0.15/auto",
+      "action": "merge",
+      "level": "merge",
+      "transitive": false,
+      "commit": "6c6626dfbe06ad72b41860e179f5bfd0b025023f",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 343,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.flatten-plugin.version",
+          "where": "pom.xml",
+          "level": "patch",
+          "from": "1.10.1",
+          "to": "1.10.2",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": []
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 343,
+      "url": "https://github.com/sliceworkz/eventmodeling/pull/343",
+      "head": "deps/release/0.15/auto",
+      "title": "Dependency updates on release/0.15",
+      "ci": "green",
+      "autoMerge": true
+    }
+  ],
+  "pullRequestsReadAt": "2026-12-28T10:55:28+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -509,8 +538,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-18T06:20:06Z",
-    "sbomOrigin": "ci-artifact (run 50452905478)",
+    "dbBuilt": "2026-12-28T06:27:11Z",
+    "sbomOrigin": "ci-artifact (run 52278177925)",
     "sboms": [
       "library",
       "test-kit"

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-29T09:50:11+01:00",
+  "runAt": "2026-12-29T10:03:33+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
-  "commit": "1bf302c1612cce797180c3c3e6652dcea8108fae",
+  "commit": "05fa4899c2d4b3959cd7240eb1b60cd1a39e64a5",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52485100497",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52487161833",
   "dryRun": false,
   "projectVersion": "0.16.0-SNAPSHOT",
   "policy": {
@@ -128,7 +128,7 @@
       "ecosystem": "maven",
       "name": "maven.flatten-plugin.version",
       "where": "pom.xml",
-      "current": "1.10.1",
+      "current": "1.10.2",
       "kind": "property",
       "artifacts": [
         "org.codehaus.mojo:flatten-maven-plugin"
@@ -413,56 +413,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "maven.flatten-plugin.version",
-      "where": "pom.xml",
-      "current": "1.10.1",
-      "kind": "property",
-      "artifacts": [
-        "org.codehaus.mojo:flatten-maven-plugin"
-      ],
-      "own": false,
-      "group": null,
-      "level": "patch",
-      "target": "1.10.2",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-12-27",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/develop/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "147e6cd43ec3ee89f1666ba172ff1e76eabff3a0",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 345,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "maven.flatten-plugin.version",
-          "where": "pom.xml",
-          "level": "patch",
-          "from": "1.10.1",
-          "to": "1.10.2",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": [],
-      "mergedAt": "2026-12-29T08:56:56Z"
-    }
-  ],
+  "updates": [],
+  "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-29T08:57:10+00:00",
+  "pullRequestsReadAt": "2026-12-29T09:05:03+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -471,7 +425,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-29T06:20:37Z",
-    "sbomOrigin": "ci-artifact (run 52276177640)",
+    "sbomOrigin": "ci-artifact (run 52486219059)",
     "sboms": [
       "library",
       "test-kit"

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-29T09:09:48+01:00",
+  "runAt": "2026-12-29T09:23:38+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.14",
-  "commit": "bc637e80c13e8f5f4f18b984f8b1600cb1a04669",
+  "commit": "a24586f82f2a637e4f989818d6b72ce3b8ce2f08",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52478904323",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52481008912",
   "dryRun": false,
   "projectVersion": "0.14.1-SNAPSHOT",
   "policy": {
@@ -61,27 +61,29 @@
     "tagDate": "2026-12-24T15:35:21Z",
     "dependencyUpdates": [
       {
+        "commit": "a24586f82f2a637e4f989818d6b72ce3b8ce2f08",
+        "subject": "Dependency updates (#344)"
+      },
+      {
         "commit": "bc637e80c13e8f5f4f18b984f8b1600cb1a04669",
         "subject": "Minor update: maven.maven-enforcer-plugin.version 3.7.0 -> 3.8.0 (#339)"
       }
     ],
     "otherChanges": 0,
     "ci": {
-      "commit": "bc637e80c13e8f5f4f18b984f8b1600cb1a04669",
+      "commit": "a24586f82f2a637e4f989818d6b72ce3b8ce2f08",
       "state": "green"
     },
     "readiness": {
-      "verdict": "not-ready",
+      "verdict": "ready",
       "lastTag": "v0.14.0",
-      "commit": "bc637e80c13e8f5f4f18b984f8b1600cb1a04669",
+      "commit": "a24586f82f2a637e4f989818d6b72ce3b8ce2f08",
       "headMoved": false,
       "ci": "green",
-      "dependencyUpdates": 1,
+      "dependencyUpdates": 2,
       "otherChanges": 0,
       "fixes": [],
-      "reasons": [
-        "pipeline PR #344 is about to merge: release after it, so its updates are in"
-      ],
+      "reasons": [],
       "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
@@ -95,7 +97,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-29T08:16:33+00:00"
+      "at": "2026-12-29T08:25:11+00:00"
     }
   },
   "releaseScan": {
@@ -193,7 +195,7 @@
       "ecosystem": "maven",
       "name": "maven.flatten-plugin.version",
       "where": "pom.xml",
-      "current": "1.10.1",
+      "current": "1.10.2",
       "kind": "property",
       "artifacts": [
         "org.codehaus.mojo:flatten-maven-plugin"
@@ -478,64 +480,10 @@
       "newest": "3.6.2"
     }
   ],
-  "updates": [
-    {
-      "ecosystem": "maven",
-      "name": "maven.flatten-plugin.version",
-      "where": "pom.xml",
-      "current": "1.10.1",
-      "kind": "property",
-      "artifacts": [
-        "org.codehaus.mojo:flatten-maven-plugin"
-      ],
-      "own": false,
-      "group": null,
-      "level": "patch",
-      "target": "1.10.2",
-      "action": "merge",
-      "batch": "auto",
-      "published": "2026-12-27",
-      "outcome": "planned"
-    }
-  ],
-  "batches": [
-    {
-      "key": "auto",
-      "branch": "deps/release/0.14/auto",
-      "action": "merge",
-      "level": "merge",
-      "transitive": false,
-      "commit": "d25dc126f64a40c44b2e6b40c932b2fb076c3d1e",
-      "error": null,
-      "outcome": "pr-opened",
-      "pr": 344,
-      "changes": [
-        {
-          "ecosystem": "maven",
-          "name": "maven.flatten-plugin.version",
-          "where": "pom.xml",
-          "level": "patch",
-          "from": "1.10.1",
-          "to": "1.10.2",
-          "applied": true,
-          "error": null,
-          "follows": null
-        }
-      ],
-      "lockfileChanges": []
-    }
-  ],
-  "pullRequests": [
-    {
-      "number": 344,
-      "url": "https://github.com/sliceworkz/eventmodeling/pull/344",
-      "head": "deps/release/0.14/auto",
-      "title": "Dependency updates on release/0.14",
-      "ci": "green",
-      "autoMerge": true
-    }
-  ],
-  "pullRequestsReadAt": "2026-12-29T08:16:32+00:00",
+  "updates": [],
+  "batches": [],
+  "pullRequests": [],
+  "pullRequestsReadAt": "2026-12-29T08:25:11+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -544,7 +492,7 @@
   "vulnerabilities": {
     "grype": "v0.121.0",
     "dbBuilt": "2026-12-29T06:20:37Z",
-    "sbomOrigin": "ci-artifact (run 52073047190)",
+    "sbomOrigin": "ci-artifact (run 52480017708)",
     "sboms": [
       "library",
       "test-kit"

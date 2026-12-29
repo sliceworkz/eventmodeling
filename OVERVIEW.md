@@ -6,7 +6,7 @@ Written by the nightly dependency pipeline after every run (sliceworkz/software-
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|---|
 | [`develop`](#develop) | 2026-12-28T11:36:12+01:00 | `1bf302c161` | 0 | 0 | 0 | 0 | 0 | - | 0 | - | ci-artifact (run 52276177640) |
 | [`release/0.15`](#release015) | 2026-12-29T09:09:49+01:00 | `96bc6661f1` | 0 | 0 | 0 | 0 | 0 | v0.15.0: none critical/high | 0 | **1 since v0.15.0**, can be released | ci-artifact (run 52280178160) |
-| [`release/0.14`](#release014) | 2026-12-29T09:09:48+01:00 | `bc637e80c1` | 0 | 0 | 0 | 0 | 0 | v0.14.0: none critical/high | 1 | **1 since v0.14.0**, not ready | ci-artifact (run 52073047190) |
+| [`release/0.14`](#release014) | 2026-12-29T09:23:38+01:00 | `a24586f82f` | 0 | 0 | 0 | 0 | 0 | v0.14.0: none critical/high | 0 | **2 since v0.14.0**, can be released | ci-artifact (run 52480017708) |
 
 ## develop
 
@@ -32,16 +32,18 @@ No critical or high findings on the branch head.
 
 ## release/0.14
 
-**1 dependency update(s) merged since v0.14.0 (2026-12-24), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
+**2 dependency update(s) merged since v0.14.0 (2026-12-24), not released yet**: a patch release (*Release 2 · Tag* on this line) ships them.
 
-**Not ready to release: 1 thing to settle first.**
+**Can be released: 2 dependency updates since v0.14.0.**
 
-- not ready: pipeline PR #344 is about to merge: release after it, so its updates are in
+Release it with [Release 2 · Tag](https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml) (*Run workflow*, branch `release/0.14`), or:
+
+```bash
+gh workflow run create-release-tag-and-bump.yaml --ref release/0.14 -R sliceworkz/eventmodeling
+```
 
 Automatic release: off (`release.automatic: never` in the policy).
 
 No critical or high findings in the released v0.14.0 (scanned from the SBOMs attached to it).
 
 No critical or high findings on the branch head.
-
-Pipeline PRs open: [#344](https://github.com/sliceworkz/eventmodeling/pull/344) (auto-merge, CI green)

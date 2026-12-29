@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-28T11:36:12+01:00",
+  "runAt": "2026-12-29T09:50:11+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "develop",
   "commit": "1bf302c1612cce797180c3c3e6652dcea8108fae",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52277111122",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52485100497",
   "dryRun": false,
   "projectVersion": "0.16.0-SNAPSHOT",
   "policy": {
@@ -427,14 +427,42 @@
       "group": null,
       "level": "patch",
       "target": "1.10.2",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-28T10:40:13+00:00",
-      "reason": "cooldown"
+      "action": "merge",
+      "batch": "auto",
+      "published": "2026-12-27",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
+  "batches": [
+    {
+      "key": "auto",
+      "branch": "deps/develop/auto",
+      "action": "merge",
+      "level": "merge",
+      "transitive": false,
+      "commit": "147e6cd43ec3ee89f1666ba172ff1e76eabff3a0",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 345,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.flatten-plugin.version",
+          "where": "pom.xml",
+          "level": "patch",
+          "from": "1.10.1",
+          "to": "1.10.2",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": [],
+      "mergedAt": "2026-12-29T08:56:56Z"
+    }
+  ],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-28T10:38:07+00:00",
+  "pullRequestsReadAt": "2026-12-29T08:57:10+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -442,7 +470,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-28T06:27:11Z",
+    "dbBuilt": "2026-12-29T06:20:37Z",
     "sbomOrigin": "ci-artifact (run 52276177640)",
     "sboms": [
       "library",

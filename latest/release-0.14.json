@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-28T08:58:14+01:00",
+  "runAt": "2026-12-29T09:09:48+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.14",
   "commit": "bc637e80c13e8f5f4f18b984f8b1600cb1a04669",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52252226216",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52478904323",
   "dryRun": false,
   "projectVersion": "0.14.1-SNAPSHOT",
   "policy": {
@@ -71,7 +71,7 @@
       "state": "green"
     },
     "readiness": {
-      "verdict": "ready",
+      "verdict": "not-ready",
       "lastTag": "v0.14.0",
       "commit": "bc637e80c13e8f5f4f18b984f8b1600cb1a04669",
       "headMoved": false,
@@ -79,7 +79,9 @@
       "dependencyUpdates": 1,
       "otherChanges": 0,
       "fixes": [],
-      "reasons": [],
+      "reasons": [
+        "pipeline PR #344 is about to merge: release after it, so its updates are in"
+      ],
       "notes": [],
       "workflow": {
         "name": "Release 2 \u00b7 Tag",
@@ -93,7 +95,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-28T08:00:30+00:00"
+      "at": "2026-12-29T08:16:33+00:00"
     }
   },
   "releaseScan": {
@@ -490,14 +492,50 @@
       "group": null,
       "level": "patch",
       "target": "1.10.2",
-      "outcome": "held-back",
-      "eligibleFrom": "2026-12-28T10:40:13+00:00",
-      "reason": "cooldown"
+      "action": "merge",
+      "batch": "auto",
+      "published": "2026-12-27",
+      "outcome": "planned"
     }
   ],
-  "batches": [],
-  "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-28T08:00:29+00:00",
+  "batches": [
+    {
+      "key": "auto",
+      "branch": "deps/release/0.14/auto",
+      "action": "merge",
+      "level": "merge",
+      "transitive": false,
+      "commit": "d25dc126f64a40c44b2e6b40c932b2fb076c3d1e",
+      "error": null,
+      "outcome": "pr-opened",
+      "pr": 344,
+      "changes": [
+        {
+          "ecosystem": "maven",
+          "name": "maven.flatten-plugin.version",
+          "where": "pom.xml",
+          "level": "patch",
+          "from": "1.10.1",
+          "to": "1.10.2",
+          "applied": true,
+          "error": null,
+          "follows": null
+        }
+      ],
+      "lockfileChanges": []
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 344,
+      "url": "https://github.com/sliceworkz/eventmodeling/pull/344",
+      "head": "deps/release/0.14/auto",
+      "title": "Dependency updates on release/0.14",
+      "ci": "green",
+      "autoMerge": true
+    }
+  ],
+  "pullRequestsReadAt": "2026-12-29T08:16:32+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -505,7 +543,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-28T06:27:11Z",
+    "dbBuilt": "2026-12-29T06:20:37Z",
     "sbomOrigin": "ci-artifact (run 52073047190)",
     "sboms": [
       "library",

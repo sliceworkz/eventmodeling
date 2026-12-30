@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "runAt": "2026-12-29T09:23:38+01:00",
+  "runAt": "2026-12-30T08:49:55+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
   "branch": "release/0.14",
   "commit": "a24586f82f2a637e4f989818d6b72ce3b8ce2f08",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52481008912",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52706188545",
   "dryRun": false,
   "projectVersion": "0.14.1-SNAPSHOT",
   "policy": {
@@ -97,7 +97,7 @@
       "minimumIntervalDays": 0,
       "decision": "off",
       "reason": null,
-      "at": "2026-12-29T08:25:11+00:00"
+      "at": "2026-12-30T07:51:27+00:00"
     }
   },
   "releaseScan": {
@@ -483,7 +483,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-29T08:25:11+00:00",
+  "pullRequestsReadAt": "2026-12-30T07:51:26+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -491,7 +491,7 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-29T06:20:37Z",
+    "dbBuilt": "2026-12-30T06:20:26Z",
     "sbomOrigin": "ci-artifact (run 52480017708)",
     "sboms": [
       "library",

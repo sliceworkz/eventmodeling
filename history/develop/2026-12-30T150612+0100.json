@@ -1,28 +1,28 @@
 {
   "schema": 1,
-  "runAt": "2026-12-24T16:41:57+01:00",
+  "runAt": "2026-12-30T15:06:12+01:00",
   "timezone": "Europe/Brussels",
   "repository": "sliceworkz/eventmodeling",
-  "branch": "release/0.14",
-  "commit": "89f209a6530eeb748ef7f82d477b02d18c814b1c",
+  "branch": "develop",
+  "commit": "d384027344faa4b0b935a2f1e600c7294cf49378",
   "tooling": "v1",
-  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/51617069501",
+  "workflowRun": "https://github.com/sliceworkz/software-factory/actions/runs/52766110223",
   "dryRun": false,
-  "projectVersion": "0.14.1-SNAPSHOT",
+  "projectVersion": "0.16.0-SNAPSHOT",
   "policy": {
-    "pattern": "release/*",
-    "schedule": "10 1 * * *",
-    "ownLibraries": "include",
+    "pattern": "develop",
+    "schedule": "40 1 * * *",
+    "ownLibraries": "follow",
     "patch": {
       "action": "merge",
       "cooldownDays": 1
     },
     "minor": {
-      "action": "merge-each",
+      "action": "merge",
       "cooldownDays": 1
     },
     "major": {
-      "action": "mention",
+      "action": "merge-each",
       "cooldownDays": 1
     },
     "transitive": {
@@ -56,50 +56,8 @@
       "vanrogu"
     ]
   },
-  "release": {
-    "lastTag": "v0.14.0",
-    "tagDate": "2026-12-24T15:35:21Z",
-    "dependencyUpdates": [],
-    "otherChanges": 0,
-    "ci": {
-      "commit": "89f209a6530eeb748ef7f82d477b02d18c814b1c",
-      "state": "green"
-    },
-    "readiness": {
-      "verdict": "nothing",
-      "lastTag": "v0.14.0",
-      "commit": "89f209a6530eeb748ef7f82d477b02d18c814b1c",
-      "headMoved": false,
-      "ci": "green",
-      "dependencyUpdates": 0,
-      "otherChanges": 0,
-      "fixes": [],
-      "reasons": [],
-      "notes": [
-        "v0.14.0 is not scanned: what a patch would fix is not known"
-      ],
-      "workflow": {
-        "name": "Release 2 \u00b7 Tag",
-        "file": "create-release-tag-and-bump.yaml",
-        "url": "https://github.com/sliceworkz/eventmodeling/actions/workflows/create-release-tag-and-bump.yaml",
-        "command": "gh workflow run create-release-tag-and-bump.yaml --ref release/0.14 -R sliceworkz/eventmodeling"
-      }
-    },
-    "automatic": {
-      "setting": "never",
-      "minimumIntervalDays": 0,
-      "decision": "off",
-      "reason": null,
-      "at": "2026-12-24T15:44:04+00:00"
-    }
-  },
-  "releaseScan": {
-    "tag": "v0.14.0",
-    "tagDate": "2026-12-24T15:35:21Z",
-    "origin": null,
-    "assets": [],
-    "reason": "the release SBOMs could not be downloaded: release not found\n"
-  },
+  "release": null,
+  "releaseScan": null,
   "inventory": [
     {
       "ecosystem": "maven",
@@ -118,14 +76,14 @@
       "ecosystem": "maven",
       "name": "maven.maven-enforcer-plugin.version",
       "where": "pom.xml",
-      "current": "3.7.0",
+      "current": "3.8.0",
       "kind": "property",
       "artifacts": [
         "org.apache.maven.plugins:maven-enforcer-plugin"
       ],
       "own": false,
       "group": null,
-      "newest": "3.7.0"
+      "newest": "3.8.0"
     },
     {
       "ecosystem": "maven",
@@ -170,14 +128,14 @@
       "ecosystem": "maven",
       "name": "maven.flatten-plugin.version",
       "where": "pom.xml",
-      "current": "1.10.1",
+      "current": "1.10.2",
       "kind": "property",
       "artifacts": [
         "org.codehaus.mojo:flatten-maven-plugin"
       ],
       "own": false,
       "group": null,
-      "newest": "1.10.1"
+      "newest": "1.10.2"
     },
     {
       "ecosystem": "maven",
@@ -196,14 +154,14 @@
       "ecosystem": "maven",
       "name": "sliceworkz.eventstore.version",
       "where": "pom.xml",
-      "current": "0.16.0",
+      "current": "0.17.0-SNAPSHOT",
       "kind": "property",
       "artifacts": [
         "org.sliceworkz:sliceworkz-eventstore-bom"
       ],
       "own": true,
       "group": null,
-      "newest": "0.16.0"
+      "newest": "0.17.0-SNAPSHOT"
     },
     {
       "ecosystem": "maven",
@@ -458,7 +416,7 @@
   "updates": [],
   "batches": [],
   "pullRequests": [],
-  "pullRequestsReadAt": "2026-12-24T15:44:03+00:00",
+  "pullRequestsReadAt": "2026-12-30T14:08:23+00:00",
   "images": [],
   "closedPullRequests": [],
   "deletedBranches": [],
@@ -466,8 +424,8 @@
   "notes": [],
   "vulnerabilities": {
     "grype": "v0.121.0",
-    "dbBuilt": "2026-12-24T06:22:58Z",
-    "sbomOrigin": "ci-artifact (run 51616089551)",
+    "dbBuilt": "2026-12-30T06:20:26Z",
+    "sbomOrigin": "ci-artifact (run 52765048801)",
     "sboms": [
       "library",
       "test-kit"

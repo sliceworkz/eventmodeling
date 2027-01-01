@@ -1486,8 +1486,8 @@ public sealed interface BoundedContextEvent {
 	 * named after the eventstore's {@code ShreddableValuePlacement}: it governs those values only, and
 	 * personal data kept in a plain field, a tag or a subject id stays in the event whatever it says.
 	 * <p>
-	 * {@code placement} is the storage's {@code ShreddableValuePlacement} by name — {@code EMBEDDED} (the
-	 * ciphertext inside the event's payload) or {@code DETACHED} (beside the event, deleted on erasure) — a
+	 * {@code placement} is the storage's {@code ShreddableValuePlacement} by name — {@code DETACHED} (the
+	 * ciphertext beside the event, deleted on erasure) or {@code EMBEDDED} (inside the event's payload) — a
 	 * string so a reader that predates a new value still reads the event. It is how <em>new</em> values are
 	 * written: a store switched from one to the other holds both, and reads both.
 	 *

@@ -68,23 +68,23 @@ public class ShreddableValueAnnouncementTest extends AbstractMockDomainTest {
 	}
 
 	@Test
-	void aContextOnADetachingStorageWithAKeyStoreAnnouncesIt ( ) {
+	void aContextOnAnEmbeddingStorageWithAKeyStoreAnnouncesIt ( ) {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder()
 				.shredding(new InMemoryShreddingKeyStore())
-				.shreddableValuePlacement(ShreddableValuePlacement.DETACHED));
-		assertEquals(new ShreddableValueSettings(true, "DETACHED"), announced(builder(storage)));
+				.shreddableValuePlacement(ShreddableValuePlacement.EMBEDDED));
+		assertEquals(new ShreddableValueSettings(true, "EMBEDDED"), announced(builder(storage)));
 	}
 
 	@Test
 	void aKeyStoreGivenToTheContextCountsAsMuchAsOneTheStorageCarries ( ) {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder());
-		assertEquals(new ShreddableValueSettings(true, "EMBEDDED"), announced(builder(storage).shredding(new InMemoryShreddingKeyStore())));
+		assertEquals(new ShreddableValueSettings(true, "DETACHED"), announced(builder(storage).shredding(new InMemoryShreddingKeyStore())));
 	}
 
 	@Test
 	void aContextWithoutShreddingSaysItWritesNoProtectedValues ( ) {
 		EventStorage storage = storage(InMemoryEventStorage.newBuilder());
-		assertEquals(new ShreddableValueSettings(false, "EMBEDDED"), announced(builder(storage)));
+		assertEquals(new ShreddableValueSettings(false, "DETACHED"), announced(builder(storage)));
 	}
 
 	@Test
